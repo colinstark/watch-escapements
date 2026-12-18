@@ -1,51 +1,81 @@
 # Escapement
 
-An interactive guide to mechanical watches. Wind the crown, flip the watch over, and follow the gears from the mainspring to the hands. Each tour highlights the parts in motion. You can lift the decorative plate, hide the rotor, or slow the escapement to one tenth of its usual speed.
+Why does the Speedmaster’s long seconds hand stand still while the watch is running? Where does an automatic watch get its energy? How can the hour hand jump to a new time zone without changing home time?
 
-## Three watches, three experiments
+**Escapement** is an interactive guide to three mechanical watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement.
 
-| Watch | Movement | Seconds hand | Try this |
-| --- | --- | --- | --- |
-| Omega Speedmaster | 3861 · manual · 3 Hz | 6 steps/s | Start the chronograph, flip the watch, and press the upper pusher again. Watch the clutch disengage. Use the lower pusher to reset. |
-| Omega Aqua Terra | 8900 · automatic · 3.5 Hz | 7 steps/s | Click the rotor on the back to wind the watch. Hide it to see the winding gears underneath. |
-| Tudor Black Bay Pro | MT5652 · automatic · 4 Hz | 8 steps/s | Jump the local hour across midnight. The date changes while the yellow GMT hand keeps home time on the 24-hour bezel. |
+[Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
 
-Each full swing of the balance produces two beats. Open the **Balance** step and slow the movement to see how those beats become steps of the seconds hand.
+## Quick start
 
-## Run locally
-
-Install [Bun](https://bun.sh/) and [Node.js](https://nodejs.org/) 22.12 or newer. From the project root, run
+Install [Bun](https://bun.sh/) and [Node.js](https://nodejs.org/) 22.12 or newer.
 
 ```sh
+git clone https://github.com/colinstark/watch-escapements.git
+cd watch-escapements
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the local URL printed by Vite. The site runs entirely in the browser.
+Open the URL Vite prints in the terminal. Pick a model and choose **Start tour**, or select a segment of the progress indicator to jump straight to a mechanism.
 
-| Command | Result |
-| --- | --- |
-| `bun run test` | Runs the test suite with Node’s built-in test runner. |
-| `bun run build` | Builds the site in `dist/` and creates a self-contained `dist/Escapement.html`. |
-| `bun run preview` | Serves the production build locally after building. |
+**Prefer an offline copy?** Run `bun run build` and open `dist/Escapement.html` directly in a browser. That one file includes the artwork, styles, and JavaScript. You can share it without a server or an internet connection.
 
-**To share an offline copy**, send just `dist/Escapement.html`. It includes the styles and JavaScript and opens directly in a browser.
+## Watch experiments
+
+| Watch | Calibre | Winding | Balance frequency | Seconds hand |
+| --- | --- | --- | --- | --- |
+| Omega Speedmaster | 3861 | Manual | 3 Hz | 6 steps/s |
+| Omega Aqua Terra | 8900 | Automatic | 3.5 Hz | 7 steps/s |
+| Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
+
+Each complete oscillation of the balance produces two beats. On the **Balance** or **Escapement** step, slow the escapement to 0.1× to follow the release of each tooth. The watch continues to keep time at its normal rate.
+
+### Speedmaster · Time an event
+
+Watch the small seconds hand at nine o’clock. Press the upper pusher to start the central chronograph hand. Flip the watch and press the same pusher again to see the clutch disengage. Press the lower pusher while stopped to reset the chronograph. The small seconds hand keeps running throughout.
+
+### Aqua Terra · Follow the winding gears
+
+Open the **Rotor** step and click the semicircular weight to spin it. Watch the gears near its pivot as the rotor winds the mainspring. Hide the rotor to trace the winding train underneath, then show it and spin it again.
+
+### Black Bay Pro · Change time zones
+
+Unlock the crown, pull it out one click, and turn it to jump the local hour. Compare the short hour hand with the yellow GMT hand against the 24-hour bezel. Only the local hand jumps. Cross midnight in both directions to see which time controls the date.
 
 ## Controls
 
-- **Explore** · Pick a model and choose **Start tour**. Use **Previous**, **Next**, or any segment of the progress indicator to change lessons.
-- **Inspect** · Drag the watch sideways past 10° to flip it, or use the flip button. Scroll or pinch over the watch to zoom.
-- **Set the crown** · Tap to cycle through positions, or drag horizontally away from the case to pull it out and toward the case to push it in. Drag vertically to turn it. The crown also works from the back.
-- **Use the keyboard** · Tab to the crown. Enter or Space cycles positions, left and right move it in or out, and up and down turn it.
+| Action | Mouse or touch |
+| --- | --- |
+| Flip the watch | Drag sideways past 10° or use the flip button. |
+| Zoom | Scroll or pinch over the watch, or use the − and + buttons. |
+| Move the crown | Tap to cycle through positions. Drag away from the case to pull it out or toward the case to push it in. This works from either face. |
+| Turn the crown | Drag vertically. In the winding position, drag upward to add power. |
+| Inspect the movement | Flip to the back and use the layer controls to hide the decorative plate or rotor where available. |
 
-| Crown position | Speedmaster | Aqua Terra and Black Bay Pro |
+### Crown positions
+
+| Position | Speedmaster | Aqua Terra and Black Bay Pro |
 | --- | --- | --- |
 | Locked | — | Tap or pull to unlock |
 | Winding | Wind by hand | Wind by hand |
 | First click out | Set time | Jump local hours and change the date across midnight |
 | Second click out | — | Set time, including the GMT reference on the Black Bay Pro |
 
-All three watches share the same local time and date. Each keeps its own power reserve. To see the date disc move, set an automatic watch to 23:45 and advance the hands through 00:01. The disc moves halfway before snapping into place.
+**Keyboard** · Tab to the crown. Press Enter or Space to cycle positions. Once unlocked, use ← and → to move the crown and ↑ and ↓ to turn it.
+
+**If the seconds hand stops**, check the crown first. Pulling it all the way out pauses the movement for precise setting. Push it back in to resume. If the power reserve is empty, wind the watch.
+
+All three models share local time and date, and each keeps its own power reserve. To observe the date disc, set an automatic watch to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
+
+## Development
+
+| Command | Result |
+| --- | --- |
+| `bun run dev` | Starts the Vite development server. |
+| `bun run test` | Runs the test suite with Node’s built-in test runner. |
+| `bun run build` | Produces the static site in `dist/` and the offline HTML file. |
+| `bun run preview` | Serves the production build locally after building. |
 
 ## Project guide
 
