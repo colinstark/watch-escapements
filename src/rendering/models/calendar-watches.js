@@ -232,6 +232,22 @@ function baton(length, width) {
     <path d="M-4 -25L-2 -${length - 19}H2L4 -25Z" fill="#fff" stroke="#88898b" stroke-width=".7"/></g>`;
 }
 
+function conquestSeconds() {
+  // Keep the reflection parallel to the shaft and counterweight.
+  return `<defs>
+    <linearGradient id="conquestNeedle" data-hand-polish>
+      <stop stop-color="#565962"/><stop offset=".25" stop-color="#b9bdc3"/>
+      <stop offset=".48" stop-color="#fff"/><stop offset=".65" stop-color="#e6e8eb"/>
+      <stop offset="1" stop-color="#757981"/>
+    </linearGradient>
+  </defs>
+  <g id="seconds">
+    <path d="M0 48V-189" stroke="#252328" stroke-width="3"/>
+    <rect x="-.85" y="-189" width="1.7" height="237" fill="url(#conquestNeedle)"/>
+    <rect x="-2.5" y="15" width="5" height="30" fill="url(#conquestNeedle)"/>
+  </g>${ring(9, "url(#conquestNeedle)")}${ring(4, "#373739")}`;
+}
+
 export function calendarDial(oris) {
   const opening = oris ? 215 : 194;
   return (
@@ -274,13 +290,15 @@ export function calendarDial(oris) {
       20,
       `<g id="minute">${oris ? cathedralHand(false) : baton(180, 0.63)}</g>`,
     ) +
-    handPlane(
-      "seconds-hand",
-      24,
-      `<g id="seconds"><path d="M0 48V-${oris ? 180 : 189}" stroke="#252328" stroke-width="3"/>
-      <rect x="-.85" y="-${oris ? 180 : 189}" width="1.7" height="${oris ? 228 : 237}" fill="url(#handPolish)"/>
-      ${oris ? "" : '<rect x="-2.5" y="15" width="5" height="30" fill="url(#handPolish)"/>'}</g>${ring(9, "url(#handPolish)")}${ring(4, "#373739")}`,
-    )
+    (oris
+      ? handPlane(
+          "seconds-hand",
+          24,
+          `<g id="seconds"><path d="M0 48V-180" stroke="#252328" stroke-width="3"/>
+      <rect x="-.85" y="-180" width="1.7" height="228" fill="url(#handPolish)"/>
+      </g>${ring(9, "url(#handPolish)")}${ring(4, "#373739")}`,
+        )
+      : plane("seconds-hand", 24, conquestSeconds()))
   );
 }
 
