@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { watch } from "./watch.js";
+import { watch } from "../src/rendering/watch.js";
 
 for (const [model, name] of [
   "Speedmaster",
@@ -98,7 +98,10 @@ for (const model of [1, 2]) {
 }
 
 test("watch faces are not unconditionally hidden by the base styles", () => {
-  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  const css = readFileSync(
+    new URL("../src/style.css", import.meta.url),
+    "utf8",
+  );
   assert.doesNotMatch(
     css,
     /^\.face\s*\{(?:[^}]*;)?\s*(?:visibility:\s*hidden|display:\s*none)/m,

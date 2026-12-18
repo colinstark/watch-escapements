@@ -1,0 +1,122 @@
+import { plane } from "./depth.js";
+import { metalGradients } from "./svg.js";
+import { speedmasterCase, speedmasterDial } from "./models/speedmaster.js";
+import { tudorCase, tudorDial } from "./models/black-bay-pro.js";
+import { aquaCase, aquaDial } from "./models/aqua-terra.js";
+import { movement } from "./movement.js";
+
+function defs() {
+  return (
+    "<defs>" +
+    hardwareDefs() +
+    metalGradients() +
+    `<filter id="highlight"><feColorMatrix values="0 0 0 0 1 0 .45 0 0 .13 0 0 .16 0 .02 0 0 0 1 0"/></filter>
+ <radialGradient id="glass"><stop offset=".94" stop-color="#222" stop-opacity="0"/><stop offset="1" stop-color="#111" stop-opacity=".38"/></radialGradient></defs>`
+  );
+}
+// The stem, pushers and crown share a horizontal axis before the case rotates
+// each part into place. Their reflection bands run parallel to that axis.
+function hardwareDefs(crownOnly = false) {
+  const gradient = (id, stops, horizontal = false) =>
+    `<linearGradient id="${id}" x2="${horizontal ? 1 : 0}" y2="${horizontal ? 0 : 1}">${stops
+      .map(
+        ([at, color, opacity = 1]) =>
+          `<stop offset="${at}%" stop-color="#${color}" stop-opacity="${opacity}"/>`,
+      )
+      .join("")}</linearGradient>`;
+  const cylinder = (id, peak, horizon) =>
+    gradient(id, [
+      [0, "62635f"],
+      [3, "bfbeba"],
+      [9, "d7d7d3"],
+      [peak - 5, "efefed"],
+      [peak, "ffffff"],
+      [peak + 6, "fafaf9"],
+      [horizon - 7, "c5c6c4"],
+      [horizon, "aaaead"],
+      [horizon + 4, "858887"],
+      [76, "626463"],
+      [90, "a5a6a4"],
+      [96, "d6d6d2"],
+      [100, "71726f"],
+    ]);
+  const common = [
+    cylinder("piston", 26, 55),
+    gradient("lip", [
+      [0, "fefefd"],
+      [16, "939593"],
+      [34, "dddddb"],
+      [54, "ffffff"],
+      [69, "babbb8"],
+      [88, "555754"],
+      [100, "bbbcb9"],
+    ]),
+  ].join("");
+  if (crownOnly) return common;
+  return [
+    common,
+    '<clipPath id="moonGrip"><rect x="249" y="-39" width="33" height="78" rx="3"/></clipPath>',
+    gradient("capPolish", [
+      [0, "464644"],
+      [6, "dededa"],
+      [25, "fff"],
+      [44, "ececeb"],
+      [48, "636566"],
+      [53, "323435"],
+      [58, "535552"],
+      [65, "dededc"],
+      [82, "fafafa"],
+      [100, "767775"],
+    ]),
+    gradient(
+      "joint",
+      [
+        [0, "20211e", 0.65],
+        [36, "343532", 0.14],
+        [74, "343532", 0],
+        [100, "20211e", 0.44],
+      ],
+      true,
+    ),
+    gradient("rimLight", [
+      [0, "ffffff", 0.8],
+      [24, "ffffff", 0.16],
+      [60, "ffffff", 0],
+      [100, "363735", 0.4],
+    ]),
+    gradient("knurl", [
+      [0, "151816", 0.45],
+      [22, "151816", 0.18],
+      [44, "ffffff", 0.18],
+      [64, "ffffff", 0.58],
+      [85, "ffffff", 0.06],
+      [100, "151816", 0.45],
+    ]),
+    '<clipPath id="milled"><rect x="252" y="-31.5" width="25" height="63" rx="1.8"/></clipPath>',
+  ].join("");
+}
+
+export function watch(model) {
+  const shadow = '<div class="case-shadow"></div>';
+  const crystal = '<div class="crystal"><div class="reflection"></div></div>';
+  const hardware = [speedmasterCase, aquaCase, tudorCase][model];
+  const dialArt = [speedmasterDial, aquaDial, tudorDial][model]();
+  // A transformed crown can lose cross-SVG clip paths and gradients when
+  // the dial is hidden. Keep the rear case and its paint servers together.
+  const rearMetals = metalGradients([model ? "steel" : "satin", "edge"]);
+  const rearShell = (
+    `<defs>${hardwareDefs(model !== 0)}${rearMetals}</defs>` + hardware(true)
+  )
+    .replaceAll('id="', 'id="rear-')
+    .replaceAll("url(#", "url(#rear-");
+  const rearClass = ["moon-movement", "aqua-movement", "bb-movement"][model];
+  return `
+    <div class="face" id="dial">${shadow}
+      ${plane("case-front", 7, defs() + hardware(false))}
+      ${dialArt}${crystal}
+    </div>
+    <div class="face ${rearClass}" id="back">${shadow}
+      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209][model])}
+      ${movement(model)}${crystal}
+    </div>`;
+}

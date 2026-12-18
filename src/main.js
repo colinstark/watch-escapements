@@ -1,20 +1,20 @@
-import { nextBeat, playback } from "./playback.js";
-import { bindZoom } from "./zoom.js";
-import { watchSpin } from "./spin.js";
-import { dateMotion } from "./calendar.js";
-import { bindPushers } from "./pushers.js";
-import { watchTilt } from "./tilt.js";
+import { nextBeat, playback } from "./mechanics/playback.js";
+import { bindZoom } from "./interactions/zoom.js";
+import { watchSpin } from "./interactions/spin.js";
+import { dateMotion } from "./mechanics/calendar.js";
+import { bindPushers } from "./interactions/pushers.js";
+import { watchTilt } from "./interactions/tilt.js";
 import {
   advance,
   secondsAngle,
-  bindCrown,
   watchStates,
   position,
   turnCrown,
-} from "./crown.js";
+} from "./mechanics/timekeeping.js";
+import { bindCrown } from "./interactions/crown.js";
 import { createRoot, createSignal, createEffect } from "solid-js";
 import { animate } from "animejs";
-import { watch } from "./watch.js";
+import { watch } from "./rendering/watch.js";
 import { models, lessons } from "./lessons.js";
 
 const $ = (s) => document.querySelector(s);

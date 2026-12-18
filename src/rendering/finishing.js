@@ -1,4 +1,4 @@
-import { ring, repeat } from "./watch.js";
+import { ring, repeat } from "./svg.js";
 
 // Shared finishes are defined once in the fixed base of the active watch.
 export function finishes() {

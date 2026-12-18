@@ -1,16 +1,16 @@
-import { models } from "./lessons.js";
+import { models } from "../src/lessons.js";
+import { bindCrown } from "../src/interactions/crown.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   advance,
   secondsAngle,
-  bindCrown,
   crownState,
   position,
   turnCrown,
   watchStates,
   shiftHours,
-} from "./crown.js";
+} from "../src/mechanics/timekeeping.js";
 
 function setup(model, rear = false) {
   const state = {
@@ -161,7 +161,11 @@ for (const model of [1, 2]) {
   test(name + " pulls directly from locked on either side", () => {
     for (const rear of [false, true]) {
       const sign = rear ? -1 : 1;
-      for (const [distance, expected] of [[7, 0], [15, 1], [30, 2]]) {
+      for (const [distance, expected] of [
+        [7, 0],
+        [15, 1],
+        [30, 2],
+      ]) {
         const { state, drag } = setup(model, rear);
         drag([sign * distance, 0]);
         assert.equal(state.position, expected);

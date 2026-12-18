@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calendarAt, dateMotion, dateRing } from "./calendar.js";
+import { calendarAt, dateMotion, dateRing } from "../src/mechanics/calendar.js";
 
 const midnight = 17 * 86400;
 const pitch = 360 / 31;

@@ -1,8 +1,8 @@
 import { finishes, jewel, plate, screw, shock } from "./finishing.js";
 import { plane, chamfer } from "./depth.js";
-import { tudorPlates, tudorRotor } from "./tudor.js";
-import { aquaPlates, aquaRotor, aquaRim } from "./aqua.js";
-import { metalGradients, repeat, ring, rotate } from "./watch.js";
+import { tudorPlates, tudorRotor } from "./models/black-bay-pro.js";
+import { aquaPlates, aquaRotor, aquaRim } from "./models/aqua-terra.js";
+import { metalGradients, repeat, ring, rotate } from "./svg.js";
 const steel = "url(#steel)",
   gold = "url(#gold)";
 function gear(id, x, y, r, n, spokes = 6, color = gold) {

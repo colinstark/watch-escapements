@@ -1,7 +1,7 @@
-import { jewel, plate, screw } from "./finishing.js";
-import { dateRing } from "./calendar.js";
-import { plane, chamfer } from "./depth.js";
-import { ring, rotate, repeat } from "./watch.js";
+import { jewel, plate, screw } from "../finishing.js";
+import { dateRing } from "../../mechanics/calendar.js";
+import { plane, chamfer } from "../depth.js";
+import { ring, rotate, repeat } from "../svg.js";
 
 function gradient(id, x, y, colors) {
   return `<linearGradient id="${id}" x2="${x}%" y2="${y}%">${colors.map(([offset, color]) => `<stop offset="${offset}%" stop-color="#${color}"/>`).join("")}</linearGradient>`;

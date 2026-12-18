@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nextBeat, playback } from "./playback.js";
+import { nextBeat, playback } from "../src/mechanics/playback.js";
 
 test("idle dial waits for the earliest hand, power stop or crown release", () => {
   const state = { time: 12, position: 0, outer: 1, power: 3600 };

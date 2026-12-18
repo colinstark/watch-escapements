@@ -1,124 +1,8 @@
-import { plane, chamfer } from "./depth.js";
-import { tudorCase, tudorDial } from "./tudor.js";
-import { aquaCase, aquaDial } from "./aqua.js";
-import { movement } from "./movement.js";
-export const repeat = (n, fn) =>
-  Array.from({ length: n }, (_, i) => fn(i)).join("");
-export const ring = (r, fill, attr = "") =>
-  `<circle r="${r}" fill="${fill}" ${attr}/>`;
-export const rotate = (a, s) => `<g transform="rotate(${a})">${s}</g>`;
+import { plane, chamfer } from "../depth.js";
+import { repeat, ring, rotate } from "../svg.js";
+
 const text = (y, t, size, extra = "") =>
   `<text y="${y}" font-size="${size}" ${extra}>${t}</text>`;
-const shades = {
-  steel: ["858482", "fdfcf9", "b6b6b4", "e7e6e2", "959593", "faf9f7", "7c7d7e"],
-  edge: ["656664", "ededed", "fff", "939493", "f6f5f2", "a4a4a2", "545454"],
-  satin: ["939493", "cececa", "f9f8f6", "deddd9", "a4a3a0"],
-  dark: ["383838", "121212", "232321", "101010"],
-  porcelain: ["e2e1de", "fdfcfb", "f6f5f3", "eeede9"],
-  recess: ["bcbcb8", "e9e8e5", "f5f4f1", "fff"],
-  gold: ["9d6834", "f7d396", "d4a465", "ffdda1", "ad773e"],
-  ruby: ["500d22", "c04258", "770c31"],
-  accent: ["b74116", "ff995b", "f46223", "ffb380", "c94c15"],
-};
-export function metalGradients(names = Object.keys(shades)) {
-  return names
-    .map(
-      (id) =>
-        `<linearGradient id="${id}" x2="${["recess", "porcelain"].includes(id) ? "20%" : "95%"}" y2="100%">${shades[id].map((v, i) => `<stop offset="${i / (shades[id].length - 1)}" stop-color="#${v}"/>`).join("")}</linearGradient>`,
-    )
-    .join("");
-}
-function defs() {
-  return (
-    "<defs>" +
-    hardwareDefs() +
-    metalGradients() +
-    `<filter id="highlight"><feColorMatrix values="0 0 0 0 1 0 .45 0 0 .13 0 0 .16 0 .02 0 0 0 1 0"/></filter>
- <radialGradient id="glass"><stop offset=".94" stop-color="#222" stop-opacity="0"/><stop offset="1" stop-color="#111" stop-opacity=".38"/></radialGradient></defs>`
-  );
-}
-// The stem, pushers and crown share a horizontal axis before the case rotates
-// each part into place. Their reflection bands run parallel to that axis.
-function hardwareDefs(crownOnly = false) {
-  const gradient = (id, stops, horizontal = false) =>
-    `<linearGradient id="${id}" x2="${horizontal ? 1 : 0}" y2="${horizontal ? 0 : 1}">${stops
-      .map(
-        ([at, color, opacity = 1]) =>
-          `<stop offset="${at}%" stop-color="#${color}" stop-opacity="${opacity}"/>`,
-      )
-      .join("")}</linearGradient>`;
-  const cylinder = (id, peak, horizon) =>
-    gradient(id, [
-      [0, "62635f"],
-      [3, "bfbeba"],
-      [9, "d7d7d3"],
-      [peak - 5, "efefed"],
-      [peak, "ffffff"],
-      [peak + 6, "fafaf9"],
-      [horizon - 7, "c5c6c4"],
-      [horizon, "aaaead"],
-      [horizon + 4, "858887"],
-      [76, "626463"],
-      [90, "a5a6a4"],
-      [96, "d6d6d2"],
-      [100, "71726f"],
-    ]);
-  const common = [
-    cylinder("piston", 26, 55),
-    gradient("lip", [
-      [0, "fefefd"],
-      [16, "939593"],
-      [34, "dddddb"],
-      [54, "ffffff"],
-      [69, "babbb8"],
-      [88, "555754"],
-      [100, "bbbcb9"],
-    ]),
-  ].join("");
-  if (crownOnly) return common;
-  return [
-    common,
-    '<clipPath id="moonGrip"><rect x="249" y="-39" width="33" height="78" rx="3"/></clipPath>',
-    gradient("capPolish", [
-      [0, "464644"],
-      [6, "dededa"],
-      [25, "fff"],
-      [44, "ececeb"],
-      [48, "636566"],
-      [53, "323435"],
-      [58, "535552"],
-      [65, "dededc"],
-      [82, "fafafa"],
-      [100, "767775"],
-    ]),
-    gradient(
-      "joint",
-      [
-        [0, "20211e", 0.65],
-        [36, "343532", 0.14],
-        [74, "343532", 0],
-        [100, "20211e", 0.44],
-      ],
-      true,
-    ),
-    gradient("rimLight", [
-      [0, "ffffff", 0.8],
-      [24, "ffffff", 0.16],
-      [60, "ffffff", 0],
-      [100, "363735", 0.4],
-    ]),
-    gradient("knurl", [
-      [0, "151816", 0.45],
-      [22, "151816", 0.18],
-      [44, "ffffff", 0.18],
-      [64, "ffffff", 0.58],
-      [85, "ffffff", 0.06],
-      [100, "151816", 0.45],
-    ]),
-    '<clipPath id="milled"><rect x="252" y="-31.5" width="25" height="63" rx="1.8"/></clipPath>',
-  ].join("");
-}
-
 function pusher(id, angle) {
   return rotate(
     angle,
@@ -177,19 +61,17 @@ function moonCrown() {
   </g>`;
 }
 
-function hardware(model, rear = false) {
-  if (model === 1) return aquaCase(rear);
-  if (!model)
-    return (
-      speedCase(rear) +
-      pusher("start", -24) +
-      pusher("reset", 24) +
-      '<rect x="229" y="-12" width="22" height="24" rx="2" fill="url(#piston)" stroke="#555"/>' +
-      moonCrown() +
-      ring(rear ? 235 : 249, "url(#edge)", 'stroke="#666" stroke-width=".8"')
-    );
-  return tudorCase(rear);
+export function speedmasterCase(rear) {
+  return (
+    speedCase(rear) +
+    pusher("start", -24) +
+    pusher("reset", 24) +
+    '<rect x="229" y="-12" width="22" height="24" rx="2" fill="url(#piston)" stroke="#555"/>' +
+    moonCrown() +
+    ring(rear ? 235 : 249, "url(#edge)", 'stroke="#666" stroke-width=".8"')
+  );
 }
+
 function bezel() {
   const values = [
     500, 400, 350, 300, 275, 250, 225, 200, 190, 180, 170, 160, 150, 140, 130,
@@ -289,7 +171,7 @@ function hand(id, l, w) {
  <path d="M0 -19V-${l - 12}" stroke="#f7f5e8" stroke-width="${w}"/></g>`;
 }
 
-function dial() {
+export function speedmasterDial() {
   const index = (j) => {
     const length = j % 3 ? 34 : 27;
     return rotate(
@@ -361,29 +243,4 @@ function dial() {
     chamfer("front", 199, 246, 41) +
     plane("bezel", 41, bezel(), 207)
   );
-}
-
-export function watch(model) {
-  const shadow = '<div class="case-shadow"></div>';
-  const crystal = '<div class="crystal"><div class="reflection"></div></div>';
-  const dialArt = [dial, aquaDial, tudorDial][model]();
-  // A transformed crown can lose cross-SVG clip paths and gradients when
-  // the dial is hidden. Keep the rear case and its paint servers together.
-  const rearMetals = metalGradients([model ? "steel" : "satin", "edge"]);
-  const rearShell = (
-    `<defs>${hardwareDefs(model !== 0)}${rearMetals}</defs>` +
-    hardware(model, true)
-  )
-    .replaceAll('id="', 'id="rear-')
-    .replaceAll("url(#", "url(#rear-");
-  const rearClass = ["moon-movement", "aqua-movement", "bb-movement"][model];
-  return `
-    <div class="face" id="dial">${shadow}
-      ${plane("case-front", 7, defs() + hardware(model))}
-      ${dialArt}${crystal}
-    </div>
-    <div class="face ${rearClass}" id="back">${shadow}
-      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209][model])}
-      ${movement(model)}${crystal}
-    </div>`;
 }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { watchSpin } from "./spin.js";
+import { watchSpin } from "../src/interactions/spin.js";
 
 function setup(t, reduced = false) {
   const view = new EventTarget();
@@ -148,7 +148,7 @@ test("the full flip finishes in 260 ms and leaves the rear face ready to drag", 
 
 test("caseback hover updates the visible reflection and leaves the dial alone", async (t) => {
   const { watch } = setup(t);
-  const { watchTilt } = await import("./tilt.js");
+  const { watchTilt } = await import("../src/interactions/tilt.js");
   const scene = watch.parentElement;
   scene.getBoundingClientRect = () => ({
     width: 440,
