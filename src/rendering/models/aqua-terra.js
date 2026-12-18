@@ -1,3 +1,4 @@
+import { windingCrown } from "../crown.js";
 import { jewel, plate, screw, shock } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import { plane, chamfer } from "../depth.js";
@@ -58,29 +59,7 @@ function caseFinishes() {
     [75, "dfdedc"],
     [100, "fff"],
   ])}
-  ${gradient("atGroove", 0, 100, [
-    [0, "303031"],
-    [12, "f7f7f6"],
-    [35, "fefefd"],
-    [58, "d8d8d7"],
-    [81, "767676"],
-    [92, "2f2f32"],
-    [100, "151518"],
-  ])}
-  <clipPath id="atFlutes"><path d="M253 -35L280 -33Q290 0 280 33L253 35Z"/></clipPath>
   </defs>`;
-}
-
-function aquaCrown() {
-  return `<rect x="239" y="-13" width="17" height="26" fill="url(#piston)" stroke="#4d4d4b"/>
-  <g id="crown" class="grip">
-  <rect x="208" y="-6" width="50" height="12" fill="url(#piston)" stroke="#555"/>
-  <rect x="246" y="-26" width="12" height="52" rx="3" fill="url(#lip)" stroke="#444"/>
-  <rect x="282" y="-19" width="9" height="38" rx="4" fill="url(#piston)" stroke="#555"/>
-  <path class="hardware-rim" d="M252 -38L278 -35Q295 -28 287 23Q285 33 278 35L252 38Z" fill="url(#piston)" stroke="#585858"/>
-  <g clip-path="url(#atFlutes)"><g id="flutes">${repeat(9, (j) => `<rect x="251" y="${j * 12 - 54}" width="33" height="12" rx="4.5" fill="url(#atGroove)" stroke="#444" stroke-width=".65"/>`)}</g></g>
-  <rect x="239" y="-44" width="64" height="88" fill="transparent"/>
-  </g>`;
 }
 
 export function aquaCase(rear) {
@@ -97,7 +76,7 @@ export function aquaCase(rear) {
     </g>`,
     ) +
     ring(253, "url(#edge)", 'stroke="#818181"') +
-    aquaCrown() +
+    windingCrown("aqua") +
     ring(rear ? 243 : 252, "url(#atBezel)", 'stroke="#888" stroke-width=".65"')
   );
 }

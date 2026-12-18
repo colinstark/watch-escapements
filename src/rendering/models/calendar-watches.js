@@ -1,3 +1,4 @@
+import { windingCrown } from "../crown.js";
 import { plane, chamfer } from "../depth.js";
 import { ring, rotate, repeat } from "../svg.js";
 import { dateRing } from "../../mechanics/calendar.js";
@@ -8,7 +9,6 @@ const edge = "url(#edge)";
 const lip = "url(#lip)";
 
 export function calendarCase(rear, oris) {
-  const size = oris ? 44 : 33;
   const lugs = repeat(
     4,
     (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i < 2 ? 1 : -1})">
@@ -16,8 +16,6 @@ export function calendarCase(rear, oris) {
     <path d="M126 -277L156 -269Q175 -248 190 -153L126 -196Z" fill="${lip}" stroke="#868688"/>
     <path d="M156 -269Q180 -249 206 -134" stroke="white" fill="none"/></g>`,
   );
-  const gripBounds = `x="250" y="-${size}" width="${size}" height="${size * 2}" rx="7"`;
-  const grip = `<rect ${gripBounds}/>`;
   return (
     lugs +
     ring(252, edge) +
@@ -28,16 +26,7 @@ export function calendarCase(rear, oris) {
           (i) =>
             `<path transform="scale(1 ${i ? -1 : 1})" d="M232 -98Q251 -57 271 -53L271 -35H236Z" fill="${steel}" stroke="#777"/>`,
         )) +
-    `<defs><clipPath id="gripOpening">${grip}</clipPath></defs>
-    <g id="crown" class="grip">
-      <rect x="210" y="-9" width="50" height="18" fill="url(#piston)"/>
-      <rect x="245" y="-${size - 5}" width="${size + 10}" height="${2 * size - 10}" rx="8" fill="url(#piston)" stroke="#555"/>
-      <g fill="url(#piston)">${grip}
-        <g clip-path="url(#gripOpening)"><g id="flutes">${repeat(15, (j) => `<rect x="250" y="${8 * j - 56}" width="${size}" height="8" rx="3" stroke="#484849" stroke-width=".8"/>`)}</g></g>
-      </g>
-      <rect class="hardware-rim" ${gripBounds} fill="none"/>
-      <rect x="240" y="-50" width="60" height="100" fill="transparent"/>
-    </g>` +
+    windingCrown(oris ? "oris" : "conquest") +
     ring(rear ? 242 : 250, steel)
   );
 }

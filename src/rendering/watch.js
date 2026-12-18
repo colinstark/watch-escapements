@@ -57,7 +57,6 @@ function hardwareDefs(crownOnly = false) {
   if (crownOnly) return common;
   return [
     common,
-    '<clipPath id="moonGrip"><rect x="249" y="-39" width="33" height="78" rx="3"/></clipPath>',
     gradient("capPolish", [
       [0, "464644"],
       [6, "dededa"],
@@ -86,15 +85,6 @@ function hardwareDefs(crownOnly = false) {
       [60, "ffffff", 0],
       [100, "363735", 0.4],
     ]),
-    gradient("knurl", [
-      [0, "151816", 0.45],
-      [22, "151816", 0.18],
-      [44, "ffffff", 0.18],
-      [64, "ffffff", 0.58],
-      [85, "ffffff", 0.06],
-      [100, "151816", 0.45],
-    ]),
-    '<clipPath id="milled"><rect x="252" y="-31.5" width="25" height="63" rx="1.8"/></clipPath>',
   ].join("");
 }
 

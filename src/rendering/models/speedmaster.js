@@ -1,3 +1,4 @@
+import { windingCrown } from "../crown.js";
 import { plane, chamfer } from "../depth.js";
 import { repeat, ring, rotate } from "../svg.js";
 
@@ -50,24 +51,12 @@ function speedCase(rear) {
   );
 }
 
-function moonCrown() {
-  return `<g id="crown" class="grip">
-    <rect x="215" y="-6" width="43" height="12" fill="url(#piston)" stroke="#555"/>
-    <rect x="241" y="-23" width="14" height="46" rx="3" fill="url(#lip)" stroke="#555"/>
-    <path class="hardware-rim" d="M249 -38 Q263 -43 282 -39 Q291 -12 286 21 L282 39 Q263 42 249 38Z" fill="url(#piston)" stroke="#646562"/>
-    <g clip-path="url(#moonGrip)"><g id="flutes">${repeat(18, (j) => `<path d="M248 ${j * 6 - 52}l5 -3H283V${j * 6 - 49}H253Z" fill="url(#knurl)" stroke="#343433" stroke-width=".65"/>`)}</g></g>
-    <path d="M282 -38Q290 0 282 38" stroke="url(#lip)" stroke-width="3" fill="none"/>
-    <rect x="232" y="-42" width="70" height="84" fill="transparent"/>
-  </g>`;
-}
-
 export function speedmasterCase(rear) {
   return (
     speedCase(rear) +
     pusher("start", -24) +
     pusher("reset", 24) +
-    '<rect x="229" y="-12" width="22" height="24" rx="2" fill="url(#piston)" stroke="#555"/>' +
-    moonCrown() +
+    windingCrown("speedmaster") +
     ring(rear ? 235 : 249, "url(#edge)", 'stroke="#666" stroke-width=".8"')
   );
 }

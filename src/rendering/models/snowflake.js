@@ -1,3 +1,4 @@
+import { windingCrown } from "../crown.js";
 import { plane, chamfer } from "../depth.js";
 import { ring, rotate, repeat } from "../svg.js";
 import { dateRing } from "../../mechanics/calendar.js";
@@ -8,7 +9,6 @@ const edge = "url(#edge)";
 const blue = "#12336c";
 
 export function snowCase(rear) {
-  const grip = '<rect x="250" y="-35" width="36" height="70" rx="8"/>';
   return (
     repeat(
       4,
@@ -19,16 +19,7 @@ export function snowCase(rear) {
     </g>`,
     ) +
     ring(251, steel) +
-    `<defs><clipPath id="snowGrip">${grip}</clipPath></defs>
-    <g id="crown" class="grip">
-      <rect x="203" y="-9" width="51" height="18" fill="url(#piston)"/>
-      <rect x="244" y="-31" width="46" height="62" rx="9" fill="url(#piston)" stroke="#555"/>
-      <g fill="url(#piston)">${grip}
-        <g clip-path="url(#snowGrip)"><g id="flutes">${repeat(13, (i) => `<rect x="250" y="${8 * i - 50}" width="36" height="8" rx="3" stroke="#525259" stroke-width=".8"/>`)}</g></g>
-      </g>
-      <rect class="hardware-rim" x="250" y="-35" width="36" height="70" rx="8" fill="none"/>
-      <rect x="240" y="-43" width="58" height="86" fill="transparent"/>
-    </g>` +
+    windingCrown("snowflake") +
     ring(rear ? 243 : 249, edge)
   );
 }

@@ -1,3 +1,4 @@
+import { windingCrown } from "../crown.js";
 import { jewel, plate, screw, shock } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import { plane, chamfer } from "../depth.js";
@@ -50,31 +51,8 @@ function caseFinishes() {
    [88, "d4d4d4"],
    [100, "444447"],
  ])}
- ${gradient("bbGrip", 0, 100, [
-   [0, "3a393b"],
-   [10, "525155"],
-   [27, "a5a4a8"],
-   [31, "f7f7f7"],
-   [76, "dfdfe0"],
-   [95, "939396"],
-   [100, "39393b"],
- ])}
  <pattern id="bbGrain" width="4" height="8" patternUnits="userSpaceOnUse"><path d="M.6 0v8M2.8 1v6" stroke="#fff" opacity=".085" stroke-width=".58"/><path d="M1.8 0v8" stroke="#222" opacity=".055" stroke-width=".7"/></pattern>
- <clipPath id="bbFlutes"><path d="M246 -45H272Q285 0 272 45H246Z"/></clipPath>
  </defs>`;
-}
-
-function crown() {
-  return `<rect x="231" y="-13" width="20" height="26" fill="url(#piston)" stroke="#333"/>
- <g id="crown" class="grip">
- <rect x="205" y="-6" width="55" height="12" fill="url(#piston)" stroke="#484849"/>
- <rect x="241" y="-28" width="14" height="56" rx="4" fill="url(#lip)" stroke="#222"/>
- <path class="hardware-rim" d="M246 -40Q247 -46 254 -46H271Q287 -38 286 0Q287 38 271 46H254Q247 46 246 40Z" fill="url(#piston)" stroke="#656565"/>
- <g clip-path="url(#bbFlutes)"><g id="flutes">${repeat(13, (j) => `<path d="M247 ${j * 10 - 60}l6 -5h28v10h-28Z" fill="url(#bbGrip)" stroke="#454547" stroke-width=".7"/>`)}</g></g>
- <path d="M272 -43Q287 0 272 43" fill="none" stroke="url(#lip)" stroke-width="2.8"/>
- <ellipse cx="284" rx="2.8" ry="21" fill="#222" stroke="#777" stroke-width=".8"/>
- <rect x="235" y="-49" width="62" height="98" fill="transparent"/>
- </g>`;
 }
 
 export function tudorCase(rear) {
@@ -92,7 +70,7 @@ export function tudorCase(rear) {
  </g>`,
     ) +
     ring(246, "url(#edge)") +
-    crown() +
+    windingCrown("tudor") +
     ring(249, "url(#steel)", 'stroke="#78787a"')
   );
 }

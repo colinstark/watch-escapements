@@ -1,3 +1,4 @@
+import { turnFlutes } from "./rendering/crown.js";
 import { nextBeat, playback } from "./mechanics/playback.js";
 import { bindZoom } from "./interactions/zoom.js";
 import { watchSpin } from "./interactions/spin.js";
@@ -98,10 +99,7 @@ function renderCrown(pressed = false, pull) {
     const crown = parts[prefix + "crown"];
     crown.classList.toggle("pulling", pull !== undefined);
     crown.style.transform = `translateX(${offset}px)`;
-    parts[prefix + "flutes"].setAttribute(
-      "transform",
-      `translate(0 ${-s.rotation % [6, 12, 10, 8, 8, 8][i]})`,
-    );
+    turnFlutes(parts[prefix + "flutes"], s.rotation);
   }
   const name =
     pos < 0

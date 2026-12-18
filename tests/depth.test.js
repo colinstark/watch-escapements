@@ -19,7 +19,7 @@ for (const [model, name] of [
         .split("</svg>")[0];
       const ids = new Set([...svg.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
       assert.ok(ids.has("rear-crown") && ids.has("rear-flutes"));
-      assert.match(svg, /clip-path="url\(#rear-[^)]+\)"><g id="rear-flutes">/);
+      assert.match(svg, /clip-path="url\(#rear-[^)]+\)"><g id="rear-flutes" data-radius="\d+">/);
       for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
         assert.ok(ids.has(ref), "Missing local case definition: " + ref);
     },
