@@ -275,7 +275,7 @@ export function tudorRotor() {
  <path d="M-175 -3H-158A158 158 0 0 0 158 -3H175A175 175 0 0 1 -175 -3Z" fill="url(#satin)" stroke="#48474a"/>
  <path d="${cut}" transform="translate(0 3)" fill="#141418" opacity=".6" fill-rule="evenodd"/>
  <path class="rotor-body" d="${cut}" fill="url(#satin)" stroke="#76767a" fill-rule="evenodd"/>
- <path d="${cut}" fill="url(#brushed)" fill-rule="evenodd" stroke="url(#bevel)" stroke-width="1.45"/>
+ <path class="rotor-outline" d="${cut}" fill="url(#brushed)" fill-rule="evenodd" stroke="url(#bevel)" stroke-width="1.45"/>
  <path d="M-65 124Q0 111 65 124Q74 128 63 139Q0 175 -63 139Q-74 128 -65 124Z" fill="url(#bbWeight)" stroke="url(#bevel)" stroke-width="1.3"/>
  <text y="142" font-family="Georgia,serif" font-weight="bold" font-size="23" letter-spacing="1" fill="#eeeef0">TUDOR</text>
  ${repeat(2, (i) => rotate(i ? -24 : 24, '<circle cy="90" r="6" fill="url(#bevel)"/><circle cy="90" r="4" fill="url(#satin)"/>'))}

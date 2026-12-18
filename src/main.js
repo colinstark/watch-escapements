@@ -158,7 +158,13 @@ function mountWatch() {
   );
   angles = Object.create(null);
   dateAngle = dateMotion(reduced, i === 3);
-  if (parts.rotor) parts.rotor.dataset.action = "auto";
+  if (parts.rotor) {
+    parts.rotor.dataset.action = "auto";
+    // Chrome keeps :focus-visible when the already-focused SVG is clicked.
+    parts.rotor.onpointerdown = (event) => {
+      if (event.currentTarget.matches(":focus-visible")) event.currentTarget.blur();
+    };
+  }
   for (const part of object.querySelectorAll("[data-action]")) {
     part.setAttribute("tabindex", 0);
     part.setAttribute("role", "button");

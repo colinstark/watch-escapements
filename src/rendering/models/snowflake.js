@@ -169,7 +169,7 @@ export function springRotor() {
     "M24 49L28 22L103 51Q88 83 58 86Q49 66 24 49Z M-24 49L-28 22L-103 51Q-88 83 -58 86Q-49 66 -24 49Z";
   return `<g id="rotor" fill-rule="evenodd">
     <path d="${shape + opening}" transform="translate(0 4)" fill="#191a1d" opacity=".8"/>
-    <path d="${shape + opening}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
+    <path class="rotor-outline" d="${shape + opening}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
     <g transform="translate(0 111) scale(1.24)">${logo(blue)}</g>
     ${screw(0, 0, 22, 23)}
     ${repeat(3, (i) => rotate(120 * i, '<circle cy="17" r="3" fill="#33343a"/>'))}

@@ -300,7 +300,7 @@ export function aquaRotor() {
     <path d="${rotorProfile}" fill-rule="evenodd" fill="url(#satin)" stroke="#49484c" stroke-width="3"/>
     <g fill-rule="evenodd">
       <path class="rotor-finish" d="${rotorProfile}" fill="url(#weightFinish)"/>
-      <path d="${rotorProfile}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="1.8"/>
+      <path class="rotor-outline" d="${rotorProfile}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="1.8"/>
       <path d="M-183 10A183 183 0 0 0 183 10" fill="none" stroke="url(#satin)" stroke-width="28"/>
       <path d="M-169 10A169 169 0 0 0 169 10" fill="none" stroke="#fff" opacity=".8"/>
       <path d="M-139 10A139 139 0 0 0 139 10" fill="none" stroke="#64636a" stroke-width="25"/>

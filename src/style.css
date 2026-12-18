@@ -675,19 +675,15 @@ article p {
   }
 }
 #rotor {
+  outline: none;
   -webkit-tap-highlight-color: transparent;
   pointer-events: visiblePainted;
   cursor: pointer;
   touch-action: manipulation;
 }
-#rotor.oris-rotor:focus-visible {
-  outline: none;
-}
 #rotor:focus-visible .rotor-outline {
   stroke: var(--accent);
-}
-#rotor:focus-visible {
-  outline: 2px solid var(--accent);
+  stroke-width: 3;
 }
 .part:is(:hover, :focus-visible) .hardware-rim,
 svg .grip:is(:hover, :focus-visible, .dragging) .hardware-rim {

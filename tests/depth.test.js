@@ -91,6 +91,7 @@ for (const model of [1, 2, 3, 4, 5]) {
       const ids = new Set([...svg.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
       for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
         assert.ok(ids.has(ref), ref);
+      assert.match(svg, /class="rotor-outline"/);
       if (model === 3) {
         assert.match(svg, /<textPath href="#rotor-inscription"/);
         assert.ok(ids.has("rotor-inscription"));

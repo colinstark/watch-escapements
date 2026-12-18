@@ -308,7 +308,7 @@ export function calendarRotor(oris) {
     "M-199 3H-96L-51 -12A53 53 0 0 1 51 -12L96 3H199A199 199 0 0 1 -199 3Z";
   return `<g id="rotor">
     <path d="${shape}" transform="translate(0 5)" fill="#161519" opacity=".8"/>
-    <path d="${shape}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
+    <path class="rotor-outline" d="${shape}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
     <g><path d="M-175 5A175 175 0 0 0 175 5" fill="none" stroke="${edge}" stroke-width="9"/>
     <g transform="translate(0 86) scale(2.2)">${wings("#252429")}</g>
       <text y="63" font-size="13" font-weight="bold">L888.5</text>
