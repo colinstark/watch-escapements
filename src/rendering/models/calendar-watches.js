@@ -1,6 +1,13 @@
 import { windingCrown } from "../crown.js";
-import { plane, chamfer } from "../depth.js";
-import { ring, rotate, repeat } from "../svg.js";
+import {
+  plane,
+  handPlane,
+  chamfer,
+  dateDial,
+  appliedLogo,
+  polishedIndices,
+} from "../depth.js";
+import { ring, rotate, repeat, swissMade, handPolish } from "../svg.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import { plate, jewel, screw, shock } from "../finishing.js";
 
@@ -85,11 +92,11 @@ function bullseyeDial() {
     ${ring(105, "url(#bullSilver)")}
     <g fill="none" stroke="#fffdf8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">${hours}</g>
     <g fill="#141416" font-weight="bold">
-      <text y="-62" font-size="28" letter-spacing=".6">ORIS</text>
+      <text y="-61" font-size="28" letter-spacing=".6" textLength="79" lengthAdjust="spacingAndGlyphs">ORIS</text>
       <text y="65" font-size="12">BIG CROWN</text>
       <text y="79" font-size="11" letter-spacing=".5">AUTOMATIC</text>
     </g>
-    <g fill="#fffdf8" font-size="8">${rotate(11, '<text y="166">SWISS</text>')}${rotate(-11, '<text y="166">MADE</text>')}</g>`;
+    <g fill="#fffdf8">${swissMade("orisOrigin", 165, 360 / 31, 8, 25)}</g>`;
 }
 
 function flutedBezel() {
@@ -120,6 +127,7 @@ function cathedralHand(hour) {
     : "M-2 -18H2L3 -97H-3Z M-6 -103V-145L0 -158L6 -145V-103Z";
   return `<path d="${shape}" transform="translate(2 3)" fill="#131316" opacity=".45"/>
     <path d="${shape}" fill="${edge}" stroke="#535356" stroke-width="1.2"/>
+    ${handPolish(shape)}
     <path d="${lume}" fill="#fdfcf8" stroke="#89888a" stroke-width=".8"/>`;
 }
 
@@ -156,7 +164,6 @@ function conquestBezel() {
 }
 
 function conquestDial() {
-  const aperture = "M-14 117H14V155H-14Z";
   const rays = repeat(180, (i) => {
     // The light and dark sectors repeat across the centre of the pinion.
     const light = Math.cos(((i + 49) * Math.PI) / 180) ** 2;
@@ -190,7 +197,7 @@ function conquestDial() {
     rays +
     ring(160, "url(#conquestBlue)") +
     repeat(60, (i) =>
-      i % 5
+      i % 5 && i !== 29 && i !== 31
         ? rotate(
             i * 6,
             '<path d="M0 -190V-182" stroke="#e9eef2" stroke-width="1.7"/>',
@@ -198,16 +205,12 @@ function conquestDial() {
         : "",
     ) +
     `<g fill="#f3f5f8">
-    <text y="-88" font-family="Georgia,serif" font-size="17" font-weight="500" letter-spacing=".8" textLength="103" lengthAdjust="spacingAndGlyphs">LONGINES</text>
-    <g transform="translate(0 -77) scale(.93)">${wings(edge)}</g>
     <text y="75" font-size="10" font-weight="500" letter-spacing="1.1" textLength="78" lengthAdjust="spacingAndGlyphs">CONQUEST</text>
     <text y="86" font-size="9" font-weight="500" letter-spacing=".8" textLength="67" lengthAdjust="spacingAndGlyphs">AUTOMATIC</text>
-    ${rotate(7, '<text y="190" font-size="7">SWISS</text>')}${rotate(-7, '<text y="190" font-size="7">MADE</text>')}
+    ${swissMade("conquestOrigin", 190, 7.3, 7, 23)}
     </g>
     <rect x="-16" y="115" width="32" height="42" fill="#03111f" stroke="#174773"/>
-    <path d="M-16 157L-14 155H14L16 157Z" fill="#507799"/>
-    <path d="${aperture}" fill="#071d34"/>
-    ${dateRing(aperture, 'y="147" font-size="29" fill="#f5f7fa" transform="scale(.78 1)"')}`
+    <path d="M-16 157L-14 155H14L16 157Z" fill="#507799"/>`
   );
 }
 
@@ -215,23 +218,23 @@ function conquestMarker(i) {
   const end = i === 6 ? 157 : 130;
   const outer = i % 3 ? 6.5 : 8;
   const body = `M-${outer} -190H${outer}L5 -${end}H-5Z`;
-  return rotate(
-    i * 30,
-    `<path d="${body}" transform="translate(1 2)" fill="#010915" opacity=".8"/>
+  const art = `<path d="${body}" transform="translate(1 2)" fill="#010915" opacity=".8"/>
     <path d="${body}" fill="${edge}" stroke="#858588" stroke-width=".7"/>
     <path d="M-${outer} -190L-3 -174V-${end + 3}L-5 -${end}Z" fill="#fff"/>
     <path d="M${outer} -190L3 -174V-${end + 3}L5 -${end}Z" fill="#454547"/>
-    <path d="M-${outer} -190H${outer}L3 -174H-3Z" fill="${i < 4 || i > 9 ? "#4b4d51" : "#1d1e22"}"/>
-    <path d="M-2.5 -171H2.5V-${end + 6}H-2.5Z" fill="#f6f7f8" stroke="#979899" stroke-width=".6"/>
-    ${i % 3 ? '<rect x="-2.7" y="-121" width="5.4" height="5.4" fill="white"/>' : ""}`,
-  );
+    <path d="M-${outer} -190H${outer}L3 -174H-3Z" fill="${i < 4 || i > 9 ? "#4b4d51" : "#1d1e22"}"/>`;
+  const lume = `<path d="M-2.5 -171H2.5V-${end + 6}H-2.5Z" fill="#f6f7f8" stroke="#979899" stroke-width=".6"/>
+    ${i % 3 ? '<rect x="-2.7" y="-121" width="5.4" height="5.4" fill="white"/>' : ""}`;
+  return { body, lume, art };
 }
 
 function baton(length, width) {
+  const shape = `M-5 38L-10 -12L-4 -${length}H4L10 -12L5 38Z`;
   return `<g transform="scale(${width} 1)">
-    <path d="M-5 38L-10 -12L-4 -${length}H4L10 -12L5 38Z" fill="${edge}" stroke="#36383c"/>
+    <path d="${shape}" fill="${edge}" stroke="#36383c"/>
     <path d="M0 38V-${length}H4L10 -12L5 38Z" fill="#eeeef0"/>
     <path d="M-5 38L-10 -12L-4 -${length}L-2 -${length}L-6 -12L-3 38Z" fill="#5a5a60"/>
+    ${handPolish(shape)}
     <path d="M-4 -25L-2 -${length - 19}H2L4 -25Z" fill="#fff" stroke="#88898b" stroke-width=".7"/></g>`;
 }
 
@@ -240,29 +243,49 @@ export function calendarDial(oris) {
   return (
     chamfer("front", opening, 248, 41) +
     plane("bezel", 41, oris ? flutedBezel() : conquestBezel(), opening + 7) +
-    plane("dial-surface", 8, oris ? bullseyeDial() : conquestDial()) +
-    plane("applied-markers", 11, oris ? "" : repeat(12, conquestMarker)) +
     (oris
-      ? plane(
+      ? plane("dial-surface", 8, bullseyeDial())
+      : dateDial(
+          "M-14 117H14V155H-14Z",
+          dateRing(
+            "#071d34",
+            'y="147" font-size="29" fill="#f5f7fa" transform="scale(.78 1)"',
+          ),
+          conquestDial(),
+        ) +
+        appliedLogo(
+          `<text y="-89" font-family="Georgia,serif" font-size="17" font-weight="500" letter-spacing=".8" textLength="103" lengthAdjust="spacingAndGlyphs">LONGINES</text>
+           <g transform="translate(0 -77) scale(.95 1.15)">${wings("inherit")}</g>`,
+        )) +
+    plane("applied-markers", 11, oris ? "" : polishedIndices(conquestMarker)) +
+    (oris
+      ? handPlane(
           "date-pointer",
           13,
-          `<g id="dateWheel"><path d="M0 0V-176" stroke="#323235" stroke-width="4"/><path d="M0 0V-176" stroke="#f4f3f1" stroke-width="2.4"/><path d="M-13 -168Q0 -176 13 -168Q3 -180 0 -193Q-3 -180 -13 -168Z" fill="#c31826" stroke="#87121b"/></g>`,
+          `<g id="dateWheel">
+            <path d="M0 0V-169" stroke="#323235" stroke-width="4"/>
+            <rect x="-1.3" y="-169" width="2.6" height="169" fill="url(#handPolish)"/>
+            <path d="M-2 -166Q-4 -178 -16 -186V-188Q0 -183 16 -188V-186Q4 -178 2 -166Z" fill="#c31826" stroke="#87121b" stroke-width=".7"/>
+            <path d="M-15 -187Q0 -182 15 -187" fill="none" stroke="#fa7975" stroke-width="1.2"/>
+          </g>`,
         )
       : "") +
-    plane(
+    handPlane(
       "hour-hand",
       16,
       `<g id="hour">${oris ? cathedralHand(true) : baton(118, 1)}</g>`,
     ) +
-    plane(
+    handPlane(
       "minute-hand",
       20,
       `<g id="minute">${oris ? cathedralHand(false) : baton(180, 0.63)}</g>`,
     ) +
-    plane(
+    handPlane(
       "seconds-hand",
       24,
-      `<g id="seconds"><path d="M0 48V-${oris ? 180 : 189}" stroke="#252328" stroke-width="3"/><path d="M0 48V-${oris ? 180 : 189}" stroke="#fff" stroke-width="1.7"/>${oris ? "" : '<path d="M0 15V45" stroke="url(#edge)" stroke-width="5"/>'}</g>${ring(9, edge)}${ring(4, "#373739")}`,
+      `<g id="seconds"><path d="M0 48V-${oris ? 180 : 189}" stroke="#252328" stroke-width="3"/>
+      <rect x="-.85" y="-${oris ? 180 : 189}" width="1.7" height="${oris ? 228 : 237}" fill="url(#handPolish)"/>
+      ${oris ? "" : '<rect x="-2.5" y="15" width="5" height="30" fill="url(#handPolish)"/>'}</g>${ring(9, "url(#handPolish)")}${ring(4, "#373739")}`,
     )
   );
 }

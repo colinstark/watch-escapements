@@ -56,8 +56,11 @@ for (const [model, name] of [
     }
     stacked(
       "case-front",
+      ...([1, 2, 4, 5].includes(model) ? ["date-disc"] : []),
       "dial-surface",
+      ...(model === 5 ? ["reserve-hand"] : []),
       "applied-markers",
+      ...([1, 4, 5].includes(model) ? ["applied-logo"] : []),
       ...(model === 2 ? ["gmt-hand"] : model ? [] : ["register-hands"]),
       "hour-hand",
       "minute-hand",

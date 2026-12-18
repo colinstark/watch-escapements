@@ -1,6 +1,6 @@
 import { windingCrown } from "../crown.js";
-import { plane, chamfer } from "../depth.js";
-import { ring, rotate, repeat } from "../svg.js";
+import { plane, handPlane, chamfer, dateDial, appliedLogo } from "../depth.js";
+import { ring, rotate, repeat, handPolish } from "../svg.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import { plate, jewel, screw } from "../finishing.js";
 
@@ -50,29 +50,100 @@ function snowTexture() {
   );
 }
 
-function logo(color, monogram = color) {
-  return `<g fill="${color}" font-family="Georgia,serif" font-weight="bold">
-    <text font-size="32" letter-spacing="-2" fill="${monogram}" stroke="${color}" stroke-width=".45">GS</text>
-    <text y="21" font-size="20" letter-spacing="-.6">Grand Seiko</text></g>`;
+const monogram = `<text font-family="Georgia,serif" font-weight="bold" font-size="32" letter-spacing="-2" stroke="currentColor" stroke-width=".45">GS</text>`;
+const wordmark = `<text y="21" font-family="Georgia,serif" font-weight="bold" font-size="20" letter-spacing="-.6">Grand Seiko</text>`;
+const logoPosition = "translate(0 -88) scale(.85 1)";
+
+function snowIndices() {
+  // The straight batons and the three tapered wedges share a polished
+  // upper plane. Cut the side and end facets into each blank separately.
+  let blanks = "",
+    faces = "",
+    bevels = "";
+  for (let i = 0; i < 12; i++) {
+    if (i === 3) continue;
+    const angle = i * 30;
+    const outer = i === 0 ? 14 : i % 3 ? 6 : 12;
+    const inner = i === 0 ? 9 : i % 3 ? 6 : 7;
+    const a = outer - 3.6,
+      b = inner - 3.6;
+    const blank = `M-${outer} -195H${outer}L${inner} -136H-${inner}Z`;
+    blanks += rotate(angle, `<path d="${blank}"/>`);
+    faces += `<path transform="rotate(${angle})" d="M-${a} -191H${a}L${b} -140H-${b}Z"/>`;
+    // Opposite bevels reflect opposite sides of the same light source.
+    const facet = (normal) => {
+      const incidence = Math.cos(((angle + normal + 48) * Math.PI) / 180);
+      return incidence > 0.24
+        ? "url(#gsLight)"
+        : incidence < -0.24
+          ? "url(#gsDark)"
+          : "url(#gsMirror)";
+    };
+    bevels += rotate(
+      angle,
+      `
+      <path d="M-${outer} -195H${outer}L${a} -191H-${a}Z" fill="${facet(0)}"/>
+      <path d="M-${inner} -136H${inner}L${b} -140H-${b}Z" fill="${facet(180)}"/>
+      <path d="M-${outer} -195L-${a} -191L-${b} -140L-${inner} -136Z" fill="${facet(-90)}"/>
+      <path d="M${outer} -195L${a} -191L${b} -140L${inner} -136Z" fill="${facet(90)}"/>`,
+    );
+  }
+  return `<defs>
+    <filter id="gsShadow"><feGaussianBlur stdDeviation="1.7"/></filter>
+    <g id="gsBlanks">${blanks}</g>
+    <clipPath id="gsFaces">${faces}</clipPath>
+    <linearGradient id="gsLight" x2=".15" y2="1">
+      <stop stop-color="#bfc6ce"/><stop offset=".32" stop-color="#fff"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#d8dfe6"/>
+    </linearGradient>
+    <linearGradient id="gsDark" x2=".18" y2="1">
+      <stop stop-color="#545862"/><stop offset=".36" stop-color="#111621"/><stop offset=".82" stop-color="#292f3b"/><stop offset="1" stop-color="#757b86"/>
+    </linearGradient>
+    <linearGradient id="gsMirror" x2=".35" y2="1">
+      <stop stop-color="#262935"/><stop offset=".46" stop-color="#666e79"/><stop offset=".55" stop-color="#f8fcff"/><stop offset="1" stop-color="#a7aeb7"/>
+    </linearGradient>
+    <linearGradient id="indexPolish" x1=".12" x2=".88" y2="1" spreadMethod="reflect">
+      <stop stop-color="#717781"/><stop offset=".18" stop-color="#e7edf5"/>
+      <stop offset=".4" stop-color="#b4bbc5"/><stop offset=".64" stop-color="#fbfdff"/>
+      <stop offset=".73" stop-color="#b3bdca"/><stop offset=".82" stop-color="#414957"/><stop offset="1" stop-color="#171b24"/>
+    </linearGradient>
+  </defs>
+  <use href="#gsBlanks" x="1.6" y="2.4" fill="#141725" opacity=".34" filter="url(#gsShadow)"/>
+  <use href="#gsBlanks" fill="#8a8e97" stroke="#626773" stroke-width=".55"/>
+  ${bevels}
+  <rect x="-196" y="-196" width="392" height="392" fill="url(#indexPolish)" clip-path="url(#gsFaces)"/>`;
 }
 
 function reserve() {
   return `<g transform="translate(-44 78)">
-    <path d="M5 -64A64 64 0 0 0 -63 10L0 0Z" fill="url(#satin)" stroke="#a2a3a7"/>
-    ${repeat(25, (i) => rotate(4 - i * 4.25, '<path d="M0 -63V-45" stroke="#797b84" stroke-width="1.2"/><path d="M1 -63V-45" stroke="#fff"/>'))}
-    <path d="M4 -44A44 44 0 0 0 -43 7L0 0Z" fill="#ececeb" stroke="#b3b1b2"/>
-    <g id="reserve"><path d="M-4 0L0 -66L4 0Z" fill="${edge}" stroke="#505159"/>${ring(7, steel, 'stroke="#777"')}</g>
+    <defs><radialGradient id="reserveRecess" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="64">
+      <stop stop-color="#fafafa"/><stop offset=".84" stop-color="#e6e8eb"/>
+      <stop offset=".96" stop-color="#d5d8dd"/><stop offset="1" stop-color="#9197a1"/>
+    </radialGradient></defs>
+    <path d="M5 -64A64 64 0 0 0 -63 10L0 0Z" fill="url(#reserveRecess)" stroke="#adb0b6" stroke-width=".7"/>
+    ${repeat(25, (i) => rotate(4 - i * 4.25, '<path d="M0 -63V-52" stroke="#848a92" opacity=".38"/><path d="M1 -62V-52" stroke="#fff" opacity=".65"/>'))}
+    ${[0, -96].map((angle) => rotate(angle, '<rect x="-2.5" y="-62" width="5" height="12" fill="url(#steel)" stroke="#868b92" stroke-width=".7"/>')).join("")}
+    </g>`;
+}
+
+function reserveHand() {
+  return `<g transform="translate(-44 78)">
+    <g id="reserve"><path d="M-3 0L-1.6 -61H1.6L3 0Z" fill="url(#handPolish)" stroke="#505159" stroke-width=".7"/>${ring(9, edge)}${ring(7.5, "url(#handPolish)", 'stroke="#777" stroke-width=".6"')}</g>
     </g>`;
 }
 
 function dauphine(length, width) {
-  return `<path d="M0 37L-${width} -16L0 -${length}L${width} -16Z" fill="#484951" stroke="#67686b"/>
-    <path d="M0 37L-${width} -16L0 -${length}Z" fill="#fcfcfc"/>
-    <path d="M0 37L${width} -16L0 -${length}Z" fill="${edge}" opacity=".6"/>`;
+  const inset = width - 3.4;
+  const shape = `M0 37L-${width} -16L0 -${length}L${width} -16Z`;
+  return `<path d="${shape}" transform="translate(2 2)" fill="#161925" opacity=".16"/>
+    <path d="${shape}" fill="#242936" stroke="#555961" stroke-width=".7"/>
+    <path d="M0 37L-${width} -16L0 -${length}Z" fill="#fff"/>
+    <path d="M0 27L-${inset} -16L0 -${length - 35}L${inset} -16Z" fill="#c6ccd4"/>
+    ${handPolish(shape, 0.65)}`;
 }
 
 export function snowDial() {
   const aperture = "M136 -17H182V17H136Z";
+  const seconds = "M-1.3 0L0 -194L1.3 0L4 69H-4Z";
   return (
     chamfer("front", 204, 247, 41) +
     plane(
@@ -84,42 +155,38 @@ export function snowDial() {
         ring(215, edge),
       211,
     ) +
-    plane(
-      "dial-surface",
-      8,
+    dateDial(
+      aperture,
+      dateRing("#fdfdfc", 'x="159" y="10" font-size="28" fill="#15151b"'),
       snowTexture() +
+        reserve() +
         repeat(60, (i) =>
-          rotate(
-            i * 6,
-            `<path d="M0 -198V-192" stroke="#171820" stroke-width="${i % 5 ? 2 : 5}"/>`,
-          ),
+          i % 5 || i === 15
+            ? rotate(
+                i * 6,
+                `<path d="M0 -196V-190" stroke="#171820" stroke-width="${i === 15 ? 6 : 2.4}"/>`,
+              )
+            : "",
         ) +
-        `<g transform="translate(0 -91) scale(.91)">${logo("#212126", edge)}</g>
+        `<g transform="${logoPosition}" fill="#212126">${wordmark}</g>
     <text y="113" fill="${blue}" font-weight="bold" font-size="11" letter-spacing=".4">SPRING DRIVE</text>
-    <rect x="130" y="-23" width="58" height="46" fill="${edge}" stroke="#777"/>
-    <path d="${aperture}" fill="#fdfdfc" stroke="#48494e"/>
-    ${dateRing(aperture, 'x="159" y="10" font-size="28" fill="#15151b"')}`,
+    <rect x="130" y="-22" width="58" height="44" fill="${edge}" stroke="#777" stroke-width=".6"/>
+    <path d="M130 -22H188L182 -17H136Z" fill="#fafbff"/>
+    <path d="M130 22H188L182 17H136Z" fill="#464952"/>
+    <rect x="132" y="-20" width="54" height="40" fill="${steel}" stroke="#8c9097" stroke-width=".5"/>
+    <path d="${aperture}" fill="none" stroke="#48494e"/>`,
     ) +
-    plane(
-      "applied-markers",
-      11,
-      repeat(12, (i) => {
-        if (i === 3) return "";
-        const w = i % 3 ? 7 : 13;
-        return rotate(
-          i * 30,
-          `<path d="M-${w} -190H${w}L${w - 3} -133H${3 - w}Z" fill="${steel}" stroke="#54555a"/>
-        <path d="M-${w} -190H${w}L${w - 4} -184H${4 - w}Z" fill="#292a2e"/>
-        <path d="M${w} -190L${w - 3} -133L${w - 6} -136L${w - 4} -184Z" fill="#393a40"/>`,
-        );
-      }) + reserve(),
+    handPlane("reserve-hand", 10, reserveHand()) +
+    plane("applied-markers", 12, snowIndices()) +
+    appliedLogo(
+      `<g transform="${logoPosition}" color="#484c55">${monogram}</g>`,
     ) +
-    plane("hour-hand", 16, `<g id="hour">${dauphine(129, 13)}</g>`) +
-    plane("minute-hand", 20, `<g id="minute">${dauphine(190, 8)}</g>`) +
-    plane(
+    handPlane("hour-hand", 16, `<g id="hour">${dauphine(129, 13)}</g>`) +
+    handPlane("minute-hand", 20, `<g id="minute">${dauphine(190, 8)}</g>`) +
+    handPlane(
       "seconds-hand",
       24,
-      `<g id="seconds"><path d="M-1.3 0L0 -194L1.3 0L4 69H-4Z" fill="#103b87" stroke="#08255b"/>${ring(8, blue)}${ring(5, edge)}</g>`,
+      `<g id="seconds"><path d="${seconds}" fill="#103b87" stroke="#08255b"/>${handPolish(seconds, 0.26)}${ring(8, blue)}${ring(5, "url(#handPolish)")}</g>`,
     )
   );
 }
@@ -162,7 +229,7 @@ export function springRotor() {
   return `<g id="rotor" fill-rule="evenodd">
     <path d="${shape + opening}" transform="translate(0 4)" fill="#191a1d" opacity=".8"/>
     <path class="rotor-outline" d="${shape + opening}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
-    <g transform="translate(0 111) scale(1.24)">${logo(blue)}</g>
+    <g transform="translate(0 111) scale(1.24)" fill="${blue}" color="${blue}">${monogram}${wordmark}</g>
     ${screw(0, 0, 22, 23)}
     ${repeat(3, (i) => rotate(120 * i, '<circle cy="17" r="3" fill="#33343a"/>'))}
     </g>`;

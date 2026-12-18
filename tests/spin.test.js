@@ -146,8 +146,12 @@ test("the full flip finishes in 260 ms and leaves the rear face ready to drag", 
   assert.ok(!classes.has("turning"));
 });
 
-test("caseback hover updates the visible reflection and leaves the dial alone", async (t) => {
+test("tilt updates logo, index and hand finishes together and resets them on flip", async (t) => {
   const { watch } = setup(t);
+  globalThis.getComputedStyle = () => ({ perspective: "2800px" });
+  t.after(() => {
+    delete globalThis.getComputedStyle;
+  });
   const { watchTilt } = await import("../src/interactions/tilt.js");
   const scene = watch.parentElement;
   scene.getBoundingClientRect = () => ({
@@ -159,14 +163,33 @@ test("caseback hover updates the visible reflection and leaves the dial alone", 
   const faces = [0, 1].map(() => {
     const reflection = { style: {} },
       shadow = { style: {} };
+    const gradients = [new Map(), new Map(), new Map()];
     return {
       reflection,
       shadow,
+      gradients,
+      querySelectorAll: () =>
+        gradients.map((attributes) => ({
+          setAttribute: (name, value) => attributes.set(name, value),
+          removeAttribute: (name) => attributes.delete(name),
+        })),
       querySelector: (selector) =>
-        selector === ".reflection" ? reflection : shadow,
+        selector === ".reflection"
+          ? reflection
+          : selector === ".case-shadow"
+            ? shadow
+            : null,
     };
   });
   watch.querySelectorAll = () => faces;
+  const projected = new Set();
+  watch.querySelector = () => ({
+    style: { setProperty() {} },
+    classList: {
+      add: (name) => projected.add(name),
+      remove: (name) => projected.delete(name),
+    },
+  });
   const tilt = watchTilt(watch);
   tilt.mount();
   scene.dispatchEvent(
@@ -179,6 +202,18 @@ test("caseback hover updates the visible reflection and leaves the dial alone", 
   assert.deepEqual(faces[0].shadow.style, {});
   tilt.update(32, 1, true, false);
   assert.equal(faces[1].reflection.style.opacity, 0);
+  scene.dispatchEvent(
+    Object.assign(new Event("pointermove"), { clientX: 120, clientY: 200 }),
+  );
+  tilt.update(48, 1, false, false);
+  assert.ok(projected.has("projected"));
+  const [logo, indices, hands] = faces[0].gradients;
+  assert.match(indices.get("gradientTransform"), /^translate\(-/);
+  assert.deepEqual(logo, indices);
+  assert.deepEqual(hands, indices);
+  tilt.update(64, 1, true, true);
+  assert.equal(projected.size, 0);
+  assert.equal(logo.size + indices.size + hands.size, 0);
 });
 
 test("native flip runs without per-frame style writes, reverses and cleans up", (t) => {

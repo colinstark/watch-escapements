@@ -62,7 +62,7 @@ test("the 00:01 release travels the remaining half tooth through 31 to 1", () =>
 });
 
 test("all dates are printed on one wheel and reduced motion snaps directly", () => {
-  const svg = dateRing("M0 0H1V1Z", "");
+  const svg = dateRing("#fff", "");
   assert.equal((svg.match(/<text /g) || []).length, 31);
   const angle = dateMotion(true);
   assert.equal(angle(midnight - 1200, 0), 16 * pitch);

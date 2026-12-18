@@ -49,23 +49,11 @@ export function dateMotion(reduced = false, instant = false) {
   return angleAt;
 }
 
-export function dateRing(aperture, textAttributes) {
+export function dateRing(color, textAttributes) {
   const dates = Array.from(
     { length: 31 },
     (_, index) =>
       `<g transform="rotate(${-index * pitch})"><text ${textAttributes}>${index + 1}</text></g>`,
   ).join("");
-  return `<defs>
-      <clipPath id="dateOpening"><path d="${aperture}"/></clipPath>
-      <linearGradient id="dateShade" x2="0" y2="1">
-        <stop stop-color="#000" stop-opacity=".38"/>
-        <stop offset=".22" stop-color="#000" stop-opacity="0"/>
-        <stop offset=".85" stop-color="#000" stop-opacity="0"/>
-        <stop offset="1" stop-color="#000" stop-opacity=".14"/>
-      </linearGradient>
-    </defs>
-    <g id="date" clip-path="url(#dateOpening)">
-      <g id="dateWheel" letter-spacing="-1">${dates}</g>
-      <path d="${aperture}" fill="url(#dateShade)"/>
-    </g>`;
+  return `<circle r="188" fill="${color}"/><g id="dateWheel" letter-spacing="-1">${dates}</g>`;
 }

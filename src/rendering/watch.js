@@ -7,11 +7,19 @@ import { tudorCase, tudorDial } from "./models/black-bay-pro.js";
 import { aquaCase, aquaDial } from "./models/aqua-terra.js";
 import { movement } from "./movement.js";
 
-function defs() {
+function defs(model) {
   return (
     "<defs>" +
     hardwareDefs() +
     metalGradients() +
+    (model === 0
+      ? `<linearGradient id="handPolish" x1=".2" y1="0" x2=".8" y2="1" spreadMethod="reflect">
+      <stop stop-color="#424755"/><stop offset=".18" stop-color="#dae0e8"/>
+      <stop offset=".32" stop-color="#fff"/><stop offset=".39" stop-color="#fff"/>
+      <stop offset=".57" stop-color="#434855"/><stop offset=".64" stop-color="#232732"/>
+      <stop offset=".82" stop-color="#e7eef8"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>`
+      : "") +
     `<filter id="highlight"><feColorMatrix values="0 0 0 0 1 0 .45 0 0 .13 0 0 .16 0 .02 0 0 0 1 0"/></filter>
  <radialGradient id="glass"><stop offset=".94" stop-color="#222" stop-opacity="0"/><stop offset="1" stop-color="#111" stop-opacity=".38"/></radialGradient></defs>`
   );
@@ -121,7 +129,7 @@ export function watch(model) {
   ][model];
   return `
     <div class="face" id="dial">${shadow}
-      ${plane("case-front", 7, defs() + hardware(false))}
+      ${plane("case-front", 0, defs(model) + hardware(false))}
       ${dialArt}${crystal}
     </div>
     <div class="face ${rearClass}" id="back">${shadow}

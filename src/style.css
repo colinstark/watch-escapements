@@ -132,8 +132,8 @@ nav button[aria-pressed="true"] {
 .m1 {
   border-color: #b6b5b1;
   background:
-    repeating-linear-gradient(transparent 0 2px, #0d1b1480 2px 3px),
-    conic-gradient(from 22deg, #57755b, #14231b, #57755b, #14231b, #57755b);
+    repeating-linear-gradient(transparent 0 2px, #03040590 2px 3px),
+    conic-gradient(from 22deg, #606164, #101113, #606164, #101113, #606164);
 }
 .m2 {
   filter: invert(1);
@@ -244,6 +244,22 @@ main {
 }
 .depth-layer {
   transform: translateZ(calc(var(--z) * var(--unit)));
+}
+/* During hover, project the parallel dial layers onto one rotating face.
+   The full 3D stack is still used for dragging and flipping the case. */
+.scene:not(.turning):not(.spinning) #dial.projected {
+  transform-style: flat;
+}
+#dial.projected .crystal { --z: 45; }
+#dial.projected::before { --z: -44; }
+#dial.projected .case-shadow { --z: -45; }
+.scene:not(.turning):not(.spinning) #dial.projected :is(.depth-layer, .case-shadow, .crystal),
+.scene:not(.turning):not(.spinning) #dial.projected::before {
+  z-index: var(--z);
+  --height: calc(var(--z) * var(--unit));
+  transform:
+    translate(calc(var(--height) * var(--slope-x)), calc(var(--height) * var(--slope-y)))
+    scale(calc(1 / (1 - var(--z) * var(--depth-ratio))));
 }
 .crystal {
   transform: translateZ(calc(45 * var(--unit)));

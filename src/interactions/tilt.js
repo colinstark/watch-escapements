@@ -13,6 +13,8 @@ export function watchTilt(object, wake = () => {}) {
     targetY = 0,
     hovering = false;
   let layers = [];
+  let dial;
+  let dialSize = 0;
 
   function rest() {
     if (hovering) wake();
@@ -55,9 +57,14 @@ export function watchTilt(object, wake = () => {}) {
 
   function mount() {
     reset();
+    dial = object.querySelector("#dial");
+    dialSize = 0;
     layers = [...object.querySelectorAll(".face")].map((face) => ({
       shadow: face.querySelector(".case-shadow"),
       reflection: face.querySelector(".reflection"),
+      polish: face.querySelectorAll(
+        "#logoPolish, #indexPolish, #handPolish, [data-hand-polish]",
+      ),
     }));
   }
 
@@ -66,7 +73,14 @@ export function watchTilt(object, wake = () => {}) {
     else if (held) return;
     if (pointer) {
       const bounds = scene.getBoundingClientRect();
-      const radius = (Math.min(bounds.width, bounds.height) * zoom) / 2;
+      const size = Math.min(bounds.width, bounds.height);
+      if (size !== dialSize) {
+        dialSize = size;
+        // Convert one SVG unit to a fraction of the scene's perspective.
+        const distance = parseFloat(getComputedStyle(scene).perspective);
+        dial.style.setProperty("--depth-ratio", size / 610 / distance);
+      }
+      const radius = (size * zoom) / 2;
       const dx = (pointer.clientX - bounds.left - bounds.width / 2) / radius;
       const dy = (pointer.clientY - bounds.top - bounds.height / 2) / radius;
       const distance = Math.hypot(dx, dy);
@@ -82,30 +96,42 @@ export function watchTilt(object, wake = () => {}) {
       previous = 0;
       return;
     }
-    const dt = previous ? Math.min(34, now - previous) : 16;
+    const dt = previous ? now - previous : 16;
     previous = now;
     const blend =
       flipping || reduced.matches
         ? 1
-        : 1 - Math.exp(-dt / (hovering ? 68 : 100));
+        : 1 - Math.exp(-dt / (hovering ? 40 : 100));
     const ease = (v, goal) =>
       Math.abs(goal - v) < 0.002 ? goal : v + (goal - v) * blend;
     x = ease(x, targetX);
     y = ease(y, targetY);
     lift = ease(lift, targetLift);
-    const angle = Math.min(1, Math.hypot(x, y)) * 10;
+    const distance = Math.hypot(x, y);
+    const angle = Math.min(1, distance) * 10;
+    if (angle && !back) {
+      // At tilt θ, layers separated by z shift by z tan(θ) on the dial.
+      const slope = Math.tan((angle * Math.PI) / 180) / distance;
+      dial.style.setProperty("--slope-x", x * slope);
+      dial.style.setProperty("--slope-y", y * slope);
+      dial.classList.add("projected");
+    } else dial.classList.remove("projected");
     object.style.rotate = angle ? `${-y} ${x} 0 ${angle}deg` : "none";
     object.style.translate = lift ? `0 0 ${lift * 28}px` : "none";
-    // Clear the outgoing highlight once at hand-off. During hover only
-    // the visible crystal and shadow follow the pointer.
+    // Reset reflections at hand-off. During hover only update the visible face.
     if (flipping) {
       for (const layer of layers) {
         layer.shadow.style.translate = "none";
         layer.reflection.style.opacity = 0;
+        for (const gradient of layer.polish)
+          gradient.removeAttribute("gradientTransform");
       }
       return;
     }
-    const { shadow, reflection } = layers[back ? 1 : 0];
+    const { shadow, reflection, polish } = layers[back ? 1 : 0];
+    const shift = `translate(${x * 0.36} ${y * 0.28})`;
+    for (const gradient of polish)
+      gradient.setAttribute("gradientTransform", shift);
     shadow.style.translate = `${-x * 2}% ${lift * 1.3 - y * 2}%`;
     reflection.style.opacity = lift;
     reflection.style.translate = `${x * 22}% ${y * 22}%`;

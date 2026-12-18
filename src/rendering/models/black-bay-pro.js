@@ -1,8 +1,8 @@
 import { windingCrown } from "../crown.js";
 import { jewel, plate, screw, shock } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
-import { plane, chamfer } from "../depth.js";
-import { ring, rotate, repeat } from "../svg.js";
+import { plane, chamfer, dateDial } from "../depth.js";
+import { ring, rotate, repeat, swissMade } from "../svg.js";
 
 function gradient(id, x, y, stops) {
   return `<linearGradient id="${id}" x2="${x}%" y2="${y}%">${stops.map(([offset, tone]) => `<stop offset="${offset}%" stop-color="#${tone}"/>`).join("")}</linearGradient>`;
@@ -170,9 +170,9 @@ export function tudorDial() {
         ring(202, "none", 'stroke="#b9b9ba" stroke-opacity=".4"'),
       190,
     ) +
-    plane(
-      "dial-surface",
-      8,
+    dateDial(
+      "M124 -13H160V13H124Z",
+      dateRing("#f1efd9", 'x="142" y="10" font-size="28" fill="#131317"'),
       ring(193, "url(#bbDial)", 'stroke="#111114" stroke-width="2"') +
         ring(173, "none", 'stroke="#d4d1ad" stroke-width="1"') +
         repeat(60, (j) =>
@@ -183,17 +183,16 @@ export function tudorDial() {
         ) +
         `<g fill="#efeacf">
  <path d="M-7 -95Q0 -92 7 -95V-86Q6 -81 0 -76Q-6 -81 -7 -86Z M-7 -89H7 M0 -95V-89" fill="none" stroke="#eeeacb" stroke-width="1.7"/>
- <text y="-59" font-family="Georgia,serif" font-size="18" font-weight="bold" letter-spacing=".9">TUDOR</text>
- <text y="-47" font-size="12" letter-spacing=".6">GENEVE</text>
+ <text y="-59" font-family="Georgia,serif" font-size="17" font-weight="bold" letter-spacing=".9" textLength="71" lengthAdjust="spacingAndGlyphs">TUDOR</text>
+ <text y="-47" font-size="12" letter-spacing=".6" textLength="49" lengthAdjust="spacingAndGlyphs">GENEVE</text>
  <text y="65" font-size="11.6" fill="#f5c13a">200m:660ft</text>
  <text y="78" font-size="10.6" letter-spacing=".4">CHRONOMETER</text>
  <text y="91" font-size="10.6" letter-spacing=".3">OFFICIALLY CERTIFIED</text>
- <text y="180" font-size="8">SWISS MADE</text></g>
+ ${swissMade("tudorOrigin", 181, 5.2, 7.6, 27)}</g>
  <g transform="translate(142 0)">
  <path d="M-24 -20H24V20H-24Z" fill="#101012" stroke="#222225"/>
  <path d="M-24 20L-18 13H18L24 20Z" fill="#3c3b3e"/>
- <rect x="-18" y="-13" width="36" height="26" fill="#f1efd9"/>
- </g>${dateRing("M124 -13H160V13H124Z", 'x="142" y="10" font-size="28" fill="#131317"')}`,
+ </g>`,
     ) +
     plane("applied-markers", 11, repeat(12, marker)) +
     hands()

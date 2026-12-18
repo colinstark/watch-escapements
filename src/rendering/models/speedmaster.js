@@ -1,6 +1,6 @@
 import { windingCrown } from "../crown.js";
 import { plane, chamfer } from "../depth.js";
-import { repeat, ring, rotate } from "../svg.js";
+import { repeat, ring, rotate, swissMade } from "../svg.js";
 
 const text = (y, t, size, extra = "") =>
   `<text y="${y}" font-size="${size}" ${extra}>${t}</text>`;
@@ -151,7 +151,7 @@ function register(x, y, n, id) {
 function registerHand(x, y, id) {
   return `<g transform="translate(${x} ${y})">
  <g id="${id}"><path d="M-1.6 6L-.85 -47 0 -49 .85 -47 1.6 6Z" fill="#171716"/>
- ${ring(4.5, "#202020")}${ring(1.7, "url(#steel)")}</g></g>`;
+ ${ring(4.5, "#202020")}${ring(1.7, "url(#handPolish)")}</g></g>`;
 }
 
 function hand(id, l, w) {
@@ -161,13 +161,17 @@ function hand(id, l, w) {
 }
 
 export function speedmasterDial() {
+  const registers = [
+    [-87, 0, 60, "seconds"],
+    [87, 0, 30, "minutes"],
+    [0, 87, 24, "hours"],
+  ];
   const index = (j) => {
-    const length = j % 3 ? 34 : 27;
     return rotate(
       j * 30,
-      `<rect x="-3.9" y="-192" width="7.8" height="${length}" rx=".6" fill="#21211f" stroke="#090908" stroke-width=".7"/>
+      `<rect x="-3.9" y="-192" width="7.8" height="40" rx=".6" fill="#21211f" stroke="#090908" stroke-width=".7"/>
    <rect x="-3.3" y="-190" width="6.6" height="6.5" fill="#f2f1e4"/>
-   <path d="M-3 -182v${length - 11}" stroke="#4d4d49" stroke-width=".8"/>`,
+   <path d="M-3 -182v29" stroke="#4d4d49" stroke-width=".8"/>`,
     );
   };
   return (
@@ -182,24 +186,32 @@ export function speedmasterDial() {
           ),
         ) +
         '<g fill="#f8f6e8" stroke="#242421" stroke-width="1.9"><circle cx="-10" cy="-165" r="3.5"/><circle cx="10" cy="-165" r="3.5"/></g>' +
-        text(-130, "Ω", 26, 'font-family="Georgia,serif" font-weight="bold"') +
-        text(-113, "OMEGA", 18.5, 'font-weight="500" letter-spacing=".15"') +
         text(
-          -94,
-          "Speedmaster",
+          -111,
+          "Ω",
+          21.5,
+          'font-family="Georgia,serif" font-weight="bold" textLength="22" lengthAdjust="spacingAndGlyphs"',
+        ) +
+        text(
+          -93,
+          "OMEGA",
           20,
+          'font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs"',
+        ) +
+        text(
+          -77,
+          "Speedmaster",
+          18.5,
           'fill="#bb201d" font-family="Snell Roundhand, Segoe Script, URW Chancery L, cursive" font-weight="600" font-style="italic" textLength="111" lengthAdjust="spacingAndGlyphs"',
         ) +
         text(
-          -79,
+          -61,
           "PROFESSIONAL",
           10.6,
-          'font-weight="500" letter-spacing="1.4"',
+          'font-weight="500" letter-spacing="1.4" textLength="109" lengthAdjust="spacingAndGlyphs"',
         ) +
-        '<text x="-22" y="179" font-size="7.5" letter-spacing=".5">SWISS</text><text x="22" y="179" font-size="7.5" letter-spacing=".5">MADE</text>' +
-        register(-95, 0, 60, "seconds") +
-        register(95, 0, 30, "minutes") +
-        register(0, 95, 24, "hours"),
+        swissMade("speedmasterOrigin", 177, 7, 7.5, 26) +
+        registers.map((args) => register(...args)).join(""),
     ) +
     plane(
       "hand-shadows",
@@ -214,9 +226,7 @@ export function speedmasterDial() {
     plane(
       "register-hands",
       14,
-      registerHand(-95, 0, "seconds") +
-        registerHand(95, 0, "minutes") +
-        registerHand(0, 95, "hours"),
+      registers.map(([x, y, , id]) => registerHand(x, y, id)).join(""),
     ) +
     plane("hour-hand", 19, hand("hour", 112, 6)) +
     plane("minute-hand", 25, hand("minute", 174, 4.7)) +
@@ -227,7 +237,7 @@ export function speedmasterDial() {
  <path d="M-1 35V-126L-6 -133 0 -150 6 -133 1 -126V35L4 42V55H-4V42Z" fill="#1b1b19"/>
  <path d="M0 -144L3.8 -133 0 -129 -3.8 -133Z" fill="#f7f5e7"/>
  <path d="M0 -147V-193" stroke="#c12624" stroke-width="2.1"/>
- ${ring(8.7, "#141414")}${ring(6, "#2c2d2b")}${ring(3.2, "url(#steel)")}${ring(1.7, "#454543")}</g>`,
+ ${ring(8.7, "#141414")}${ring(6, "#2c2d2b")}${ring(3.2, "url(#handPolish)")}${ring(1.7, "#454543")}</g>`,
     ) +
     chamfer("front", 199, 246, 41) +
     plane("bezel", 41, bezel(), 207)
