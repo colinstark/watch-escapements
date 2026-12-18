@@ -21,6 +21,20 @@ test("idle dial waits for the earliest hand, power stop or crown release", () =>
   assert.equal(nextBeat(state, 3), Infinity);
 });
 
+test("casebacks animate between beats and sleep when the train stops", () => {
+  for (const hz of [3, 3.5, 4, null]) {
+    const state = { position: 0, outer: 2, power: 1 };
+    assert.equal(nextBeat(state, hz, true), 0);
+    state.position = state.outer;
+    assert.equal(nextBeat(state, hz, true), Infinity);
+    state.position = 0;
+    state.power = 0;
+    assert.equal(nextBeat(state, hz, true), Infinity);
+    state.power = 1;
+    assert.equal(nextBeat(state, hz, true), 0);
+  }
+});
+
 test("interaction replaces the idle timer and hidden tabs suspend playback", (t) => {
   const doc = new EventTarget();
   let pending,

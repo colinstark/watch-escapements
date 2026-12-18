@@ -76,10 +76,12 @@ for (const key of ["rotor", "plate"]) {
   $("#toggle-" + key).onclick = () => {
     layers[i][key] = !parts.back.classList.contains("hide-" + key);
     syncLayers();
+    if (key === "rotor" && !layers[i].rotor) wake();
   };
 }
 bindPushers(object);
 let parts, angles, dateAngle;
+let lastWind, lastRotor;
 function renderCrown(pressed = false, pull) {
   const pos = s.position;
   const travel = pull ?? pos;
@@ -155,6 +157,7 @@ function mountWatch() {
     [...object.querySelectorAll("[id]")].map((el) => [el.id, el]),
   );
   angles = Object.create(null);
+  lastWind = lastRotor = undefined;
   dateAngle = dateMotion(reduced, i === 3);
   if (parts.rotor) {
     parts.rotor.dataset.action = "auto";
@@ -223,9 +226,9 @@ function paintMovement(t, e) {
     turn("glide", revolutions * 360);
   } else {
     const beats = displayTime * hz * 2;
-    const phase = beats * Math.PI;
-    turn("balance", reduced ? 0 : 150 * Math.sin(phase));
-    turn("fork", reduced ? 0 : 9 * Math.tanh(5 * Math.sin(phase)));
+    const swing = reduced ? 0 : Math.sin(beats * Math.PI);
+    turn("balance", 150 * swing);
+    turn("fork", 9 * Math.tanh(5 * swing));
     // A brief release then a locked interval on each beat.
     const step = Math.min(1, (beats % 1) * 5);
     turn("escape", -(Math.floor(beats) + step * step * (3 - 2 * step)) * 12);
@@ -235,14 +238,21 @@ function paintMovement(t, e) {
   turn("third", -t * 1.5, 10);
   turn("center", t / 10, 10);
   turn("barrel", s.motion.wind - t / 75, 10);
-  turn("winder", -2 * s.motion.wind);
-  turn("spring", s.motion.wind);
+  // The winding train only moves when the crown or rotor drives it.
+  const { wind, angle } = s.motion;
+  if (wind !== lastWind) {
+    lastWind = wind;
+    turn("winder", -2 * wind);
+    turn("spring", wind);
+    if (i) turn("reduction", wind * 2);
+  }
   if (i) {
-    turn("rotor", s.motion.angle);
-    if (parts.lever)
-      turn("lever", 7 * Math.sin((s.motion.angle * Math.PI) / 180));
-    else turn("reverser", -s.motion.angle);
-    turn("reduction", s.motion.wind * 2);
+    if (angle !== lastRotor) {
+      lastRotor = angle;
+      if (parts.lever) turn("lever", 7 * Math.sin((angle * Math.PI) / 180));
+      else turn("reverser", -angle);
+    }
+    if (!layers[i].rotor) turn("rotor", angle);
     if (i === 1) turn("secondBarrel", -s.motion.wind + t / 75, 10);
     else if (i === 2) turn("zone", (s.time - s.home) / 240);
   } else {
@@ -267,8 +277,8 @@ function frame(now = performance.now()) {
   if (spin.flipping()) return spin.native() ? Infinity : 0;
   tick();
   paint();
-  if (back || spin.moving() || tilting || dateAngle?.moving()) return 0;
-  return nextBeat(s, models[i][4]);
+  if (spin.moving() || tilting || (!back && dateAngle?.moving())) return 0;
+  return nextBeat(s, models[i][4], back);
 }
 function showSide(reverse) {
   if (back !== reverse) tilt.reset();
@@ -325,11 +335,16 @@ createRoot(() => {
   const [selection, select] = createSignal([0, 0]);
   function spinRotor() {
     s.power = Math.min(models[i][3] * 3600, s.power + 7200);
-    animate(s.motion, {
-      wind: s.motion.wind + 45,
-      angle: s.motion.angle + 450,
+    const motion = s.motion;
+    animate(motion, {
+      wind: motion.wind + 45,
+      angle: motion.angle + 450,
       duration: reduced ? 1 : 850,
       ease: "outCubic",
+      // Winding still animates with the crown pulled out and the train stopped.
+      onUpdate() {
+        if (back && s.motion === motion) wake();
+      },
     });
   }
   const actions = {
