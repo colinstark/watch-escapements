@@ -123,74 +123,125 @@ function cathedralHand(hour) {
     <path d="${lume}" fill="#fdfcf8" stroke="#89888a" stroke-width=".8"/>`;
 }
 
-function conquestDial() {
-  const navy = "#061933";
+// The front view of L3.720.4.92.6 has a 194-unit dial inside the
+// 252-unit case radius. The sloped inner flange ends at the crystal lip.
+function conquestBezel() {
   return (
-    `<defs><linearGradient id="conquestBlue" x2=".95" y2=".24">
-      <stop stop-color="#020b1a"/><stop offset=".48" stop-color="#225783"/><stop offset="1" stop-color="#031328"/>
-    </linearGradient></defs>` +
-    ring(218, navy) +
-    ring(201, "url(#conquestBlue)") +
-    ring(192, "none", 'stroke="#76b7e5" stroke-width="9" opacity=".22"') +
-    ring(187, "url(#conquestBlue)") +
-    repeat(360, (i) => {
-      // Opposite highlights meet at the pinion on the sunray dial.
-      const shade = Math.sin(((i - 22) * Math.PI) / 180) ** 2;
-      return rotate(
-        i,
-        `<path d="M0 -3L-1.7 -187H1.7Z" fill="#000512" opacity="${(shade * 0.87).toFixed(2)}"/>
-        <path d="M0 -10V-187" stroke="${i % 2 ? "#020a1c" : "#b5dfff"}" opacity=".08" stroke-width=".7"/>`,
-      );
-    }) +
-    repeat(60, (i) =>
+    `<defs>
+    <linearGradient id="conquestPolish" x1=".35" x2=".65" y2="1">
+      <stop stop-color="#77797b"/><stop offset=".12" stop-color="#fafafa"/>
+      <stop offset=".35" stop-color="#ffffff"/><stop offset=".55" stop-color="#dcdcdc"/>
+      <stop offset=".595" stop-color="#797a7b"/><stop offset=".61" stop-color="#1b1b1d"/>
+      <stop offset=".64" stop-color="#030306"/><stop offset=".79" stop-color="#09090b"/>
+      <stop offset=".83" stop-color="#585859"/><stop offset=".92" stop-color="#ececec"/>
+      <stop offset="1" stop-color="#ceced0"/>
+    </linearGradient>
+    <linearGradient id="conquestFlange" x1=".35" x2=".65" y2="1">
+      <stop stop-color="#6f747b"/><stop offset=".2" stop-color="#272b32"/>
+      <stop offset=".49" stop-color="#0c0e12"/><stop offset=".7" stop-color="#545860"/>
+      <stop offset=".9" stop-color="#ededee"/><stop offset="1" stop-color="#98999b"/>
+    </linearGradient>
+  </defs>` +
+    ring(252, "url(#conquestPolish)", 'stroke="#747476" stroke-width=".8"') +
+    ring(222, edge, 'stroke="url(#lip)" stroke-width="2"') +
+    ring(216, "url(#conquestFlange)", 'stroke="#4d4f54"') +
+    ring(210, "none", 'stroke="#121418" stroke-width="2" opacity=".55"') +
+    repeat(12, (i) =>
       rotate(
-        i * 6,
-        `<path d="M0 -212V-202" stroke="#f8faf2" stroke-width="${i % 5 ? 1.4 : 3}"/>`,
+        30 * i,
+        `<path d="M-8 -207H8L6 -201H-6Z" fill="${i < 3 || i > 9 ? "#fafafa" : "#16171c"}" opacity=".33"/>`,
+      ),
+    )
+  );
+}
+
+function conquestDial() {
+  const aperture = "M-14 117H14V155H-14Z";
+  const rays = repeat(180, (i) => {
+    // The light and dark sectors repeat across the centre of the pinion.
+    const light = Math.cos(((i + 49) * Math.PI) / 180) ** 2;
+    const blue = [31, 83, 128].map((channel) => Math.round(channel * light));
+    // Overlap opaque sectors to avoid hairline seams at small sizes.
+    return rotate(
+      i,
+      `<path d="M0 0L-2.85 -160H2.85Z M0 0L-2.85 160H2.85Z" fill="rgb(${blue.join(",")})"/>`,
+    );
+  });
+  return (
+    `<defs>
+    <radialGradient id="conquestBlue">
+      <stop stop-color="#001529" stop-opacity=".48"/><stop offset=".78" stop-color="#005ab0" stop-opacity=".06"/><stop offset="1" stop-color="#001832" stop-opacity=".18"/>
+    </radialGradient>
+    <linearGradient id="conquestTrack" x2=".2" y2="1">
+      <stop stop-color="#041522"/><stop offset=".32" stop-color="#3c93c6"/>
+      <stop offset=".52" stop-color="#0f426b"/><stop offset=".84" stop-color="#60aad5"/>
+      <stop offset="1" stop-color="#113d63"/>
+    </linearGradient>
+  </defs>` +
+    ring(198, "#03182d") +
+    ring(176, "url(#conquestTrack)", 'stroke="#021427"') +
+    repeat(8, (i) =>
+      ring(
+        161 + i * 1.9,
+        "none",
+        'stroke="#051b36" stroke-width=".8" opacity=".7"',
       ),
     ) +
-    `<g fill="#fff">
-    <text y="-87" font-family="Georgia,serif" font-size="21" letter-spacing="1">LONGINES</text>
-    <g transform="translate(0 -75)">${wings("#f4f4ef")}</g>
-    <text y="79" font-size="13" letter-spacing="1.2">CONQUEST</text>
-    <text y="94" font-size="11" letter-spacing="1">AUTOMATIC</text>
-    <text y="192" font-size="8" letter-spacing="1">SWISS　　 MADE</text>
-    <rect x="-16" y="121" width="32" height="40" fill="#020816"/>
-    <rect x="-15" y="122" width="30" height="38" fill="${navy}"/></g>
-    ${dateRing("M-15 122H15V160H-15Z", 'y="150" font-size="26" fill="#fff" transform="scale(.84 1)"')}`
+    rays +
+    ring(160, "url(#conquestBlue)") +
+    repeat(60, (i) =>
+      i % 5
+        ? rotate(
+            i * 6,
+            '<path d="M0 -190V-182" stroke="#e9eef2" stroke-width="1.7"/>',
+          )
+        : "",
+    ) +
+    `<g fill="#f3f5f8">
+    <text y="-88" font-family="Georgia,serif" font-size="17" font-weight="500" letter-spacing=".8" textLength="103" lengthAdjust="spacingAndGlyphs">LONGINES</text>
+    <g transform="translate(0 -77) scale(.93)">${wings(edge)}</g>
+    <text y="75" font-size="10" font-weight="500" letter-spacing="1.1" textLength="78" lengthAdjust="spacingAndGlyphs">CONQUEST</text>
+    <text y="86" font-size="9" font-weight="500" letter-spacing=".8" textLength="67" lengthAdjust="spacingAndGlyphs">AUTOMATIC</text>
+    ${rotate(7, '<text y="190" font-size="7">SWISS</text>')}${rotate(-7, '<text y="190" font-size="7">MADE</text>')}
+    </g>
+    <rect x="-16" y="115" width="32" height="42" fill="#03111f" stroke="#174773"/>
+    <path d="M-16 157L-14 155H14L16 157Z" fill="#507799"/>
+    <path d="${aperture}" fill="#071d34"/>
+    ${dateRing(aperture, 'y="147" font-size="29" fill="#f5f7fa" transform="scale(.78 1)"')}`
+  );
+}
+
+function conquestMarker(i) {
+  const end = i === 6 ? 157 : 130;
+  const outer = i % 3 ? 6.5 : 8;
+  const body = `M-${outer} -190H${outer}L5 -${end}H-5Z`;
+  return rotate(
+    i * 30,
+    `<path d="${body}" transform="translate(1 2)" fill="#010915" opacity=".8"/>
+    <path d="${body}" fill="${edge}" stroke="#858588" stroke-width=".7"/>
+    <path d="M-${outer} -190L-3 -174V-${end + 3}L-5 -${end}Z" fill="#fff"/>
+    <path d="M${outer} -190L3 -174V-${end + 3}L5 -${end}Z" fill="#454547"/>
+    <path d="M-${outer} -190H${outer}L3 -174H-3Z" fill="${i < 4 || i > 9 ? "#4b4d51" : "#1d1e22"}"/>
+    <path d="M-2.5 -171H2.5V-${end + 6}H-2.5Z" fill="#f6f7f8" stroke="#979899" stroke-width=".6"/>
+    ${i % 3 ? '<rect x="-2.7" y="-121" width="5.4" height="5.4" fill="white"/>' : ""}`,
   );
 }
 
 function baton(length, width) {
   return `<g transform="scale(${width} 1)">
-    <path d="M-7 24L-10 -25L-5 -${length}L0 -${length + 10}L5 -${length}L10 -25L7 24Z" fill="${edge}" stroke="#393a3b"/>
-    <path d="M0 24V-${length + 9}L5 -${length}L10 -25L7 24Z" fill="#474951" opacity=".65"/>
-    <path d="M-5 -32L-2 -${length - 6}H2L5 -32Z" fill="#fcfcf5"/></g>`;
+    <path d="M-5 38L-10 -12L-4 -${length}H4L10 -12L5 38Z" fill="${edge}" stroke="#36383c"/>
+    <path d="M0 38V-${length}H4L10 -12L5 38Z" fill="#eeeef0"/>
+    <path d="M-5 38L-10 -12L-4 -${length}L-2 -${length}L-6 -12L-3 38Z" fill="#5a5a60"/>
+    <path d="M-4 -25L-2 -${length - 19}H2L4 -25Z" fill="#fff" stroke="#88898b" stroke-width=".7"/></g>`;
 }
 
 export function calendarDial(oris) {
-  const marker = (
-    end,
-  ) => `<path d="M-9 -211H9L6 -${end}H-6Z" fill="${edge}" stroke="#25282b"/>
-    <path d="M0 -211H9L6 -${end}H0Z" fill="#24252a" opacity=".62"/>
-    <path d="M0 -197V-${end + 9}" stroke="#fff" stroke-width="4"/><circle cy="-${end - 9}" r="3" fill="white"/>`;
+  const opening = oris ? 215 : 194;
   return (
-    chamfer("front", 215, 248, 41) +
-    plane(
-      "bezel",
-      41,
-      oris
-        ? flutedBezel()
-        : ring(252, edge) + ring(248, steel) + ring(228, lip),
-      222,
-    ) +
+    chamfer("front", opening, 248, 41) +
+    plane("bezel", 41, oris ? flutedBezel() : conquestBezel(), opening + 7) +
     plane("dial-surface", 8, oris ? bullseyeDial() : conquestDial()) +
-    plane(
-      "applied-markers",
-      11,
-      oris
-        ? ""
-        : repeat(12, (i) => rotate(i * 30, marker(i === 6 ? 176 : 145))),
-    ) +
+    plane("applied-markers", 11, oris ? "" : repeat(12, conquestMarker)) +
     (oris
       ? plane(
           "date-pointer",
@@ -201,17 +252,17 @@ export function calendarDial(oris) {
     plane(
       "hour-hand",
       16,
-      `<g id="hour">${oris ? cathedralHand(true) : baton(123, 1)}</g>`,
+      `<g id="hour">${oris ? cathedralHand(true) : baton(118, 1)}</g>`,
     ) +
     plane(
       "minute-hand",
       20,
-      `<g id="minute">${oris ? cathedralHand(false) : baton(189, 0.68)}</g>`,
+      `<g id="minute">${oris ? cathedralHand(false) : baton(180, 0.63)}</g>`,
     ) +
     plane(
       "seconds-hand",
       24,
-      `<g id="seconds"><path d="M0 48V-${oris ? 180 : 210}" stroke="#252328" stroke-width="3"/><path d="M0 48V-${oris ? 180 : 210}" stroke="#fff" stroke-width="1.7"/>${oris ? "" : '<path d="M0 23V55" stroke="url(#edge)" stroke-width="5"/>'}</g>${ring(9, edge)}${ring(4, "#373739")}`,
+      `<g id="seconds"><path d="M0 48V-${oris ? 180 : 189}" stroke="#252328" stroke-width="3"/><path d="M0 48V-${oris ? 180 : 189}" stroke="#fff" stroke-width="1.7"/>${oris ? "" : '<path d="M0 15V45" stroke="url(#edge)" stroke-width="5"/>'}</g>${ring(9, edge)}${ring(4, "#373739")}`,
     )
   );
 }
