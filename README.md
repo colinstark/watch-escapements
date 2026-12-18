@@ -23,7 +23,9 @@ Open the URL Vite prints in the terminal. Pick a model and choose **Start tour**
 
 ### Publish to GitHub Pages
 
-Run `bun run deploy` from a clean checkout with push access to `origin`. This tests and builds the current working tree, then publishes the standalone guide as `index.html` on the `gh-pages` branch. Changes on `main` go live only when you deploy.
+Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds, and publishes the standalone guide as `index.html`. This needs Settings → Pages → Source set to "GitHub Actions".
+
+`bun run deploy` is the manual fallback: it publishes the current working tree to the `gh-pages` branch, which only takes effect if Pages is set to deploy from that branch.
 
 ## Watch experiments
 
