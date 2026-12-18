@@ -230,11 +230,11 @@ export function tudorPlates() {
     ),
   ).join("");
   const plateShape =
-    "M-72 -164L-5 -191A191 191 0 1 1 -184 -51L-154 -53A59 59 0 1 0 -89 -125Z M-102 55Q-60 60 -27 111L-45 122Q-98 109 -102 55Z";
+    "M-77 -174A191 191 0 1 1 -187 -39L-164 -41A68 68 0 1 0 -80 -134Z M-102 55Q-60 60 -27 111L-45 122Q-98 109 -102 55Z";
   const right =
     "M13 -170Q108 -168 156 -87L171 -57L181 -42L181 14L73 11Q54 11 55 -20L55 -60Q52 -72 22 -83Q9 -88 9 -106V-158Z";
   const balanceBridge =
-    "M-143 0L-140 -27L-126 -43L-122 -78L-103 -93L-96 -135L-78 -172L-59 -177L-62 -122L-78 -58L-102 -30Z";
+    "M-159 1Q-157 -21 -126 -59Q-127 -80 -108 -95L-90 -147L-86 -172L-51 -181Q-51 -126 -79 -78Q-78 -52 -103 -46Q-122 -9 -159 1Z";
   return `<g class="bb-plates" stroke-linejoin="round">
     ${ring(200, "none", 'stroke="url(#bbPlate)" stroke-width="14"')}
     ${repeat(170, (j) => rotate((360 * j) / 170, '<path d="M-5 -194L4 -204" stroke="#525259" stroke-width=".75"/>'))}
@@ -245,9 +245,9 @@ export function tudorPlates() {
     <path d="M12 -143A143 143 0 0 1 143 -5M-185 7H-101Q-73 2 -68 -22" fill="none" stroke="white" opacity=".8"/>
     ${name}
     <g transform="translate(39 -146) rotate(17)" font-size="8.5" fill="#454447" font-weight="bold"><text y="-7">GENEVA</text><text y="3">SWITZERLAND</text></g>
-    ${plate("M-136 -24L-105 -27L-67 -73L-63 -89L-78 -99L-95 -74L-132 -58Z", "bbPlate")}
+
     ${plate(balanceBridge, "bbPlate")}
-    <path d="M-119 -46L-112 -76L-99 -87L-92 -131M-136 -20L-106 -25L-75 -67" fill="none" stroke="#fffeff" stroke-width="1.5"/>
+    <path d="M-154 -6Q-133 -12 -104 -48M-80 -79Q-58 -120 -54 -175" fill="none" stroke="#fffeff" stroke-width="1.5"/>
     ${shock(-104, -70, 24)}
     ${screw(-188, -10, 52)}${screw(-68, -167, -34)}${screw(-9, -185, 14)}${screw(36, -181, 22)}${screw(183, -44, 67)}${screw(93, -146, 145)}${screw(37, -54, -40)}${screw(-28, 94, 15)}
     ${jewel(79, 35)}${jewel(99, 82)}${jewel(60, 114)}${jewel(73, -10)}${jewel(-64, -60)}
@@ -258,7 +258,7 @@ export function tudorRotor() {
   const hole = (side) =>
     `M${side * 25} 73Q${side * 19} 67 ${side * 25} 52L${side * 42} 30Q${side * 54} 12 ${side * 82} 12H${side * 121}Q${side * 143} 14 ${side * 132} 31L${side * 43} 77Q${side * 31} 82 ${side * 25} 73Z`;
   const lower =
-    "M0 102Q24 103 41 93L103 64Q127 56 117 79Q98 111 68 120L-67 120Q-90 117 -115 83Q-124 65 -105 66L-42 94Q-22 102 0 102Z";
+    "M0 99Q20 99 40 89L104 55Q134 42 119 72Q97 105 63 111Q0 120 -63 111Q-97 105 -119 72Q-134 42 -104 55L-40 89Q-20 99 0 99Z";
   const shape =
     "M-162 -3H-70Q-62 -3 -59 -16 A61 61 0 0 1 59 -16Q62 -3 70 -3H162A162 162 0 0 1 -162 -3Z";
   const cut = shape + hole(1) + hole(-1) + lower;
@@ -276,10 +276,12 @@ export function tudorRotor() {
  <path d="${cut}" transform="translate(0 3)" fill="#141418" opacity=".6" fill-rule="evenodd"/>
  <path class="rotor-body" d="${cut}" fill="url(#satin)" stroke="#76767a" fill-rule="evenodd"/>
  <path d="${cut}" fill="url(#brushed)" fill-rule="evenodd" stroke="url(#bevel)" stroke-width="1.45"/>
- <text y="147" font-family="Georgia,serif" font-weight="bold" font-size="26" letter-spacing="1.2" fill="#fff" stroke="#828184" stroke-width=".62">TUDOR</text>
+ <path d="M-65 124Q0 111 65 124Q74 128 63 139Q0 175 -63 139Q-74 128 -65 124Z" fill="url(#bbWeight)" stroke="url(#bevel)" stroke-width="1.3"/>
+ <text y="142" font-family="Georgia,serif" font-weight="bold" font-size="23" letter-spacing="1" fill="#eeeef0">TUDOR</text>
+ ${repeat(2, (i) => rotate(i ? -24 : 24, '<circle cy="90" r="6" fill="url(#bevel)"/><circle cy="90" r="4" fill="url(#satin)"/>'))}
  ${ring(53, "url(#edge)")}${ring(49, "#1d1c20")}${ring(45, "url(#edge)")}${ring(38, "#19191c")}
  ${repeat(8, (j) => rotate(45 * j, '<path d="M-7 -41H7" stroke="#222" stroke-width="4"/>'))}
  ${ring(35, "url(#bevel)")}${ring(30, "#232326")}${ring(27, "url(#edge)")}${ring(18, "url(#satin)", 'stroke="#242424" stroke-width="2"')}
- <path d="M-16 7L16 -7" stroke="#4e4d50" stroke-width="4"/>${jewel(0, 0)}
+ <path d="M-17 0H17" stroke="#242427" stroke-width="3"/>${jewel(0, 0)}
  </g>`;
 }

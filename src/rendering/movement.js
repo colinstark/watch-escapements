@@ -6,7 +6,8 @@ import { metalGradients, repeat, ring, rotate } from "./svg.js";
 const steel = "url(#steel)",
   gold = "url(#gold)";
 function gear(id, x, y, r, n, spokes = 6, color = gold) {
-  const width = (2.35 * r) / n;
+  const width = (2.1 * r) / n;
+  const tip = r + Math.min(4, (3.4 * r) / n);
   // One compound path per wheel keeps the rotating subtree small.
   const teeth = repeat(n, (i) => {
     const a = (i * Math.PI * 2) / n,
@@ -14,7 +15,7 @@ function gear(id, x, y, r, n, spokes = 6, color = gold) {
       s = Math.sin(a);
     const point = (x, y) =>
       [(x * c - y * s).toFixed(2), (x * s + y * c).toFixed(2)].join(" ");
-    return `M${point(-width, 2 - r)}L${point(-width * 0.5, -4 - r)} ${point(width * 0.5, -4 - r)} ${point(width, 2 - r)}`;
+    return `M${point(-width, 2 - r)}L${point(-width * 0.5, -tip)} ${point(width * 0.5, -tip)} ${point(width, 2 - r)}`;
   });
   return `<g transform="translate(${x} ${y})"><g id="${id}" class="wheel" fill="${color}" stroke="#715e48" stroke-width=".65">
  <path d="${teeth}"/>
@@ -157,7 +158,7 @@ export function movement(model) {
           `<g data-group="balance" transform="translate(2 125)">
  ${ring(62, "#414043")}${ring(56, "url(#rhodium)")}
  ${plate("M-43 -17L-23 -43L21 -49L42 -19L4 2L22 33L-13 44L-34 25Z")}
- <g id="balance">${spiral(39, 11)}${ring(63, "none", 'stroke="url(#gold)" stroke-width="6"')}${repeat(3, (i) => rotate(120 * i, '<path d="M-7 0L-3 -63H3L7 0" fill="url(#gold)"/>'))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
+ <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="6"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-7 0L-3 -63H3L7 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
         ) +
         layer(
           "automatic-train",
@@ -209,13 +210,13 @@ function moonMovement(layer) {
   const barrel =
     "M-179 20Q-164 44 -128 50L-75 64Q-41 71 -40 101L-15 152L-48 188Q-146 168 -179 86Z";
   const upper =
-    "M-173 -73Q-130 -169 -20 -190L-16 -157L-49 -136L-35 -91L-2 -46Q12 -29 -11 -28L-96 -88L-126 -92Z";
+    "M-173 -73Q-130 -169 -20 -190L-16 -157L-36 -141L-39 -110Q-100 -120 -126 -92Z";
   const cock =
     "M-58 -155L-26 -172L7 -127Q15 -115 31 -117L64 -116Q84 -111 72 -95L43 -91Q28 -70 9 -87L-40 -119Z";
   const counter =
-    "M-151 -43L-121 -77L-84 -62L-65 -29L-78 3Q-96 30 -118 10L-128 -20Z";
+    "M-149 -48Q-119 -50 -122 -89L-66 -71L-50 -30Q-84 -39 -81 -5C-77 27 -121 26 -118 0Q-114 -33 -143 -34Z";
   const centre =
-    "M-109 -98L-77 -88L-54 -70L-41 -76L-5 -33Q23 -24 17 2Q8 23 -16 11L-42 -9L-66 -20L-73 -57L-119 -82Z";
+    "M-128 -106Q-84 -101 -61 -89L-41 -84L-10 -36Q-9 -25 6 -21Q28 -13 17 8Q7 24 -13 14L-43 -11Q-62 -5 -72 -26L-82 -58L-124 -76Z";
   const lower =
     "M-144 48Q-105 27 -64 54L-13 94L-26 119L-65 85Q-87 65 -122 78L-144 97L-163 80Z";
   const lever =
@@ -235,8 +236,8 @@ function moonMovement(layer) {
       9,
       `<g data-group="train">
     ${gear("center", 50, 65, 36, 48, 5)}
-    ${gear("third", 108, 98, 22, 32, 5, steel)}
-    ${gear("fourth", 100, 0, 45, 62, 5)}
+    ${gear("third", 82, 61, 28, 42, 5, steel)}
+    ${gear("fourth", 100, 0, 44, 80, 5)}
   </g>`,
     ) +
     layer(
@@ -263,12 +264,16 @@ function moonMovement(layer) {
       "bridges",
       20,
       `<g data-group="plates">
-    ${plate(barrel)}${plate(upper)}${plate(cock)}
+    ${plate(barrel, "stripes")}${plate(upper, "stripes")}${plate(cock, "stripes")}
+    ${plate("M64 60Q65 43 82 44Q94 45 97 64L116 91L65 133Q76 92 64 60Z", "satin")}
+    ${jewel(82, 61, 9)}${screw(87, 100, 30, 10)}${jewel(101, -54, 11)}
+    ${screw(146, 60, 83, 14)}${screw(116, 56, 76, 11)}
     ${shock(27, -100, 16)}${screw(64, -106, -33, 7)}${screw(-36, -140, 19, 10)}
     ${screw(-115, -113, 23, 12)}${screw(-143, -92, 21)}${screw(-70, -107, 113, 9)}
+    <text transform="translate(-12 -124) rotate(54)" font-size="7" font-weight="bold" fill="#935707">SWISS MADE</text>
     ${screw(-84, 95, 46, 15)}${screw(-39, 148, 0, 10)}
     ${screw(-132, 120, -44, 8)}${screw(-110, 134, 25, 7)}
-    <text transform="translate(-74 -137) rotate(32)" font-size="6.9" font-weight="bold" fill="#9e681d">TWENTY-SIX JEWELS</text>
+    <text transform="translate(-81 -130) rotate(16)" font-size="6.2" font-weight="bold" fill="#935707">TWENTY-SIX JEWELS</text>
   </g>`,
     ) +
     layer(
@@ -276,7 +281,9 @@ function moonMovement(layer) {
       24,
       `<g data-group="chrono">
     <g id="clutch">${plate("M37 -44L62 -70L73 -67L55 -33Q41 -23 37 -44Z")}${gear("coupler", 47, -38, 15, 24, 5)}</g>
-    ${gear("runner", 0, 0, 40, 65, 6)}
+    ${ring(38, "url(#gold)", 'stroke="#936334"')}
+    ${ring(27, "url(#satin)")}
+    ${gear("runner", 0, 0, 40, 78, 6)}
     ${gear("counter", -99, 0, 38, 53, 5)}</g>`,
     ) +
     // Isolate the continuously moving clutch wheel from the textured
@@ -285,11 +292,11 @@ function moonMovement(layer) {
       "chronograph-levers",
       26,
       `<g data-group="chrono">
-    <g class="decorative-plate">${plate(counter)}${plate(centre)}${plate(lower)}
+    <g class="decorative-plate">${plate(counter, "stripes")}${plate(centre, "stripes")}${plate(lower)}
     ${jewel(-99, 0, 10)}${screw(-121, -65, 37)}${jewel(-50, -28, 6)}
     ${jewel(0, 0, 11)}
-    <g fill="#ad751e" font-weight="bold" letter-spacing="1"><text x="-99" y="-48" font-size="16">Ω</text><text x="-99" y="-34" font-size="11">OMEGA</text><text x="-99" y="-18" font-size="13">3861</text>
-    <text transform="translate(-39 -45) rotate(53)" font-size="8">CO-AXIAL</text></g></g>
+    <g fill="#97600d" font-weight="bold" letter-spacing="1"><text x="-99" y="-48" font-size="16">Ω</text><text x="-99" y="-34" font-size="11">OMEGA</text><text x="-99" y="-18" font-size="13">3861</text>
+    <text transform="translate(-46 -52) rotate(58)" font-size="8">CO-AXIAL</text></g></g>
     <g transform="translate(-141 62)"><path id="cam" d="M-27 -8L-11 -33L6 -28L24 -23L28 1L11 12L4 29L-20 23Z" fill="url(#steel)" stroke="#444" stroke-width="2"/>${screw(0, 0, -31, 12)}</g>
     <g class="trigger start-lever" data-lever="start">
       ${plate("M-198 -94L-173 -84L-155 -46L-161 2L-145 24L-148 39L-161 37L-180 17L-175 -42L-188 -70L-202 -79Z")}
@@ -304,7 +311,7 @@ function moonMovement(layer) {
     <g class="trigger reset-hammer" data-lever="reset">
     ${plate("M-34 61L-1 48Q27 46 41 59L76 93L65 118L44 107L44 86L13 69L-10 97L-39 99Z")}
     </g>
-    ${screw(2, 77, -48, 14)}${jewel(50, 65, 9)}
+    ${screw(2, 77, -48, 14)}${jewel(50, 65, 7)}
     ${plate(lever)}${screw(168, 25, 42, 11)}${screw(178, -18, -22, 7)}${screw(85, 139, -53, 8)}
     ${plate("M-10 148L27 125L60 79L71 85L39 139L19 157L-8 163Z")}
     ${screw(-10, 163, 29, 9)}

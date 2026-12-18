@@ -1,4 +1,4 @@
-import { jewel, plate, screw } from "../finishing.js";
+import { jewel, plate, screw, shock } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import { plane, chamfer } from "../depth.js";
 import { ring, rotate, repeat } from "../svg.js";
@@ -246,19 +246,23 @@ function waves() {
   );
 }
 const weight =
-  "M-198 9L-105 9Q-53 8 -33 -11L33 -11Q53 8 105 9H198A198 198 0 0 1 -198 9Z";
+  "M-198 9H-97Q-46 9 -34 -10A36 36 0 0 1 34 -10Q46 9 97 9H198A198 198 0 0 1 -198 9Z";
+const rotorProfile =
+  weight +
+  "M43 32C34 49 45 63 58 54Q72 44 99 40C115 38 116 21 100 20Q53 15 43 32Z" +
+  "M-43 32C-34 49 -45 63 -58 54Q-72 44 -99 40C-115 38 -116 21 -100 20Q-53 15 -43 32Z";
 export function aquaPlates() {
   const bridge =
-    "M-188 9A188 188 0 0 1 188 9L177 83L124 87L78 153L-17 172L-138 102Z";
-  const core = "M-104 10A104 104 0 0 1 104 10L78 69L-61 76Z";
+    "M-188 0A188 188 0 0 1 188 0A188 188 0 0 1 -188 0Z M-2 57a68 65 0 1 0 0 130a68 65 0 1 0 0 -130Z";
+  const core = "M-104 10A104 104 0 0 1 104 10L70 56Q0 35 -70 56Z";
   return `<defs>
     ${waveGradient()}
     <clipPath id="plateProfile"><path d="${bridge}"/></clipPath>
     <clipPath id="coreProfile"><path d="${core}"/></clipPath>
   </defs><g class="aqua-plates" pointer-events="none">
-    ${ring(202, "#4d4b4d")}${ring(195, "url(#rhodium)")}
+    ${ring(195, "none", 'stroke="url(#edge)" stroke-width="14"')}
     ${repeat(156, (j) => rotate((j * 360) / 156, '<path d="M0 -196v6" stroke="#48474b" stroke-width="3.9"/>'))}
-    ${ring(190, "#343338")}
+    ${ring(190, "none", 'stroke="#343338" stroke-width="3"')}
     <path d="${bridge}" fill="#bbb" stroke="#55545a" stroke-width="3"/>
     <g clip-path="url(#plateProfile)">
       ${waves()}<path d="${bridge}" fill="url(#brushed)"/>
@@ -272,15 +276,17 @@ export function aquaPlates() {
     ${plate("M-164 44Q-122 17 -70 30L-52 57L-88 85L-75 121L-116 135L-142 109Z")}
     ${plate("M38 31Q79 -2 142 6L177 43Q166 101 115 131L86 103L81 62Z")}
     ${screw(132, 41, -29, 12)}${screw(-115, 102, 22, 13)}${jewel(-81, 54, 10)}${jewel(120, 80, 10)}
-    ${engraving("BARREL TWO", 304, 168, 3.55, 11, "#a42326", true)}
-    ${engraving("BARREL ONE", 59, 165, 3.45, 11, "#a42326", true)}
-    ${engraving("THIRTY-NINE JEWELS", 22, 176, 1.7, 7.8, "#a42326", true)}
+    ${plate("M-113 116L-96 94Q-57 114 -26 108Q-3 87 20 109L89 98L104 121Q61 140 21 141Q-3 163 -25 140L-92 133Z")}
+    ${shock(-2, 125, 21)}${screw(-88, 116, 35, 12)}${screw(83, 117, -23, 12)}
+    ${engraving("BARREL ONE", 351, 156, 3.1, 10, "#942128", true)}
+    ${engraving("BARREL TWO", 59, 165, 3.45, 11, "#a42326", true)}
+    ${engraving("THIRTY-NINE JEWELS", 23, 182, 1.6, 7.8, "#a42326", true)}
     ${engraving("SWISS", 276, 179, 2.7, 9, "#a42326", true)}
     ${jewel(-43, -114, 14)}${jewel(37, -123, 14)}${jewel(100, -67, 14)}
     ${jewel(-121, -59, 10)}${jewel(-61, -37, 10)}${jewel(-20, -47, 10)}${jewel(18, -41, 7)}${jewel(12, -61, 7)}
     ${screw(0, -82, 68, 13)}${screw(31, -79, 44, 13)}${screw(60, -20, 158, 14)}
-    ${screw(167, -8, -38, 13)}${screw(-150, -32, 37, 12)}${screw(66, -145, 22, 12)}${screw(-5, -172, -18, 12)}
-    ${screw(-110, 62, 20, 12)}${screw(98, 86, 115, 13)}${jewel(41, 63, 12)}${jewel(-38, 121, 10)}
+    ${screw(167, -8, -38, 13)}${screw(-150, -32, 37, 12)}${screw(64, -138, 22, 12)}${screw(-61, -163, -18, 12)}
+    ${screw(-110, 62, 20, 12)}${screw(98, 86, 115, 13)}${jewel(41, 63, 12)}
   </g>`;
 }
 export function aquaRotor() {
@@ -290,18 +296,20 @@ export function aquaRotor() {
       ${waves()}
     </pattern>
   </defs><g id="rotor" class="aqua-rotor">
-    <path d="${weight}" transform="translate(0 3)" fill="#25252b" opacity=".65"/>
-    <path d="${weight}" fill="url(#satin)" stroke="#626162" stroke-width="2"/>
-    <g>
-    <path class="rotor-finish" d="${weight}" fill="url(#weightFinish)"/>
-    <path d="${weight}" fill="url(#brushed)"/>
-    <path d="M-177 10H-105Q-53 9 -32 -10H32Q53 9 105 10H177V15Q89 15 32 35H-32Q-75 15 -177 15Z" fill="url(#satin)" stroke="white" stroke-width="1"/>
-    <path d="M-185 9A185 185 0 0 0 185 9" fill="none" stroke="#38383d" opacity=".23" stroke-width="24"/>
-    <path d="M-129 10A129 129 0 0 0 129 10" fill="none" stroke="#76757b" stroke-width="27"/>
-    <path d="M-129 10A129 129 0 0 0 129 10" fill="none" stroke="url(#satin)" stroke-width="25"/>
+    <path d="${rotorProfile}" fill-rule="evenodd" transform="translate(0 4)" fill="#17161b" opacity=".8"/>
+    <path d="${rotorProfile}" fill-rule="evenodd" fill="url(#satin)" stroke="#49484c" stroke-width="3"/>
+    <g fill-rule="evenodd">
+      <path class="rotor-finish" d="${rotorProfile}" fill="url(#weightFinish)"/>
+      <path d="${rotorProfile}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="1.8"/>
+      <path d="M-183 10A183 183 0 0 0 183 10" fill="none" stroke="url(#satin)" stroke-width="28"/>
+      <path d="M-169 10A169 169 0 0 0 169 10" fill="none" stroke="#fff" opacity=".8"/>
+      <path d="M-139 10A139 139 0 0 0 139 10" fill="none" stroke="#64636a" stroke-width="25"/>
+      <path d="M-139 10A139 139 0 0 0 139 10" fill="none" stroke="url(#satin)" stroke-width="23"/>
     </g>
-    ${engraving("Ω OMEGA MASTER CO-AXIAL 8900", 180, 145, 5.94, 16, "#ae3127", true)}
-    ${jewel(-30, 38, 10)}${jewel(38, 33, 10)}
-    ${ring(32, "url(#edge)", 'stroke="#777"')}${ring(28, "url(#rhodium)")}${ring(28, "url(#brushed)")}${ring(10, "#462137")}${ring(7, "#4f3d54")}${ring(4, "#352b39")}
+    ${engraving("Ω OMEGA MASTER CO-AXIAL 8900", 180, 151, 5.86, 15, "#901b22", true)}
+    ${jewel(-31, 44, 8)}${jewel(31, 44, 8)}
+    ${ring(33, "url(#bevel)")}${ring(29, "url(#satin)")}
+    ${repeat(72, (i) => rotate(5 * i, '<path d="M0 -10V-28" stroke="#5b5960" stroke-opacity=".27" stroke-width=".65"/>'))}
+    ${ring(10, "#19171c", 'stroke="url(#edge)" stroke-width="1.5"')}
   </g>`;
 }

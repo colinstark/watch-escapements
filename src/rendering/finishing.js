@@ -6,8 +6,8 @@ export function finishes() {
     <linearGradient id="bevel" x2=".35" y2="1">
       <stop stop-color="#fff"/><stop offset=".45" stop-color="#858487"/><stop offset=".52" stop-color="#fafafa"/><stop offset="1" stop-color="#55545a"/>
     </linearGradient>
-    <linearGradient id="rhodium" x2=".85" y2=".6">
-      <stop stop-color="#99989a"/><stop offset=".3" stop-color="#eae9e9"/><stop offset=".66" stop-color="#c5c4c6"/><stop offset="1" stop-color="#99989d"/>
+    <linearGradient id="rhodium" x2=".94" y2=".32">
+      <stop stop-color="#797980"/><stop offset=".3" stop-color="#faf9f6"/><stop offset=".66" stop-color="#c5c4c6"/><stop offset="1" stop-color="#75757e"/>
     </linearGradient>
     <radialGradient id="bearing" cx=".35" cy=".28" r=".75">
       <stop stop-color="#f8a6cb"/><stop offset=".42" stop-color="#ac3973"/><stop offset=".76" stop-color="#89245b"/><stop offset="1" stop-color="#480d30"/>
@@ -16,8 +16,12 @@ export function finishes() {
       <path d="M0 1h13M0 5h13M3 8h7" stroke="white" opacity=".24" stroke-width=".58"/>
       <path d="M0 2h13M0 7h13" stroke="#181820" opacity=".13" stroke-width=".55"/>
     </pattern>
-    <pattern id="stripes" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-      <rect width="34" height="34" fill="url(#rhodium)" opacity=".55"/>
+    <linearGradient id="geneva">
+      <stop stop-color="#aaa9ae"/><stop offset=".08" stop-color="#b9b8bc"/>
+      <stop offset=".86" stop-color="#f2f1f0"/><stop offset="1" stop-color="#d8d7db"/>
+    </linearGradient>
+    <pattern id="stripes" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <rect width="34" height="34" fill="url(#geneva)"/>
       <path d="M0 0V34" stroke="#747479" opacity=".32"/>
     </pattern>
   </defs>`;
