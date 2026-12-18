@@ -249,9 +249,12 @@ main {
 #back .crystal {
   transform: translateZ(calc(40 * var(--unit)));
 }
+/* The orange hardware rim follows the control's shape on keyboard focus. */
 .face .grip,
 .face .part {
   pointer-events: all;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .face,
 .depth-layer,
@@ -672,6 +675,7 @@ article p {
   }
 }
 #rotor {
+  -webkit-tap-highlight-color: transparent;
   pointer-events: visiblePainted;
   cursor: pointer;
   touch-action: manipulation;
