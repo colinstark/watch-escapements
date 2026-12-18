@@ -16,7 +16,8 @@ export function calendarCase(rear, oris) {
     <path d="M126 -277L156 -269Q175 -248 190 -153L126 -196Z" fill="${lip}" stroke="#868688"/>
     <path d="M156 -269Q180 -249 206 -134" stroke="white" fill="none"/></g>`,
   );
-  const grip = `<rect x="250" y="-${size}" width="${size}" height="${size * 2}" rx="7"/>`;
+  const gripBounds = `x="250" y="-${size}" width="${size}" height="${size * 2}" rx="7"`;
+  const grip = `<rect ${gripBounds}/>`;
   return (
     lugs +
     ring(252, edge) +
@@ -34,6 +35,7 @@ export function calendarCase(rear, oris) {
       <g fill="url(#piston)">${grip}
         <g clip-path="url(#gripOpening)"><g id="flutes">${repeat(15, (j) => `<rect x="250" y="${8 * j - 56}" width="${size}" height="8" rx="3" stroke="#484849" stroke-width=".8"/>`)}</g></g>
       </g>
+      <rect class="hardware-rim" ${gripBounds} fill="none"/>
       <rect x="240" y="-50" width="60" height="100" fill="transparent"/>
     </g>` +
     ring(rear ? 242 : 250, steel)
