@@ -255,11 +255,42 @@ main {
 .crystal {
   backface-visibility: hidden;
 }
+/* The metal edge follows the case in depth, independently of the shadow. */
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 8.7%;
+  border-radius: 50%;
+  transform: translateZ(calc(-44 * var(--unit)));
+  backface-visibility: hidden;
+  background:
+    repeating-linear-gradient(0deg, #fff2 0 0.5px, transparent 0.5px 1.5px),
+    linear-gradient(
+      103deg,
+      #55565a,
+      #dededc 18%,
+      #727377 33%,
+      #abaeb1 55%,
+      #f5f4f1 72%,
+      #68696b 92%
+    );
+  box-shadow:
+    inset 0 0 0 1px #49494a,
+    inset 0 0 0 2px #ffffff90;
+}
 .case-shadow {
   pointer-events: none;
   position: absolute;
-  inset: 8%;
+  inset: 10.5%;
   border-radius: 50%;
+  transform: translateZ(calc(-45 * var(--unit)));
+  background: radial-gradient(
+    closest-side,
+    #39353140 70%,
+    #39353118 90%,
+    transparent
+  );
+  filter: blur(7px);
   box-shadow:
     0 21px 34px #3e352725,
     0 5px 8px #382e201a;
@@ -526,6 +557,14 @@ article p {
   #copy {
     font-size: 15px;
     line-height: 1.45;
+  }
+}
+.pointer-date-title {
+  text-wrap: balance;
+}
+@media (min-width: 741px) and (min-height: 601px) {
+  .pointer-date-title {
+    font-size: min(13.5cqw, 6.5vh, 60px);
   }
 }
 @media (max-width: 740px) and (min-height: 521px), (max-width: 560px) {

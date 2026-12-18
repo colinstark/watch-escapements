@@ -421,7 +421,10 @@ createRoot(() => {
     $("#calibre").textContent = chapter
       ? name + "  /  " + calibre
       : "Calibre " + calibre + "  ·  " + (i ? "Automatic" : "Manual wind");
-    $("h1").innerHTML = chapter ? title : brand + " <br>" + name;
+    $("h1").classList.toggle("pointer-date-title", i === 3 && !chapter);
+    const headline =
+      i === 3 ? name.replace("Pointer Date", "Pointer&nbsp;Date") : name;
+    $("h1").innerHTML = chapter ? title : brand + " <br>" + headline;
     $("#copy").textContent = copy || intro;
     const steps = $("#lessons");
     if (changed) {

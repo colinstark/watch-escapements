@@ -28,11 +28,11 @@ export const models = [
   ],
   [
     "Oris",
-    "Big Crown Pointer Date Bullseye",
+    "Big Crown Pointer Date",
     "754-1",
     41,
     4,
-    "The red tip points to today’s date on the outer scale. Unlock the oversized crown, pull it out one click and turn it to advance the pointer.",
+    "The Bullseye’s red tip points to today’s date on the outer scale. Unlock the oversized crown, pull it out one click and turn it to advance the pointer.",
     "01 754 7779 4061-07 5 19 25",
   ],
   [
