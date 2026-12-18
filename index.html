@@ -110,13 +110,14 @@
     ${K(0,0,8)}</g>`}var _o=`url(#steel)`,vo=`url(#edge)`,yo=`url(#lip)`;function bo(e,t){let n=t?44:33,r=H(4,e=>`<g transform="scale(${e%2?-1:1} ${e<2?1:-1})">
     <path d="M126 -196V-278L161 -272Q170 -270 177 -244L239 -66Z" fill="${_o}" stroke="#737370"/>
     <path d="M126 -277L156 -269Q175 -248 190 -153L126 -196Z" fill="${yo}" stroke="#868688"/>
-    <path d="M156 -269Q180 -249 206 -134" stroke="white" fill="none"/></g>`),i=`<rect x="250" y="-${n}" width="${n}" height="${n*2}" rx="7"/>`;return r+U(252,vo)+(t?``:H(2,e=>`<path transform="scale(1 ${e?-1:1})" d="M232 -98Q251 -57 271 -53L271 -35H236Z" fill="${_o}" stroke="#777"/>`))+`<defs><clipPath id="gripOpening">${i}</clipPath></defs>
+    <path d="M156 -269Q180 -249 206 -134" stroke="white" fill="none"/></g>`),i=`x="250" y="-${n}" width="${n}" height="${n*2}" rx="7"`,a=`<rect ${i}/>`;return r+U(252,vo)+(t?``:H(2,e=>`<path transform="scale(1 ${e?-1:1})" d="M232 -98Q251 -57 271 -53L271 -35H236Z" fill="${_o}" stroke="#777"/>`))+`<defs><clipPath id="gripOpening">${a}</clipPath></defs>
     <g id="crown" class="grip">
       <rect x="210" y="-9" width="50" height="18" fill="url(#piston)"/>
       <rect x="245" y="-${n-5}" width="${n+10}" height="${2*n-10}" rx="8" fill="url(#piston)" stroke="#555"/>
-      <g fill="url(#piston)">${i}
+      <g fill="url(#piston)">${a}
         <g clip-path="url(#gripOpening)"><g id="flutes">${H(15,e=>`<rect x="250" y="${8*e-56}" width="${n}" height="8" rx="3" stroke="#484849" stroke-width=".8"/>`)}</g></g>
       </g>
+      <rect class="hardware-rim" ${i} fill="none"/>
       <rect x="240" y="-50" width="60" height="100" fill="transparent"/>
     </g>`+U(e?242:250,_o)}function xo(e){return`<g fill="${e}" stroke="${e}">
     ${H(2,e=>`<path transform="scale(${e?-1:1} 1)" d="M6 -5H41L37 -3H6ZM6 -1H31L27 1H6ZM6 3H21L17 5H6Z"/>`)}
