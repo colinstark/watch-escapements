@@ -232,21 +232,22 @@ test("Switching clocks counts elapsed time once and preserves the stopwatch", ()
   const watches = watchStates(models);
   const [speed, aqua, tudor] = watches;
   const start = speed.time;
+  const elapsed = watches.length * 5;
   speed.running = true;
   for (const selected of watches) {
     for (const watch of watches) advance(watch, 5, watch === selected);
   }
-  assert.equal(tudor.time, start + 15);
-  assert.equal(speed.elapsed, 15);
+  assert.equal(tudor.time, start + elapsed);
+  assert.equal(speed.elapsed, elapsed);
   position(aqua, aqua.outer);
   for (const watch of watches) advance(watch, 5, watch === aqua);
-  assert.equal(tudor.time, start + 15);
-  assert.equal(speed.elapsed, 20);
+  assert.equal(tudor.time, start + elapsed);
+  assert.equal(speed.elapsed, elapsed + 5);
   assert.equal(aqua.elapsed, 0);
 });
 
 test("seconds hands advance once per beat and wrap at the minute", () => {
-  for (const [i, beats] of [6, 7, 8].entries()) {
+  for (const [i, beats] of [6, 7, 8, 8, 7].entries()) {
     const hz = models[i][4];
     for (const start of [0, 1440000]) {
       for (let j = 0; j < beats; j++) {
@@ -259,3 +260,18 @@ test("seconds hands advance once per beat and wrap at the minute", () => {
     }
   }
 });
+
+for (const model of [3, 4]) {
+  test(models[model][0] + " quickset advances the date without disturbing time of day", () => {
+    const state = watchStates(models)[model];
+    position(state, 1);
+    const before = state.time;
+    turnCrown(state, model, 14);
+    assert.equal(state.time, before + 86400);
+    turnCrown(state, model, -14);
+    assert.equal(state.time, before + 86400);
+    position(state, 2);
+    turnCrown(state, model, 3);
+    assert.equal(state.time, before + 86460);
+  });
+}

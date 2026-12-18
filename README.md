@@ -2,9 +2,9 @@
 
 Why does the Speedmaster’s long seconds hand stand still while the watch is running? Where does an automatic watch get its energy? How can the hour hand jump to a new time zone without changing home time?
 
-**Escapement** is an interactive guide to three mechanical watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement.
+**Escapement** is an interactive guide to five mechanical watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement.
 
-[Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
+[Open the live guide](https://colinstark.github.io/watch-escapements/) · [Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
 
 ## Quick start
 
@@ -21,6 +21,10 @@ Open the URL Vite prints in the terminal. Pick a model and choose **Start tour**
 
 **Prefer an offline copy?** Run `bun run build` and open `dist/Escapement.html` directly in a browser. That one file includes the artwork, styles, and JavaScript. You can share it without a server or an internet connection.
 
+### Publish to GitHub Pages
+
+Run `bun run deploy` from a clean checkout with push access to `origin`. This tests and builds the current working tree, then publishes the standalone guide as `index.html` on the `gh-pages` branch. Changes on `main` go live only when you deploy.
+
 ## Watch experiments
 
 | Watch | Calibre | Winding | Balance frequency | Seconds hand |
@@ -28,6 +32,8 @@ Open the URL Vite prints in the terminal. Pick a model and choose **Start tour**
 | Omega Speedmaster | 3861 | Manual | 3 Hz | 6 steps/s |
 | Omega Aqua Terra | 8900 | Automatic | 3.5 Hz | 7 steps/s |
 | Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
+| Oris Big Crown Pointer Date Bullseye | 754-1 | Automatic | 4 Hz | 8 steps/s |
+| Longines Conquest | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
 
 Each complete oscillation of the balance produces two beats. On the **Balance** or **Escapement** step, slow the escapement to 0.1× to follow the release of each tooth. The watch continues to keep time at its normal rate.
 
@@ -43,6 +49,10 @@ Open the **Rotor** step and click the semicircular weight to spin it. Watch the 
 
 Unlock the crown, pull it out one click, and turn it to jump the local hour. Compare the short hour hand with the yellow GMT hand against the 24-hour bezel. Only the local hand jumps. Cross midnight in both directions to see which time controls the date.
 
+### Oris Big Crown Pointer Date Bullseye and Longines Conquest · Compare calendars
+
+Tap the locked crown twice, then drag up to advance the date. On the Oris, follow the red tip around the outer scale. Switch to the Conquest to read the same date through the window at six. Try advancing from 31 to 1 without moving the hour hand.
+
 ## Controls
 
 | Action | Mouse or touch |
@@ -55,18 +65,18 @@ Unlock the crown, pull it out one click, and turn it to jump the local hour. Com
 
 ### Crown positions
 
-| Position | Speedmaster | Aqua Terra and Black Bay Pro |
-| --- | --- | --- |
-| Locked | — | Tap or pull to unlock |
-| Winding | Wind by hand | Wind by hand |
-| First click out | Set time | Jump local hours and change the date across midnight |
-| Second click out | — | Set time, including the GMT reference on the Black Bay Pro |
+| Position | Speedmaster | Aqua Terra and Black Bay Pro | Oris and Longines |
+| --- | --- | --- | --- |
+| Locked | — | Tap or pull to unlock | Tap or pull to unlock |
+| Winding | Wind by hand | Wind by hand | Wind by hand |
+| First click out | Set time | Jump local hours and change the date across midnight | Advance the date |
+| Second click out | — | Set time, including the GMT reference on the Black Bay Pro | Set time |
 
 **Keyboard** · Tab to the crown. Press Enter or Space to cycle positions. Once unlocked, use ← and → to move the crown and ↑ and ↓ to turn it.
 
 **If the seconds hand stops**, check the crown first. Pulling it all the way out pauses the movement for precise setting. Push it back in to resume. If the power reserve is empty, wind the watch.
 
-All three models share local time and date, and each keeps its own power reserve. To observe the date disc, set an automatic watch to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
+All five models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
 
 ## Development
 

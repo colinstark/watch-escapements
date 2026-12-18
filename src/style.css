@@ -75,8 +75,9 @@ button:focus-visible {
 nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: clamp(20px, 4vh, 40px);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: clamp(12px, 2vh, 22px);
 }
 nav button {
   min-height: 40px;
@@ -108,6 +109,21 @@ nav button[aria-pressed="true"] {
     ),
     radial-gradient(closest-side, white 76%, transparent 77%),
     repeating-conic-gradient(#888 0deg 5deg, white 6deg 30deg);
+}
+.m3,
+.m4 {
+  border-color: #b6b5b1;
+  background:
+    radial-gradient(closest-side, var(--dial) 73%, transparent 76%),
+    repeating-conic-gradient(white 0deg 5deg, var(--dial) 6deg 30deg);
+}
+.m3 {
+  background:
+    radial-gradient(closest-side, #e2dfd9 48%, #202023 50% 77%, transparent 79%),
+    repeating-conic-gradient(#ba2931 0deg 4deg, #dfdcd6 5deg 18deg);
+}
+.m4 {
+  --dial: #15436c;
 }
 .m1,
 .m2 {
@@ -361,7 +377,7 @@ main {
 h1,
 h2 {
   font:
-    normal clamp(52px, 5.35vw, 78px)/0.99 Georgia,
+    normal clamp(52px, 5.35vw, 78px) / 0.99 Georgia,
     "Times New Roman",
     serif;
   letter-spacing: -0.054em;
@@ -617,6 +633,12 @@ article p {
   cursor: pointer;
   touch-action: manipulation;
 }
+#rotor.oris-rotor:focus-visible {
+  outline: none;
+}
+#rotor:focus-visible .rotor-outline {
+  stroke: var(--accent);
+}
 #rotor:focus-visible {
   outline: 2px solid var(--accent);
 }
@@ -652,9 +674,11 @@ svg .grip:is(:hover, :focus-visible, .dragging) .hardware-rim {
   }
 }
 
+:is(.oris-movement, .conquest-movement):has(.focused) #rotor,
 .bb-movement:has(.focused) .bb-rotor {
   opacity: 0.25;
 }
+:is(.oris-movement, .conquest-movement) .focused #rotor,
 .bb-movement .focused .bb-rotor {
   opacity: 0.87;
 }

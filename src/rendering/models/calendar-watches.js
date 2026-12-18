@@ -1,0 +1,317 @@
+import { plane, chamfer } from "../depth.js";
+import { ring, rotate, repeat } from "../svg.js";
+import { dateRing } from "../../mechanics/calendar.js";
+import { plate, jewel, screw, shock } from "../finishing.js";
+
+const steel = "url(#steel)";
+const edge = "url(#edge)";
+const lip = "url(#lip)";
+
+export function calendarCase(rear, oris) {
+  const size = oris ? 44 : 33;
+  const lugs = repeat(
+    4,
+    (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i < 2 ? 1 : -1})">
+    <path d="M126 -196V-278L161 -272Q170 -270 177 -244L239 -66Z" fill="${steel}" stroke="#737370"/>
+    <path d="M126 -277L156 -269Q175 -248 190 -153L126 -196Z" fill="${lip}" stroke="#868688"/>
+    <path d="M156 -269Q180 -249 206 -134" stroke="white" fill="none"/></g>`,
+  );
+  const grip = `<rect x="250" y="-${size}" width="${size}" height="${size * 2}" rx="7"/>`;
+  return (
+    lugs +
+    ring(252, edge) +
+    (oris
+      ? ""
+      : repeat(
+          2,
+          (i) =>
+            `<path transform="scale(1 ${i ? -1 : 1})" d="M232 -98Q251 -57 271 -53L271 -35H236Z" fill="${steel}" stroke="#777"/>`,
+        )) +
+    `<defs><clipPath id="gripOpening">${grip}</clipPath></defs>
+    <g id="crown" class="grip">
+      <rect x="210" y="-9" width="50" height="18" fill="url(#piston)"/>
+      <rect x="245" y="-${size - 5}" width="${size + 10}" height="${2 * size - 10}" rx="8" fill="url(#piston)" stroke="#555"/>
+      <g fill="url(#piston)">${grip}
+        <g clip-path="url(#gripOpening)"><g id="flutes">${repeat(15, (j) => `<rect x="250" y="${8 * j - 56}" width="${size}" height="8" rx="3" stroke="#484849" stroke-width=".8"/>`)}</g></g>
+      </g>
+      <rect x="240" y="-50" width="60" height="100" fill="transparent"/>
+    </g>` +
+    ring(rear ? 242 : 250, steel)
+  );
+}
+
+function wings(fill) {
+  return `<g fill="${fill}" stroke="${fill}">
+    ${repeat(2, (i) => `<path transform="scale(${i ? -1 : 1} 1)" d="M6 -5H41L37 -3H6ZM6 -1H31L27 1H6ZM6 3H21L17 5H6Z"/>`)}
+    <path d="M-6 -6H6L-6 7H6ZM6 -6V7M-6 -6V7" fill="none" stroke-width="1.6"/></g>`;
+}
+
+// Rounded numerals cut specifically for the Bullseye's black chapter ring.
+const digits = [
+  "M0 -14C-16 -14 -16 14 0 14S16 -14 0 -14Z",
+  "M0 -14V14",
+  "M-11 -5C-11 -17 11 -17 11 -7C11 1 -11 1 -11 14H11",
+  "M-10 -9C-6 -17 11 -16 10 -7Q10 0 0 0Q11 0 11 7C11 16 -7 17 -11 9",
+  "M8 14V-14Q-10 -14 -12 7H13",
+  "M10 -14H-9V-2C-2 -7 12 -5 11 6C11 15 -5 17 -11 10",
+  "M10 -10C3 -18 -11 -14 -11 3C-11 17 11 18 11 6C11 -4 -6 -5 -11 3",
+  "M-11 -14H11Q-2 0 -5 14",
+  "M0 0C-14 -3 -12 -14 0 -14C12 -14 14 -3 0 0C-16 3 -14 14 0 14C14 14 16 3 0 0Z",
+  "M-10 10C-3 18 11 14 11 -3C11 -17 -11 -18 -11 -6C-11 4 6 5 11 -3",
+];
+
+function bullseyeDial() {
+  const hours = repeat(12, (i) => {
+    const a = (i * Math.PI) / 6;
+    const label = String(i || 12);
+    const offsets =
+      label === "11" ? [-7, 7] : label.length === 2 ? [-16, 6] : [0];
+    return `<g transform="translate(${139 * Math.sin(a)} ${-139 * Math.cos(a)})">${offsets.map((x, j) => `<path transform="translate(${x} 0)" d="${digits[label[j]]}"/>`).join("")}</g>`;
+  });
+  return `<defs>
+    <linearGradient id="bullSilver" x2=".8" y2=".65">
+      <stop stop-color="#bcbab5"/><stop offset=".45" stop-color="#eeeae4"/><stop offset="1" stop-color="#cac7c1"/>
+    </linearGradient>
+    <radialGradient id="bullBlack" cx=".2" cy=".12" r=".88">
+      <stop stop-color="#414142"/><stop offset=".46" stop-color="#222224"/><stop offset="1" stop-color="#151517"/>
+    </radialGradient>
+    </defs>
+    ${ring(219, "url(#bullSilver)")}
+    <g fill="#b02026" font-size="18">
+      ${repeat(31, (i) => {
+        const angle = (i * 360) / 31;
+        const upright = angle > 90 && angle < 270 ? 180 : 0;
+        return rotate(
+          angle,
+          `<text transform="translate(0 -199) rotate(${upright})" y="6">${i + 1}</text>`,
+        );
+      })}
+    </g>
+    ${ring(187, "none", 'stroke="#222" stroke-width="1.6"')}
+    ${ring(174, "none", 'stroke="#222" stroke-width="1.6"')}
+    <g fill="#1e1e20">${repeat(60, (i) => rotate(i * 6, i === 0 ? '<path d="M-14 -186H14V-174H-14Z"/>' : i % 5 ? '<path d="M-1 -187H1V-174H-1Z"/>' : '<path d="M-7 -186H7L0 -174Z"/>'))}</g>
+    ${ring(170, "url(#bullBlack)")}
+    ${ring(105, "url(#bullSilver)")}
+    <g fill="none" stroke="#fffdf8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">${hours}</g>
+    <g fill="#141416" font-weight="bold">
+      <text y="-62" font-size="28" letter-spacing=".6">ORIS</text>
+      <text y="65" font-size="12">BIG CROWN</text>
+      <text y="79" font-size="11" letter-spacing=".5">AUTOMATIC</text>
+    </g>
+    <g fill="#fffdf8" font-size="8">${rotate(11, '<text y="166">SWISS</text>')}${rotate(-11, '<text y="166">MADE</text>')}</g>`;
+}
+
+function flutedBezel() {
+  return (
+    ring(252, edge) +
+    ring(249, steel) +
+    `<defs><linearGradient id="fluteFace">
+      <stop stop-color="#565659"/><stop offset=".32" stop-color="#efefed"/>
+      <stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#737375"/>
+    </linearGradient></defs>` +
+    repeat(180, (i) =>
+      rotate(
+        i * 2,
+        '<path d="M-4 -248L-3 -232H3L4 -248Z" fill="url(#fluteFace)" stroke="#46464a" stroke-width=".65"/>',
+      ),
+    ) +
+    ring(232, lip) +
+    ring(229, steel)
+  );
+}
+
+function cathedralHand(hour) {
+  const shape = hour
+    ? "M-7 0L-6 -46Q-21 -69 -6 -89L0 -108L6 -89Q21 -69 6 -46L7 0Z"
+    : "M-4 0L-6 -98L-9 -102V-146L0 -178L9 -146V-102L6 -98L4 0Z";
+  const lume = hour
+    ? "M-3 -17H3V-44H-3Z M-4 -49Q-13 -59 -11 -70H-2V-49Z M4 -49Q13 -59 11 -70H2V-49Z M-11 -74Q-9 -84 0 -92Q9 -84 11 -74Z"
+    : "M-2 -18H2L3 -97H-3Z M-6 -103V-145L0 -158L6 -145V-103Z";
+  return `<path d="${shape}" transform="translate(2 3)" fill="#131316" opacity=".45"/>
+    <path d="${shape}" fill="${edge}" stroke="#535356" stroke-width="1.2"/>
+    <path d="${lume}" fill="#fdfcf8" stroke="#89888a" stroke-width=".8"/>`;
+}
+
+function conquestDial() {
+  const navy = "#061933";
+  return (
+    `<defs><linearGradient id="conquestBlue" x2=".95" y2=".24">
+      <stop stop-color="#020b1a"/><stop offset=".48" stop-color="#225783"/><stop offset="1" stop-color="#031328"/>
+    </linearGradient></defs>` +
+    ring(218, navy) +
+    ring(201, "url(#conquestBlue)") +
+    ring(192, "none", 'stroke="#76b7e5" stroke-width="9" opacity=".22"') +
+    ring(187, "url(#conquestBlue)") +
+    repeat(360, (i) => {
+      // Opposite highlights meet at the pinion on the sunray dial.
+      const shade = Math.sin(((i - 22) * Math.PI) / 180) ** 2;
+      return rotate(
+        i,
+        `<path d="M0 -3L-1.7 -187H1.7Z" fill="#000512" opacity="${(shade * 0.87).toFixed(2)}"/>
+        <path d="M0 -10V-187" stroke="${i % 2 ? "#020a1c" : "#b5dfff"}" opacity=".08" stroke-width=".7"/>`,
+      );
+    }) +
+    repeat(60, (i) =>
+      rotate(
+        i * 6,
+        `<path d="M0 -212V-202" stroke="#f8faf2" stroke-width="${i % 5 ? 1.4 : 3}"/>`,
+      ),
+    ) +
+    `<g fill="#fff">
+    <text y="-87" font-family="Georgia,serif" font-size="21" letter-spacing="1">LONGINES</text>
+    <g transform="translate(0 -75)">${wings("#f4f4ef")}</g>
+    <text y="79" font-size="13" letter-spacing="1.2">CONQUEST</text>
+    <text y="94" font-size="11" letter-spacing="1">AUTOMATIC</text>
+    <text y="192" font-size="8" letter-spacing="1">SWISS　　 MADE</text>
+    <rect x="-16" y="121" width="32" height="40" fill="#020816"/>
+    <rect x="-15" y="122" width="30" height="38" fill="${navy}"/></g>
+    ${dateRing("M-15 122H15V160H-15Z", 'y="150" font-size="26" fill="#fff" transform="scale(.84 1)"')}`
+  );
+}
+
+function baton(length, width) {
+  return `<g transform="scale(${width} 1)">
+    <path d="M-7 24L-10 -25L-5 -${length}L0 -${length + 10}L5 -${length}L10 -25L7 24Z" fill="${edge}" stroke="#393a3b"/>
+    <path d="M0 24V-${length + 9}L5 -${length}L10 -25L7 24Z" fill="#474951" opacity=".65"/>
+    <path d="M-5 -32L-2 -${length - 6}H2L5 -32Z" fill="#fcfcf5"/></g>`;
+}
+
+export function calendarDial(oris) {
+  const marker = (
+    end,
+  ) => `<path d="M-9 -211H9L6 -${end}H-6Z" fill="${edge}" stroke="#25282b"/>
+    <path d="M0 -211H9L6 -${end}H0Z" fill="#24252a" opacity=".62"/>
+    <path d="M0 -197V-${end + 9}" stroke="#fff" stroke-width="4"/><circle cy="-${end - 9}" r="3" fill="white"/>`;
+  return (
+    chamfer("front", 215, 248, 41) +
+    plane(
+      "bezel",
+      41,
+      oris
+        ? flutedBezel()
+        : ring(252, edge) + ring(248, steel) + ring(228, lip),
+      222,
+    ) +
+    plane("dial-surface", 8, oris ? bullseyeDial() : conquestDial()) +
+    plane(
+      "applied-markers",
+      11,
+      oris
+        ? ""
+        : repeat(12, (i) => rotate(i * 30, marker(i === 6 ? 176 : 145))),
+    ) +
+    (oris
+      ? plane(
+          "date-pointer",
+          13,
+          `<g id="dateWheel"><path d="M0 0V-176" stroke="#323235" stroke-width="4"/><path d="M0 0V-176" stroke="#f4f3f1" stroke-width="2.4"/><path d="M-13 -168Q0 -176 13 -168Q3 -180 0 -193Q-3 -180 -13 -168Z" fill="#c31826" stroke="#87121b"/></g>`,
+        )
+      : "") +
+    plane(
+      "hour-hand",
+      16,
+      `<g id="hour">${oris ? cathedralHand(true) : baton(123, 1)}</g>`,
+    ) +
+    plane(
+      "minute-hand",
+      20,
+      `<g id="minute">${oris ? cathedralHand(false) : baton(189, 0.68)}</g>`,
+    ) +
+    plane(
+      "seconds-hand",
+      24,
+      `<g id="seconds"><path d="M0 48V-${oris ? 180 : 210}" stroke="#252328" stroke-width="3"/><path d="M0 48V-${oris ? 180 : 210}" stroke="#fff" stroke-width="1.7"/>${oris ? "" : '<path d="M0 23V55" stroke="url(#edge)" stroke-width="5"/>'}</g>${ring(9, edge)}${ring(4, "#373739")}`,
+    )
+  );
+}
+
+export function calendarRim(oris) {
+  function arc(label, angle) {
+    return repeat(label.length, (i) =>
+      rotate(
+        angle + (i - (label.length - 1) / 2) * 3.25,
+        `<text y="-201" font-size="14" fill="#525257">${label[i]}</text>`,
+      ),
+    );
+  }
+  return (
+    ring(241, edge) +
+    ring(230, "url(#satin)") +
+    repeat(6, (i) =>
+      rotate(
+        60 * i + 30,
+        '<rect x="-12" y="-234" width="24" height="13" rx="3" fill="url(#lip)"/>',
+      ),
+    ) +
+    arc(oris ? "ORIS" : "CONQUEST", 0) +
+    arc(oris ? "BIG CROWN" : "STAINLESS STEEL", 180) +
+    arc(oris ? "5 BAR" : "10 BAR", 90) +
+    arc(oris ? "754-1" : "L3.720.4", -90) +
+    ring(189, edge)
+  );
+}
+
+export function calendarPlates(oris) {
+  return `<g pointer-events="none">
+    ${ring(199, "none", 'stroke="url(#steel)" stroke-width="14"')}
+    ${plate("M-185 -30L-166 -34A69 69 0 1 0 -60 -127L-52 -181Q75 -217 161 -101L140 -71Q79 -85 66 -32L36 24L-62 54L-170 74Z")}
+    ${plate("M-172 78L-83 8L-26 -24Q11 -52 38 -34L80 26Q116 43 154 12L186 22A188 188 0 0 1 -172 78Z", oris ? "rhodium" : "stripes")}
+    ${plate("M-57 -175L-21 -178L-42 -113L-85 -52Q-116 -39 -123 -70L-98 -100Z")}
+    ${shock(-104, -70, 18)}${screw(-48, -149, -35)}${screw(-160, 3, 28)}
+    ${screw(104, -118, 23)}${screw(8, -85, 63)}${screw(-91, 126, 56)}${screw(125, 69, -41)}
+    ${jewel(-46, -41)}${jewel(47, -63)}${jewel(23, -143)}${jewel(-106, 58)}${jewel(41, 104)}
+    <text y="152" font-size="14" letter-spacing="2" fill="#49484a">SWISS MADE</text></g>`;
+}
+
+function bullseyeRotor() {
+  // The red carrier dips below the bearing on both sides. Only the outer
+  // counterweight is a semicircle, with a separate engraved inner band.
+  const shoulders =
+    "M-120 0C-108 -12 -92 20 -75 14Q-64 11 -64 0A64 64 0 0 1 64 0Q64 11 75 14C92 20 108 -12 120 0";
+  const carrier = shoulders + "A120 120 0 0 1 -120 0Z";
+  const assembly = shoulders + "H199A199 199 0 0 1 -199 0Z";
+  return `<defs>
+    <linearGradient id="redWeight" x2=".95" y2=".45">
+      <stop stop-color="#741326"/><stop offset=".46" stop-color="#a52637"/><stop offset="1" stop-color="#82182b"/>
+    </linearGradient>
+    <linearGradient id="counterweight">
+      <stop stop-color="#343439"/><stop offset=".14" stop-color="#c1c1c4"/>
+      <stop offset=".29" stop-color="#f8f8f7"/><stop offset=".52" stop-color="#848488"/>
+      <stop offset=".71" stop-color="#39393e"/><stop offset=".93" stop-color="#ceced0"/><stop offset="1" stop-color="#656568"/>
+    </linearGradient>
+    <path id="inscription" d="M-145 0A145 145 0 0 0 145 0"/>
+  </defs>
+  <g id="rotor" class="oris-rotor">
+    <g>
+      <path d="${assembly}" transform="translate(0 4)" fill="#19171b" opacity=".8"/>
+      <path d="M-199 0H199A199 199 0 0 1 -199 0Z" fill="url(#counterweight)" stroke="url(#bevel)" stroke-width="2"/>
+      <path d="M-157 0H157A157 157 0 0 1 -157 0Z" fill="url(#satin)" stroke="#525255"/>
+      <path d="M-159 0A159 159 0 0 0 159 0" fill="none" stroke="#fff" stroke-dasharray=".46 1.15" stroke-width="77" opacity=".26"/>
+      <text fill="#1b1b1e" font-size="19" letter-spacing=".65"><textPath href="#inscription" startOffset="50%" textLength="419" lengthAdjust="spacingAndGlyphs">Ⓓ SWISS MADE <tspan font-size="26" font-weight="bold">ORIS</tspan> HIGH MECH</textPath></text>
+    </g>
+    <path d="${carrier}" fill="url(#redWeight)" stroke="#661627" stroke-width="1.2"/>
+    ${ring(40, "#28242a")}
+    ${ring(39, "url(#satin)", 'stroke="#29272c" stroke-width="2" stroke-dasharray="2 3"')}
+    ${ring(28, "#2c2424")}
+    ${ring(24, "#e7b988", 'stroke="#ffe3c3" stroke-width="2"')}
+    ${ring(20, "#ffdec1")}
+    ${screw(0, 0, 61, 17)}
+    <g pointer-events="none"><path class="rotor-outline" d="${assembly}" fill="none" stroke-width="3"/></g>
+  </g>`;
+}
+
+export function calendarRotor(oris) {
+  if (oris) return bullseyeRotor();
+  const shape =
+    "M-199 3H-96L-51 -12A53 53 0 0 1 51 -12L96 3H199A199 199 0 0 1 -199 3Z";
+  return `<g id="rotor">
+    <path d="${shape}" transform="translate(0 5)" fill="#161519" opacity=".8"/>
+    <path d="${shape}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
+    <g><path d="M-175 5A175 175 0 0 0 175 5" fill="none" stroke="${edge}" stroke-width="9"/>
+    <g transform="translate(0 86) scale(2.2)">${wings("#252429")}</g>
+      <text y="63" font-size="13" font-weight="bold">L888.5</text>
+      <text y="138" font-size="36" font-family="Snell Roundhand,Georgia,serif" font-style="italic" fill="#744119">Longines</text>
+    ${ring(48, edge)}${ring(41, "#272529")}${ring(35, steel)}
+    ${repeat(3, (i) => rotate(i * 120, '<circle cy="-24" r="4" fill="#252327"/>'))}
+    ${ring(12, "#1b191d")}${ring(7, steel)}</g></g>`;
+}

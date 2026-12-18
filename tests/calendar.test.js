@@ -68,3 +68,9 @@ test("all dates are printed on one wheel and reduced motion snaps directly", () 
   assert.equal(angle(midnight - 1200, 0), 16 * pitch);
   assert.equal(angle(midnight + 1200, 1), 17 * pitch);
 });
+
+test("Oris holds its pointer until midnight and advances a single step across 31", () => {
+  const pointer = dateMotion(true, true);
+  assert.equal(pointer(31 * 86400 - 1, 0), 30 * pitch);
+  assert.equal(pointer(31 * 86400, 1), 0);
+});

@@ -1,3 +1,4 @@
+import { calendarCase, calendarDial } from "./models/calendar-watches.js";
 import { plane } from "./depth.js";
 import { metalGradients } from "./svg.js";
 import { speedmasterCase, speedmasterDial } from "./models/speedmaster.js";
@@ -99,8 +100,14 @@ function hardwareDefs(crownOnly = false) {
 export function watch(model) {
   const shadow = '<div class="case-shadow"></div>';
   const crystal = '<div class="crystal"><div class="reflection"></div></div>';
-  const hardware = [speedmasterCase, aquaCase, tudorCase][model];
-  const dialArt = [speedmasterDial, aquaDial, tudorDial][model]();
+  const hardware =
+    model >= 3
+      ? (rear) => calendarCase(rear, model === 3)
+      : [speedmasterCase, aquaCase, tudorCase][model];
+  const dialArt =
+    model >= 3
+      ? calendarDial(model === 3)
+      : [speedmasterDial, aquaDial, tudorDial][model]();
   // A transformed crown can lose cross-SVG clip paths and gradients when
   // the dial is hidden. Keep the rear case and its paint servers together.
   const rearMetals = metalGradients([model ? "steel" : "satin", "edge"]);
@@ -109,14 +116,20 @@ export function watch(model) {
   )
     .replaceAll('id="', 'id="rear-')
     .replaceAll("url(#", "url(#rear-");
-  const rearClass = ["moon-movement", "aqua-movement", "bb-movement"][model];
+  const rearClass = [
+    "moon-movement",
+    "aqua-movement",
+    "bb-movement",
+    "oris-movement",
+    "conquest-movement",
+  ][model];
   return `
     <div class="face" id="dial">${shadow}
       ${plane("case-front", 7, defs() + hardware(false))}
       ${dialArt}${crystal}
     </div>
     <div class="face ${rearClass}" id="back">${shadow}
-      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209][model])}
+      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209, 185, 185][model])}
       ${movement(model)}${crystal}
     </div>`;
 }

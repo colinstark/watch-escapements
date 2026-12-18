@@ -26,9 +26,27 @@ export const models = [
     "A traveller’s GMT. The yellow hand tracks home time on the 24-hour bezel. Jump the local hour without losing track of home.",
     "m79470-0003",
   ],
+  [
+    "Oris",
+    "Big Crown Pointer Date Bullseye",
+    "754-1",
+    41,
+    4,
+    "The red tip points to today’s date on the outer scale. Unlock the oversized crown, pull it out one click and turn it to advance the pointer.",
+    "01 754 7779 4061-07 5 19 25",
+  ],
+  [
+    "Longines",
+    "Conquest",
+    "L888.5",
+    72,
+    3.5,
+    "Look through the window at six. White numerals on a blue disc match the sunray dial. Turn the crown at the first click to change the date.",
+    "L3.720.4.92.6",
+  ],
 ];
 export function lessons(i) {
-  const omega = i !== 2;
+  const omega = i < 2;
   return [
     ["Overview", "", ""],
     [
@@ -63,9 +81,13 @@ export function lessons(i) {
             "As your wrist moves, the weighted rotor swings around its bearing. Reversing gears convert either direction of rotation into winding in one direction. Click the rotor to spin it and wind the mainspring.",
           ],
           [
-            "Date",
+            i === 3 ? "Pointer date" : "Date",
             "date",
-            "Set local time to 23:45 and turn the crown slowly. In this simulation, a finger nudges the date ring halfway to the next day by midnight. It snaps into place at 00:01. Turn back to reverse it. The ring has 31 positions, so shorter months need a correction.",
+            i === 3
+              ? "Follow the red tip around the dial. Tap the crown twice from locked, then drag up to advance one day at a time. Watch the pointer cross from 31 to 1 while the hour and minute hands stay put."
+              : i === 4
+                ? "Tap the crown twice from locked and drag up. A jumper holds each of the 31 numbers in the window at six. After a short month, advance past the unused dates to reach 1."
+                : "Set local time to 23:45 and turn the crown slowly. In this simulation, a finger nudges the date ring halfway to the next day by midnight. It snaps into place at 00:01. Turn back to reverse it. The ring has 31 positions, so shorter months need a correction.",
           ],
           ...(i === 2
             ? [

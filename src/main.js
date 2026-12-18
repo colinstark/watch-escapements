@@ -99,7 +99,7 @@ function renderCrown(pressed = false, pull) {
     crown.style.transform = `translateX(${offset}px)`;
     parts[prefix + "flutes"].setAttribute(
       "transform",
-      `translate(0 ${-s.rotation % [6, 12, 10][i]})`,
+      `translate(0 ${-s.rotation % [6, 12, 10, 8, 8][i]})`,
     );
   }
   const name =
@@ -113,7 +113,9 @@ function renderCrown(pressed = false, pull) {
             ? i === 2
               ? "Home time"
               : "Set time"
-            : "Hour / date";
+            : i >= 3
+              ? "Set date"
+              : "Hour / date";
   for (const crown of [parts.crown, parts["rear-crown"]]) {
     crown.setAttribute("aria-valuenow", pos);
     crown.setAttribute("aria-valuetext", name);
@@ -154,7 +156,7 @@ function mountWatch() {
     [...object.querySelectorAll("[id]")].map((el) => [el.id, el]),
   );
   angles = Object.create(null);
-  dateAngle = dateMotion(reduced);
+  dateAngle = dateMotion(reduced, i === 3);
   if (parts.rotor) parts.rotor.dataset.action = "auto";
   for (const part of object.querySelectorAll("[data-action]")) {
     part.setAttribute("tabindex", 0);
@@ -224,7 +226,7 @@ function paintMovement(t, e) {
     turn("reverser", -s.motion.angle);
     turn("reduction", s.motion.wind * 2);
     if (i === 1) turn("secondBarrel", -s.motion.wind + t / 75, 10);
-    else turn("zone", (s.time - s.home) / 240);
+    else if (i === 2) turn("zone", (s.time - s.home) / 240);
   } else {
     turn("runner", secondsAngle(e, hz));
     // Half a degree moves the rim of this small gear by 0.13 SVG units.
@@ -332,7 +334,7 @@ createRoot(() => {
   $("nav").innerHTML = models
     .map(
       (m, j) =>
-        `<button><span class="mini m${j}"></span>${j === 0 ? "Speedmaster" : m[1]}</button>`,
+        `<button><span class="mini m${j}"></span>${j === 3 ? "Big Crown" : m[1]}</button>`,
     )
     .join("");
   const panels = [$(".viewer"), $(".model-info"), $("#tour")];

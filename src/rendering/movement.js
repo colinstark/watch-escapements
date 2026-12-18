@@ -1,3 +1,8 @@
+import {
+  calendarRim,
+  calendarPlates,
+  calendarRotor,
+} from "./models/calendar-watches.js";
 import { finishes, jewel, plate, screw, shock } from "./finishing.js";
 import { plane, chamfer } from "./depth.js";
 import { tudorPlates, tudorRotor } from "./models/black-bay-pro.js";
@@ -71,6 +76,7 @@ function moonwatchRim() {
 }
 
 function movementRim(model) {
+  if (model >= 3) return calendarRim(model === 3);
   return model === 1
     ? aquaRim()
     : model
@@ -102,16 +108,24 @@ function movementRim(model) {
 // flip or lesson. Scope its paint references without changing control IDs.
 function rotorArtwork(model) {
   const metals = metalGradients(["steel", "edge", "satin"]);
-  const rotor = model === 1 ? aquaRotor() : tudorRotor();
+  const rotor =
+    model >= 3
+      ? calendarRotor(model === 3)
+      : model === 1
+        ? aquaRotor()
+        : tudorRotor();
   const art = `<defs>${metals}</defs>${finishes()}${rotor}`;
   return art
     .replace(/id="(?!rotor")/g, 'id="rotor-')
+    .replaceAll('href="#', 'href="#rotor-')
     .replaceAll("url(#", "url(#rotor-");
 }
 
 export function movement(model) {
-  const scale = ["scale(.86)", "scale(.89)", "scale(1)"][model];
-  const orientation = ["", "scale(-1 1)", "rotate(125)"][model];
+  const scale =
+    model === 0 ? "scale(.86)" : model === 2 ? "scale(1)" : "scale(.89)";
+  const orientation =
+    model === 0 ? "" : model === 1 ? "scale(-1 1)" : "rotate(125)";
   // The bridges and rotors are drawn in case coordinates. Only the gear
   // train needs the extra rotation or reflection for each calibre.
   const layer = (name, height, art, orient = true) =>
@@ -120,7 +134,7 @@ export function movement(model) {
       height,
       `<g transform="${scale} ${orient ? orientation : ""}">${art}</g>`,
     );
-  const well = [175, 181, 204][model];
+  const well = model === 0 ? 175 : model === 2 ? 204 : 181;
   return (
     layer(
       "movement-base",
@@ -136,7 +150,7 @@ export function movement(model) {
       ? layer(
           "winding",
           5,
-          `<g data-group="winding"><g transform="rotate(${model === 2 ? 55 : 0})"><path d="M211 0H147" stroke="url(#steel)" stroke-width="17"/>
+          `<g data-group="winding"><g transform="rotate(${model >= 2 ? 55 : 0})"><path d="M211 0H147" stroke="url(#steel)" stroke-width="17"/>
  ${gear("winder", 159, -30, 32, 28, 5, steel)}</g>
  <g transform="translate(80 -100)">${ring(72, "url(#satin)", 'stroke="#554735" stroke-width="4"')}<g id="spring">${spiral(62, 11)}</g></g>
  ${gear("barrel", 80, -100, 70, 60)}${model === 1 ? gear("secondBarrel", -38, -134, 55, 48) : ""}</g>`,
@@ -172,7 +186,7 @@ export function movement(model) {
         layer(
           "plates",
           22,
-          `<g data-group="auto">${model === 1 ? aquaPlates() : tudorPlates()}</g>`,
+          `<g data-group="auto">${model >= 3 ? calendarPlates(model === 3) : model === 1 ? aquaPlates() : tudorPlates()}</g>`,
           false,
         ) +
         layer(
@@ -183,7 +197,7 @@ export function movement(model) {
         )
       : moonMovement(layer)) +
     layer("movement-glass", 32, ring(206, "url(#glass)"), false) +
-    chamfer("rear", well, [234, 238, 240][model], 38) +
+    chamfer("rear", well, model === 0 ? 234 : model === 2 ? 240 : 238, 38) +
     plane("caseback-rim", 38, movementRim(model), well + 7)
   );
 }

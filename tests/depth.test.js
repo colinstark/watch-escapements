@@ -7,6 +7,8 @@ for (const [model, name] of [
   "Speedmaster",
   "Aqua Terra",
   "Black Bay Pro",
+  "Big Crown Pointer Date",
+  "Conquest",
 ].entries()) {
   test(
     name + " rear crown keeps its clipping and finishes on the visible face",
@@ -79,7 +81,7 @@ for (const [model, name] of [
   });
 }
 
-for (const model of [1, 2]) {
+for (const model of [1, 2, 3, 4]) {
   test(
     "rotor for model " + model + " keeps all finishes in its own SVG",
     () => {
@@ -89,6 +91,10 @@ for (const model of [1, 2]) {
       const ids = new Set([...svg.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
       for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
         assert.ok(ids.has(ref), ref);
+      if (model === 3) {
+        assert.match(svg, /<textPath href="#rotor-inscription"/);
+        assert.ok(ids.has("rotor-inscription"));
+      }
       if (model === 1) {
         assert.ok(ids.has("rotor-weightFinish"));
         assert.ok(!svg.includes("clip-path="));

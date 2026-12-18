@@ -13,11 +13,13 @@ export function calendarAt(time) {
 
 // Track the visible wheel separately from the clock. A crown jump can
 // cross the entire changeover in one frame, in either direction.
-export function dateMotion(reduced = false) {
+export function dateMotion(reduced = false, instant = false) {
   let position, target, from, start, duration;
   function angleAt(time, now) {
     const { day, angle } = calendarAt(time);
-    const requested = (day - 1) * pitch + angle;
+    const requested = instant
+      ? (Math.floor(time / daySeconds) % 31) * pitch
+      : (day - 1) * pitch + angle;
     if (position === undefined || reduced) {
       position = target = requested;
       return position;
