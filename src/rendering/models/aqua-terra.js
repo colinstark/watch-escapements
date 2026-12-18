@@ -9,13 +9,22 @@ function gradient(id, x, y, colors) {
 }
 
 function dialFinishes() {
-  return `<defs>${gradient("atLacquer", 38, 75, [
-    [0, "686769"],
-    [23, "474749"],
-    [57, "17171a"],
-    [74, "070709"],
-    [100, "0d0d0f"],
+  return `<defs>${gradient("atGreen", 26, 93, [
+    [0, "84927a"],
+    [42, "526d56"],
+    [72, "385746"],
+    [100, "52725e"],
   ])}
+  ${gradient("atTrack", 19, 100, [
+    [0, "111c15"],
+    [51, "25362b"],
+    [100, "4c5a45"],
+  ])}
+  <pattern id="atTeak" width="12" height="48" patternUnits="userSpaceOnUse" y="-18">
+    <path d="M0 1H12M0 13H12M0 25H12M0 37H12" stroke="#08100b" stroke-opacity=".85" stroke-width="1.7"/>
+    <path d="M0 2.4H12M0 14.4H12M0 26.4H12M0 38.4H12" stroke="#e5ebcc" stroke-opacity=".32" stroke-width=".8"/>
+    <path d="M0 9H12" stroke="#0c140e" stroke-opacity=".65" stroke-width=".9"/>
+  </pattern>
   ${gradient("atFacet", 100, 0, [
     [0, "616163"],
     [12, "c5c5c6"],
@@ -118,6 +127,26 @@ function hands() {
   );
 }
 
+function teakDial() {
+  // Opposing highlights meet at the pinion. The engraved grooves stop
+  // at the inner edge of the separate minute track.
+  const brushing = repeat(180, (i) => {
+    const shade = Math.sin(((i - 22) * Math.PI) / 180) ** 2;
+    return rotate(
+      i,
+      `<path d="M0 0L-1.6 -182H1.6Z M0 0L-1.6 182H1.6Z" fill="#060e09" opacity="${(shade * 0.78).toFixed(3)}"/>
+      <path d="M0 -182V182" stroke="#d7e8d9" stroke-width=".48" opacity=".055"/>`,
+    );
+  });
+  return (
+    ring(207, "#121713") +
+    ring(204, "url(#atTrack)") +
+    ring(182, "url(#atGreen)") +
+    brushing +
+    ring(182, "url(#atTeak)", 'stroke="#101c15" stroke-width="1.7"')
+  );
+}
+
 export function aquaDial() {
   return (
     chamfer("front", 203, 248, 41) +
@@ -132,8 +161,7 @@ export function aquaDial() {
     plane(
       "dial-surface",
       8,
-      ring(207, "#121213") +
-        ring(204, "url(#atLacquer)") +
+      teakDial() +
         repeat(60, (j) =>
           j === 28 || j === 32
             ? ""
@@ -154,9 +182,9 @@ export function aquaDial() {
  <text y="73" font-size="9" letter-spacing="1.4">CO-AXIAL</text>
  <text y="85" font-size="9" letter-spacing=".35">MASTER CHRONOMETER</text>
  ${rotate(12, '<text y="200" font-size="7">SWISS</text>')}${rotate(-12, '<text y="200" font-size="7">MADE</text>')}</g>
- <path d="M-17 125H17L22 171H-22Z" fill="url(#atFacet)" stroke="#aaa"/>
- <path d="M-17 125H17L14 130H-14Z" fill="white"/>
- <path d="M-14 130H14L17 166H-17Z" fill="#0b0b0e" stroke="#858585"/>
+ <path d="M-19 125H19L22 171H-22Z" fill="#233126" stroke="#374536"/>
+ <path d="M-19 125H19L14 130H-14Z" fill="#111a13"/><path d="M-21 170H21L17 166H-17Z" fill="#76836a"/>
+ <path d="M-14 130H14L17 166H-17Z" fill="#101e17" stroke="#0e1610"/>
  ${dateRing("M-14 130H14L17 166H-17Z", 'y="158" font-size="26" fill="#eee" transform="scale(.9 1)"')}`,
     ) +
     plane(

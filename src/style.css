@@ -129,11 +129,14 @@ nav button[aria-pressed="true"] {
   border-color: #b6b5b1;
   background: linear-gradient(67deg, transparent 46%, #113e80 47% 52%, transparent 53%),radial-gradient(closest-side, #fafafa 74%, transparent 76%),repeating-conic-gradient(#666 0deg 5deg, #eee 6deg 30deg);
 }
-.m1,
-.m2 {
-  filter: invert(1);
+.m1 {
+  border-color: #b6b5b1;
+  background:
+    repeating-linear-gradient(transparent 0 2px, #0d1b1480 2px 3px),
+    conic-gradient(from 22deg, #57755b, #14231b, #57755b, #14231b, #57755b);
 }
 .m2 {
+  filter: invert(1);
   outline: 2px solid #444;
 }
 @container (max-width: 420px) {

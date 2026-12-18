@@ -14,8 +14,8 @@ export const models = [
     "8900",
     60,
     3.5,
-    "An automatic watch with a date at six. Flip the watch and tap the rotor to wind the twin barrels, or jump the hour hand across midnight.",
-    "22010412101002",
+    "The green sunburst dial has a date window at six. Flip the watch and tap the rotor to wind the twin barrels, or jump the hour hand across midnight.",
+    "22010412110001",
   ],
   [
     "Tudor",
