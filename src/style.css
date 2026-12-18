@@ -245,21 +245,23 @@ main {
 .depth-layer {
   transform: translateZ(calc(var(--z) * var(--unit)));
 }
-/* During hover, project the parallel dial layers onto one rotating face.
+/* At rest and during hover, project the dial layers onto one rotating face.
    The full 3D stack is still used for dragging and flipping the case. */
 .scene:not(.turning):not(.spinning) #dial.projected {
   transform-style: flat;
 }
+/* Cache the dial texture independently of the sweep and moving reflections. */
+#dial.projected .dial-surface {
+  will-change: transform;
+}
 #dial.projected .crystal { --z: 45; }
-#dial.projected::before { --z: -44; }
+#dial.projected .case-edge { --z: -44; }
 #dial.projected .case-shadow { --z: -45; }
-.scene:not(.turning):not(.spinning) #dial.projected :is(.depth-layer, .case-shadow, .crystal),
-.scene:not(.turning):not(.spinning) #dial.projected::before {
+.scene:not(.turning):not(.spinning) #dial.projected :is(.depth-layer, .case-shadow, .case-edge, .crystal) {
   z-index: var(--z);
   --height: calc(var(--z) * var(--unit));
-  transform:
-    translate(calc(var(--height) * var(--slope-x)), calc(var(--height) * var(--slope-y)))
-    scale(calc(1 / (1 - var(--z) * var(--depth-ratio))));
+  --projection: scale(calc(1 / (1 - var(--z) * var(--depth-ratio))));
+  transform: var(--projection);
 }
 .crystal {
   transform: translateZ(calc(45 * var(--unit)));
@@ -282,8 +284,7 @@ main {
   backface-visibility: hidden;
 }
 /* The metal edge follows the case in depth, independently of the shadow. */
-.face::before {
-  content: "";
+.case-edge {
   position: absolute;
   inset: 8.7%;
   border-radius: 50%;

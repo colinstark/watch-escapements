@@ -183,15 +183,18 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
   });
   watch.querySelectorAll = () => faces;
   const projected = new Set();
+  const plane = { style: {} };
   watch.querySelector = () => ({
-    style: { setProperty() {} },
+    querySelectorAll: () => [plane],
+    style: { setProperty() {}, removeProperty() {} },
     classList: {
-      add: (name) => projected.add(name),
-      remove: (name) => projected.delete(name),
+      toggle: (name, on) => (on ? projected.add(name) : projected.delete(name)),
     },
   });
   const tilt = watchTilt(watch);
   tilt.mount();
+  tilt.update(0, 1, false, false);
+  assert.ok(projected.has("projected"));
   scene.dispatchEvent(
     Object.assign(new Event("pointermove"), { clientX: 300, clientY: 120 }),
   );
@@ -207,12 +210,14 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
   );
   tilt.update(48, 1, false, false);
   assert.ok(projected.has("projected"));
+  assert.match(plane.style.transform, /^translate\(/);
   const [logo, indices, hands] = faces[0].gradients;
   assert.match(indices.get("gradientTransform"), /^translate\(-/);
   assert.deepEqual(logo, indices);
   assert.deepEqual(hands, indices);
   tilt.update(64, 1, true, true);
   assert.equal(projected.size, 0);
+  assert.equal(plane.style.transform, "");
   assert.equal(logo.size + indices.size + hands.size, 0);
 });
 

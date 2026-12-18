@@ -97,7 +97,7 @@ function hardwareDefs(crownOnly = false) {
 }
 
 export function watch(model) {
-  const shadow = '<div class="case-shadow"></div>';
+  const shadow = '<div class="case-edge"></div><div class="case-shadow"></div>';
   const crystal = '<div class="crystal"><div class="reflection"></div></div>';
   const hardware =
     model === 5

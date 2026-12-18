@@ -14,7 +14,8 @@ export function watchTilt(object, wake = () => {}) {
     hovering = false;
   let layers = [];
   let dial;
-  let dialSize = 0;
+  let planes = [];
+  let projected = false;
 
   function rest() {
     if (hovering) wake();
@@ -52,13 +53,29 @@ export function watchTilt(object, wake = () => {}) {
   }
   window.addEventListener("blur", reset);
   window.addEventListener("pointercancel", reset);
-  window.addEventListener("resize", reset);
+  window.addEventListener("resize", () => {
+    reset();
+    if (dial) measure();
+  });
   reduced.addEventListener?.("change", reset);
+
+  function measure() {
+    const { width, height } = scene.getBoundingClientRect();
+    const distance = parseFloat(getComputedStyle(scene).perspective);
+    dial.style.setProperty(
+      "--depth-ratio",
+      Math.min(width, height) / 610 / distance,
+    );
+  }
 
   function mount() {
     reset();
     dial = object.querySelector("#dial");
-    dialSize = 0;
+    planes = dial.querySelectorAll(
+      ".depth-layer, .case-edge, .case-shadow, .crystal",
+    );
+    projected = false;
+    measure();
     layers = [...object.querySelectorAll(".face")].map((face) => ({
       shadow: face.querySelector(".case-shadow"),
       reflection: face.querySelector(".reflection"),
@@ -69,17 +86,19 @@ export function watchTilt(object, wake = () => {}) {
   }
 
   function update(now, zoom, flipping, back) {
+    // Keep the projection cached between pointer events, including while
+    // the Spring Drive seconds hand is the only thing moving.
+    const front = !flipping && !back;
+    if (front !== projected) {
+      projected = front;
+      dial.classList.toggle("projected", front);
+      if (!front) for (const plane of planes) plane.style.transform = "";
+    }
     if (flipping) rest();
     else if (held) return;
     if (pointer) {
       const bounds = scene.getBoundingClientRect();
       const size = Math.min(bounds.width, bounds.height);
-      if (size !== dialSize) {
-        dialSize = size;
-        // Convert one SVG unit to a fraction of the scene's perspective.
-        const distance = parseFloat(getComputedStyle(scene).perspective);
-        dial.style.setProperty("--depth-ratio", size / 610 / distance);
-      }
       const radius = (size * zoom) / 2;
       const dx = (pointer.clientX - bounds.left - bounds.width / 2) / radius;
       const dy = (pointer.clientY - bounds.top - bounds.height / 2) / radius;
@@ -109,13 +128,16 @@ export function watchTilt(object, wake = () => {}) {
     lift = ease(lift, targetLift);
     const distance = Math.hypot(x, y);
     const angle = Math.min(1, distance) * 10;
-    if (angle && !back) {
+    if (front) {
       // At tilt θ, layers separated by z shift by z tan(θ) on the dial.
-      const slope = Math.tan((angle * Math.PI) / 180) / distance;
-      dial.style.setProperty("--slope-x", x * slope);
-      dial.style.setProperty("--slope-y", y * slope);
-      dial.classList.add("projected");
-    } else dial.classList.remove("projected");
+      const slope = distance ? Math.tan((angle * Math.PI) / 180) / distance : 0;
+      // Changing inherited properties on #dial makes WebKit repaint every
+      // SVG filter, including the static Snowflake texture, on every frame.
+      const shift = slope
+        ? `translate(calc(var(--height) * ${x * slope}), calc(var(--height) * ${y * slope})) var(--projection)`
+        : "";
+      for (const plane of planes) plane.style.transform = shift;
+    }
     object.style.rotate = angle ? `${-y} ${x} 0 ${angle}deg` : "none";
     object.style.translate = lift ? `0 0 ${lift * 28}px` : "none";
     // Reset reflections at hand-off. During hover only update the visible face.
