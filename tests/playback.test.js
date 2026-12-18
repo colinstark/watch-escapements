@@ -4,6 +4,7 @@ import { nextBeat, playback } from "../src/mechanics/playback.js";
 
 test("idle dial waits for the earliest hand, power stop or crown release", () => {
   const state = { time: 12, position: 0, outer: 1, power: 3600 };
+  assert.equal(nextBeat(state, null), 0);
   for (const hz of [3, 3.5, 4])
     assert.equal(Math.ceil(nextBeat(state, hz)), Math.ceil(500 / hz));
   state.running = true;
@@ -13,8 +14,10 @@ test("idle dial waits for the earliest hand, power stop or crown release", () =>
   assert.equal(nextBeat(state, 3), 10);
   state.power = 0;
   assert.equal(nextBeat(state, 3), Infinity);
+  assert.equal(nextBeat(state, null), Infinity);
   state.power = 3600;
   state.position = state.outer;
+  assert.equal(nextBeat(state, null), Infinity);
   assert.equal(nextBeat(state, 3), Infinity);
 });
 

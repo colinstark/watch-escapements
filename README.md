@@ -2,7 +2,7 @@
 
 Why does the Speedmaster’s long seconds hand stand still while the watch is running? Where does an automatic watch get its energy? How can the hour hand jump to a new time zone without changing home time?
 
-**Escapement** is an interactive guide to five mechanical watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement.
+**Escapement** is an interactive guide to six watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement or Spring Drive regulator.
 
 [Open the live guide](https://colinstark.github.io/watch-escapements/) · [Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
 
@@ -34,6 +34,7 @@ Run `bun run deploy` from a clean checkout with push access to `origin`. This te
 | Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
 | Oris Big Crown Pointer Date Bullseye | 754-1 | Automatic | 4 Hz | 8 steps/s |
 | Longines Conquest | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
+| Grand Seiko Snowflake | 9R65 | Automatic | No balance | Continuous glide |
 
 Each complete oscillation of the balance produces two beats. On the **Balance** or **Escapement** step, slow the escapement to 0.1× to follow the release of each tooth. The watch continues to keep time at its normal rate.
 
@@ -53,6 +54,10 @@ Unlock the crown, pull it out one click, and turn it to jump the local hour. Com
 
 Tap the locked crown twice, then drag up to advance the date. On the Oris, follow the red tip around the outer scale. Switch to the Conquest to read the same date through the window at six. Try advancing from 31 to 1 without moving the hour hand.
 
+### Grand Seiko Snowflake · Follow the glide wheel
+
+Watch the blue seconds hand glide, then open **Glide wheel** and slow the movement to 0.1×. The wheel normally turns eight times per second. A quartz reference and electromagnetic brake regulate its speed. Open **Power reserve** and wind the crown to move the indicator toward the full 72-hour mark.
+
 ## Controls
 
 | Action | Mouse or touch |
@@ -65,7 +70,7 @@ Tap the locked crown twice, then drag up to advance the date. On the Oris, follo
 
 ### Crown positions
 
-| Position | Speedmaster | Aqua Terra and Black Bay Pro | Oris and Longines |
+| Position | Speedmaster | Aqua Terra and Black Bay Pro | Oris, Longines and Grand Seiko |
 | --- | --- | --- | --- |
 | Locked | — | Tap or pull to unlock | Tap or pull to unlock |
 | Winding | Wind by hand | Wind by hand | Wind by hand |
@@ -76,7 +81,7 @@ Tap the locked crown twice, then drag up to advance the date. On the Oris, follo
 
 **If the seconds hand stops**, check the crown first. Pulling it all the way out pauses the movement for precise setting. Push it back in to resume. If the power reserve is empty, wind the watch.
 
-All five models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
+All six models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
 
 ## Development
 

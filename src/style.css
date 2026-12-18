@@ -125,6 +125,10 @@ nav button[aria-pressed="true"] {
 .m4 {
   --dial: #15436c;
 }
+.m5 {
+  border-color: #b6b5b1;
+  background: linear-gradient(67deg, transparent 46%, #113e80 47% 52%, transparent 53%),radial-gradient(closest-side, #fafafa 74%, transparent 76%),repeating-conic-gradient(#666 0deg 5deg, #eee 6deg 30deg);
+}
 .m1,
 .m2 {
   filter: invert(1);
@@ -713,11 +717,11 @@ svg .grip:is(:hover, :focus-visible, .dragging) .hardware-rim {
   }
 }
 
-:is(.oris-movement, .conquest-movement):has(.focused) #rotor,
+:is(.oris-movement, .conquest-movement, .spring-movement):has(.focused) #rotor,
 .bb-movement:has(.focused) .bb-rotor {
   opacity: 0.25;
 }
-:is(.oris-movement, .conquest-movement) .focused #rotor,
+:is(.oris-movement, .conquest-movement, .spring-movement) .focused #rotor,
 .bb-movement .focused .bb-rotor {
   opacity: 0.87;
 }

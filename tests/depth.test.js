@@ -9,6 +9,7 @@ for (const [model, name] of [
   "Black Bay Pro",
   "Big Crown Pointer Date",
   "Conquest",
+  "Snowflake",
 ].entries()) {
   test(
     name + " rear crown keeps its clipping and finishes on the visible face",
@@ -35,7 +36,7 @@ for (const [model, name] of [
       "hour",
       "minute",
       "seconds",
-      "balance",
+      model === 5 ? "glide" : "balance",
       model ? "rotor" : "chrono",
     ])
       assert.ok(ids.includes(id), id);
@@ -67,8 +68,7 @@ for (const [model, name] of [
       "movement-base",
       "winding",
       "train",
-      "escape",
-      "balance",
+      ...(model === 5 ? ["regulator"] : ["escape", "balance"]),
       ...(model
         ? ["plates", "rotor-layer"]
         : ["bridges", "chronograph", "chronograph-levers"]),
@@ -81,7 +81,7 @@ for (const [model, name] of [
   });
 }
 
-for (const model of [1, 2, 3, 4]) {
+for (const model of [1, 2, 3, 4, 5]) {
   test(
     "rotor for model " + model + " keeps all finishes in its own SVG",
     () => {

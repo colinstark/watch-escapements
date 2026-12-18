@@ -28,6 +28,7 @@ export function watchStates(models) {
 // Each half-cycle of the balance releases one beat. Keep the clock itself
 // continuous so partial beats survive pauses and changes of watch.
 export function secondsAngle(seconds, hz) {
+  if (hz === null) return (seconds % 60) * 6;
   const beatsPerSecond = 2 * hz;
   return (Math.floor(seconds * beatsPerSecond) % (60 * beatsPerSecond)) * 6 / beatsPerSecond;
 }

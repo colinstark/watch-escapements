@@ -261,7 +261,7 @@ test("seconds hands advance once per beat and wrap at the minute", () => {
   }
 });
 
-for (const model of [3, 4]) {
+for (const model of [3, 4, 5]) {
   test(models[model][0] + " quickset advances the date without disturbing time of day", () => {
     const state = watchStates(models)[model];
     position(state, 1);
@@ -275,3 +275,10 @@ for (const model of [3, 4]) {
     assert.equal(state.time, before + 86460);
   });
 }
+
+test("Spring Drive glides between beats and wraps smoothly", () => {
+  const hz = models[5][4];
+  assert.equal(secondsAngle(0.0625, hz), 0.375);
+  assert.equal(secondsAngle(59.75, hz), 358.5);
+  assert.equal(secondsAngle(60, hz), 0);
+});

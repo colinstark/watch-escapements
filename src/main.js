@@ -57,7 +57,8 @@ function syncLayers() {
   // Lessons normally lift off the automatic cover. A manual choice
   // overrides that default, independently for each model.
   const plate =
-    layers[i].plate ?? Boolean(i && topic && !["date", "gmt"].includes(topic));
+    layers[i].plate ??
+    Boolean(i && topic && !["date", "gmt", "reserve"].includes(topic));
   for (const [key, hidden] of [
     ["rotor", layers[i].rotor],
     ["plate", plate],
@@ -99,7 +100,7 @@ function renderCrown(pressed = false, pull) {
     crown.style.transform = `translateX(${offset}px)`;
     parts[prefix + "flutes"].setAttribute(
       "transform",
-      `translate(0 ${-s.rotation % [6, 12, 10, 8, 8][i]})`,
+      `translate(0 ${-s.rotation % [6, 12, 10, 8, 8, 8][i]})`,
     );
   }
   const name =
@@ -192,7 +193,9 @@ function turn(id, degrees, precision = 100) {
 }
 function paintDial(t, e) {
   const bps = 2 * models[i][4];
-  const handTime = Math.floor(t * bps) / bps;
+  const handTime = bps ? Math.floor(t * bps) / bps : t;
+  if (parts.reserve)
+    turn("reserve", 4 - (102 * s.power) / (models[i][3] * 3600));
   turn("hour", handTime / 120, 20);
   turn("minute", handTime / 10, 20);
   turn("seconds", secondsAngle(t, models[i][4]));
@@ -207,13 +210,22 @@ function paintDial(t, e) {
 }
 function paintMovement(t, e) {
   const hz = models[i][4];
-  const beats = (slow ? slowStart + (t - slowStart) / 10 : t) * hz * 2;
-  const phase = beats * Math.PI;
-  turn("balance", reduced ? 0 : 150 * Math.sin(phase));
-  turn("fork", reduced ? 0 : 9 * Math.tanh(5 * Math.sin(phase)));
-  // A brief release then a locked interval on each beat.
-  const step = Math.min(1, (beats % 1) * 5);
-  turn("escape", -(Math.floor(beats) + step * step * (3 - 2 * step)) * 12);
+  const displayTime = slow ? slowStart + (t - slowStart) / 10 : t;
+  if (hz === null) {
+    const revolutions = reduced ? 0 : displayTime * 8;
+    turn("fifth", (-revolutions * 360) / 96);
+    turn("sixth", (revolutions * 360) / 24);
+    turn("seventh", (-revolutions * 360) / 6);
+    turn("glide", revolutions * 360);
+  } else {
+    const beats = displayTime * hz * 2;
+    const phase = beats * Math.PI;
+    turn("balance", reduced ? 0 : 150 * Math.sin(phase));
+    turn("fork", reduced ? 0 : 9 * Math.tanh(5 * Math.sin(phase)));
+    // A brief release then a locked interval on each beat.
+    const step = Math.min(1, (beats % 1) * 5);
+    turn("escape", -(Math.floor(beats) + step * step * (3 - 2 * step)) * 12);
+  }
   // A tenth of a degree at the largest wheel rim is about 0.12 SVG units.
   turn("fourth", secondsAngle(t, hz));
   turn("third", -t * 1.5, 10);
@@ -223,7 +235,9 @@ function paintMovement(t, e) {
   turn("spring", s.motion.wind);
   if (i) {
     turn("rotor", s.motion.angle);
-    turn("reverser", -s.motion.angle);
+    if (parts.lever)
+      turn("lever", 7 * Math.sin((s.motion.angle * Math.PI) / 180));
+    else turn("reverser", -s.motion.angle);
     turn("reduction", s.motion.wind * 2);
     if (i === 1) turn("secondBarrel", -s.motion.wind + t / 75, 10);
     else if (i === 2) turn("zone", (s.time - s.home) / 240);
@@ -255,11 +269,13 @@ function frame(now = performance.now()) {
 function showSide(reverse) {
   if (back !== reverse) tilt.reset();
   back = reverse;
-  $("#slow").hidden = !(back && ["escape", "balance"].includes(topic));
+  $("#slow").hidden = !(back && ["escape", "balance", "glide"].includes(topic));
   if ($("#slow").hidden) slow = false;
   $("#slow").textContent = slow
     ? "Return to real speed"
-    : "Slow escapement to 0.1×";
+    : topic === "glide"
+      ? "Slow glide wheel to 0.1×"
+      : "Slow escapement to 0.1×";
   spin.face(back);
   syncLayers();
   object.classList.toggle("reversed", back);
@@ -279,6 +295,7 @@ function showSide(reverse) {
     g.style.opacity = focus && !active ? ".34" : "1";
     g.classList.toggle("focused", active);
   });
+  $("#reserve")?.classList.toggle("highlight", topic === "reserve");
   $("#gmt")?.classList.toggle("highlight", topic === "gmt");
   $("#dateWheel")?.classList.toggle("highlight", topic === "date");
   paint();
@@ -420,7 +437,10 @@ createRoot(() => {
       .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
     $("#calibre").textContent = chapter
       ? name + "  /  " + calibre
-      : "Calibre " + calibre + "  ·  " + (i ? "Automatic" : "Manual wind");
+      : "Calibre " +
+        calibre +
+        "  ·  " +
+        (i === 5 ? "Spring Drive" : i ? "Automatic" : "Manual wind");
     $("h1").classList.toggle("pointer-date-title", i === 3 && !chapter);
     const headline =
       i === 3 ? name.replace("Pointer Date", "Pointer&nbsp;Date") : name;
@@ -457,7 +477,7 @@ createRoot(() => {
           ? "Start tour"
           : "Next · " + list[next][0];
     $("#next").onclick = () => select([model, next]);
-    showSide(Boolean(key && !["date", "gmt"].includes(key)));
+    showSide(Boolean(key && !["date", "gmt", "reserve"].includes(key)));
   });
   wake();
 });

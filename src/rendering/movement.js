@@ -1,4 +1,10 @@
 import {
+  springPlates,
+  springRim,
+  springRotor,
+  springRegulator,
+} from "./models/snowflake.js";
+import {
   calendarRim,
   calendarPlates,
   calendarRotor,
@@ -76,6 +82,7 @@ function moonwatchRim() {
 }
 
 function movementRim(model) {
+  if (model === 5) return springRim();
   if (model >= 3) return calendarRim(model === 3);
   return model === 1
     ? aquaRim()
@@ -109,11 +116,13 @@ function movementRim(model) {
 function rotorArtwork(model) {
   const metals = metalGradients(["steel", "edge", "satin"]);
   const rotor =
-    model >= 3
-      ? calendarRotor(model === 3)
-      : model === 1
-        ? aquaRotor()
-        : tudorRotor();
+    model === 5
+      ? springRotor()
+      : model >= 3
+        ? calendarRotor(model === 3)
+        : model === 1
+          ? aquaRotor()
+          : tudorRotor();
   const art = `<defs>${metals}</defs>${finishes()}${rotor}`;
   return art
     .replace(/id="(?!rotor")/g, 'id="rotor-')
@@ -160,25 +169,33 @@ export function movement(model) {
           9,
           `<g data-group="train">${gear("center", -29, -69, 41, 36)}${gear("third", -102, -37, 37, 32)}${gear("fourth", -146, 11, 26, 22)}</g>`,
         ) +
-        layer(
-          "escape",
-          12,
-          `<g data-group="escape">${gear("escape", -112, 60, 31, 15, 3)}
+        (model === 5
+          ? layer(
+              "regulator",
+              16,
+              `<g data-group="glide">${gear("fifth", 28, -117, 24, 32, 5)}${gear("sixth", -14, -100, 23, 30, 5)}${gear("seventh", -58, -82, 24, 32, 5)}</g>` +
+                springRegulator(),
+              false,
+            )
+          : layer(
+              "escape",
+              12,
+              `<g data-group="escape">${gear("escape", -112, 60, 31, 15, 3)}
  <g transform="translate(-69 91)"><g id="fork"><path d="M-27 4L-21 -10 0 0 -7 -23 5 -33 M0 0L32 16l11 -2 M32 16l6 10" fill="none" stroke="url(#steel)" stroke-width="8"/>${jewel(0, 0, 7)}</g></g></g>`,
-        ) +
-        layer(
-          "balance",
-          16,
-          `<g data-group="balance" transform="translate(2 125)">
+            ) +
+            layer(
+              "balance",
+              16,
+              `<g data-group="balance" transform="translate(2 125)">
  ${ring(62, "#414043")}${ring(56, "url(#rhodium)")}
  ${plate("M-43 -17L-23 -43L21 -49L42 -19L4 2L22 33L-13 44L-34 25Z")}
  <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="6"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-7 0L-3 -63H3L7 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
-        ) +
+            )) +
         layer(
           "automatic-train",
           14,
           `<g data-group="auto">
- ${gear("reverser", 0, -2, 32, 28, 5, steel)}
+ ${model === 5 ? `<g id="lever"><path d="M66 -41L6 -11Q-16 0 6 11L66 59L72 50L17 0L72 -33Z" fill="url(#steel)" stroke="#46464a"/>${screw(0, 0, 45, 9)}</g>` : gear("reverser", 0, -2, 32, 28, 5, steel)}
  ${gear("reduction", 80, 9, 47, 40)}
  ${model === 2 ? gear("zone", -69, 12, 35, 30) : ""}
  </g>`,
@@ -186,7 +203,7 @@ export function movement(model) {
         layer(
           "plates",
           22,
-          `<g data-group="auto">${model >= 3 ? calendarPlates(model === 3) : model === 1 ? aquaPlates() : tudorPlates()}</g>`,
+          `<g data-group="auto">${model === 5 ? springPlates() : model >= 3 ? calendarPlates(model === 3) : model === 1 ? aquaPlates() : tudorPlates()}</g>`,
           false,
         ) +
         layer(

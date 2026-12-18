@@ -1,6 +1,7 @@
 // The stopwatch can start between two beats of the running seconds hand.
 export function nextBeat(state, hz) {
   if (state.position === state.outer || state.power <= 0) return Infinity;
+  if (hz === null) return 0; // Spring Drive glides on every animation frame.
   const rate = 2 * hz;
   const remaining = (time) => (1 - ((time * rate) % 1)) / rate;
   return (
