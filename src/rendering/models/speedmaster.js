@@ -32,14 +32,15 @@ function speedCase(rear) {
     2,
     (n) => `<g transform="scale(1 ${n ? -1 : 1})">
     <path d="${edge}" fill="url(#satin)" stroke="#858581" stroke-width=".8"/>
-    <path d="M124 -210L124 -290 164 -278Q202 -208 228 -140L209 -132Z" fill="url(#satin)"/>
-    <path d="M-124 -210L-124 -290 -164 -278Q-205 -205 -240 -82L-208 -90Z" fill="url(#satin)"/>
+    <path d="M124 -210L124 -290 164 -277Q205 -208 228 -140L209 -132Z" fill="url(#satin)"/>
+    <path d="M-124 -210L-124 -290 -164 -277Q-205 -205 -240 -82L-208 -90Z" fill="url(#satin)"/>
     ${repeat(
       2,
       (k) => `<g transform="scale(${k ? -1 : 1} 1)">
-      <path d="M124 -290L163 -277 Q${k ? 210 : 205} -201 ${k ? 246 : 228} ${k ? -55 : -140} L${k ? 221 : 211} ${k ? -105 : -134} Q193 -201 124 -290Z" fill="url(#${rear ? "satin" : "edge"})" stroke="#969693" stroke-width=".7"/>
+      <path d="M124 -290L164 -277 Q${k ? 210 : 205} ${k ? -201 : -208} ${k ? 246 : 228} ${k ? -55 : -140} L${k ? 221 : 211} ${k ? -105 : -134} Q193 -201 124 -290Z" fill="url(#${rear ? "satin" : "edge"})" stroke="#969693" stroke-width=".7"/>
       <path d="M124 -290Q193 -201 211 -134" fill="none" stroke="#fff" stroke-opacity=".85"/>
-      <path d="M124 -290L164 -277 161 -270 131 -280Z" fill="url(#lip)"/>
+      <path d="M124 -290L164 -277 163 -275 126 -287Z" fill="${n ? "#858688" : "#f6f6f4"}"/>
+      <path d="M124 -290L164 -277" stroke="#777875" stroke-width=".8"/>
       <path d="M124 -290L123 -209" stroke="#747572" stroke-width="1.3"/>
     </g>`,
     )}

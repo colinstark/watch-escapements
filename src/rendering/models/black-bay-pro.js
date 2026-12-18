@@ -65,8 +65,9 @@ export function tudorCase(rear) {
       (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i > 1 ? -1 : 1})">
  <path d="${lug}" fill="url(#bbLug)" stroke="#666"/>
  <path d="${lug}" fill="url(#bbGrain)"/>
- <path d="M140 -287Q153 -284 161 -260L214 -122L203 -132Q165 -256 140 -287Z" fill="url(#edge)" stroke="#999" stroke-width=".65"/>
- <path d="M149 -282Q154 -276 159 -263L151 -269Z" fill="#272729"/>
+ <path d="M140 -287Q149 -285 154 -277Q172 -243 214 -122L203 -132Q165 -256 140 -287Z" fill="url(#edge)" stroke="#858587" stroke-width=".65"/>
+ <path d="M140 -287Q165 -256 203 -132" fill="none" stroke="#fff" stroke-width=".8"/>
+ <path d="M125 -289Q145 -289 153 -277" fill="none" stroke="${i < 2 ? "#f5f5f4" : "#77787a"}" stroke-width="1.4"/>
  </g>`,
     ) +
     ring(246, "url(#edge)") +

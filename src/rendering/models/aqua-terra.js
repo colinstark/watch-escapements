@@ -60,13 +60,12 @@ function caseFinishes() {
     [100, "fafafa"],
   ])}
   ${gradient("atLug", 30, 90, [
-    [0, "2b2c2d"],
-    [5, "111113"],
-    [7, "dededa"],
+    [0, "74767a"],
+    [10, "dededa"],
     [25, "ffffff"],
     [38, "c6c6c6"],
-    [47, "242427"],
-    [55, "111113"],
+    [49, "65676b"],
+    [55, "484a4d"],
     [75, "dfdedc"],
     [100, "fff"],
   ])}
@@ -81,9 +80,10 @@ export function aquaCase(rear) {
       4,
       (j) => `<g transform="scale(${j % 2 ? -1 : 1} ${j < 2 ? 1 : -1})">
       <path d="M125 -272L157 -258Q164 -255 170 -243Q216 -157 244 -65L125 -171Z" fill="url(#atLug)" stroke="#737373"/>
-      <path d="M125 -272L157 -258Q177 -252 238 -84L189 -152Q183 -200 157 -245Z" fill="url(#steel)" stroke="#fff" stroke-width=".7"/>
-      <path d="M125 -272L160 -256 168 -244 138 -257Z" fill="#252525"/>
-      <path d="M125 -270V-192" stroke="#616161" stroke-width="1.5"/>
+      <path d="M125 -272L157 -258Q164 -255 170 -243Q216 -157 244 -65L189 -152Q183 -200 157 -245Z" fill="url(#steel)" stroke="#737373" stroke-width=".8"/>
+      <path d="M126 -271L157 -245Q183 -200 189 -152" fill="none" stroke="#fff" stroke-width=".9"/>
+      <path d="M125 -272L157 -258Q164 -255 170 -243Q162 -253 156 -255L125 -269Z" fill="${j < 2 ? "#fafaf8" : "#828386"}"/>
+      <path d="M125 -192V-272L157 -258Q164 -255 170 -243" fill="none" stroke="#737373" stroke-linejoin="round"/>
     </g>`,
     ) +
     ring(253, "url(#edge)", 'stroke="#818181"') +

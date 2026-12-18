@@ -14,8 +14,10 @@ export function snowCase(rear) {
       4,
       (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i < 2 ? 1 : -1})">
     <path d="M124 -192V-282L164 -273Q220 -173 243 -68Z" fill="${steel}" stroke="#66686c"/>
-    <path d="M124 -281L155 -273L168 -175L124 -190Z" fill="url(#lip)"/>
-    <path d="M155 -273L164 -273Q208 -192 234 -96L169 -171Z" fill="${edge}" stroke="#eee"/>
+    <path d="M155 -275L164 -273Q220 -173 243 -68L168 -175Z" fill="${edge}" stroke="#66686c" stroke-width=".8"/>
+    <path d="M155 -275L168 -175" stroke="#fff" stroke-width="1.2"/>
+    <path d="M124 -282L164 -273 163 -271 124 -280Z" fill="${i < 2 ? "#fff" : "#85878b"}"/>
+    <path d="M124 -192V-282L164 -273" fill="none" stroke="#66686c" stroke-linejoin="round"/>
     </g>`,
     ) +
     ring(251, steel) +
