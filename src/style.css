@@ -203,7 +203,7 @@ main {
   place-items: center;
   perspective: 2800px;
   /* Centre the enlarged watch behind the floating controls. */
-  translate: 0 calc(var(--zoom-progress, 0) * 36px);
+  translate: 0 0;
   transition: translate 0.32s;
 }
 #object {

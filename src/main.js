@@ -310,10 +310,8 @@ function setZoom(value) {
   tilt.reset();
   zoom = Math.min(1.6, Math.max(0.8, Math.round(value * 1e6) / 1e6));
   object.style.scale = zoom;
-  object.parentElement.style.setProperty(
-    "--zoom-progress",
-    Math.max(0, (zoom - 1) / 0.6),
-  );
+  // Keep the dial's cached SVG layers intact during a pinch in WebKit.
+  object.parentElement.style.translate = `0 ${Math.max(0, zoom - 1) * 60}px`;
   const label = Math.round(zoom * 100) + "%";
   if ($("#zoom").textContent !== label) $("#zoom").textContent = label;
   $("#minus").disabled = zoom <= 0.8;
