@@ -24,34 +24,35 @@ export function snowCase(rear) {
   );
 }
 
-// Short, uneven ridges catch light on opposite sides. Use a fixed texture
-// tile so switching watches doesn't change the surface or animate the grain.
+// Light a fixed, vertically stretched relief beneath the applied details.
 function snowTexture() {
-  let seed = 211;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const frost = repeat(155, (i) => {
-    const x = Math.floor(random() * 96),
-      y = Math.floor(random() * 96);
-    return `M${x} ${y}q${(i % 5) - 2} 4 -1 ${3 + Math.floor(random() * 10)}`;
-  });
   return (
     `<defs>
     <radialGradient id="snowWhite" cx=".59" cy=".41" r=".65">
-      <stop stop-color="#fff"/><stop offset=".7" stop-color="#f0f0ef"/><stop offset=".89" stop-color="#dedede"/><stop offset="1" stop-color="#acacb0"/>
+      <stop stop-color="#fff"/><stop offset=".66" stop-color="#fcfcfb"/><stop offset=".81" stop-color="#e4e5e7"/><stop offset="1" stop-color="#9a9ba1"/>
     </radialGradient>
-    <pattern id="frost" patternUnits="userSpaceOnUse" width="96" height="96" patternTransform="rotate(9)">
-      <path d="${frost}" stroke="#777b88" opacity=".14" fill="none"/>
-      <path d="${frost}" transform="translate(1 0)" stroke="#fff" opacity=".85" fill="none"/>
-    </pattern>
+    <filter id="frost" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".19 .08" numOctaves="3" seed="211" result="grain"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".026 .063" numOctaves="3" seed="65"/>
+      <feComposite in2="grain" operator="arithmetic" k2=".55" k3=".45"/>
+      <feDiffuseLighting surfaceScale="6" diffuseConstant="1.45" lighting-color="#fafbff">
+        <feDistantLight azimuth="215" elevation="42"/>
+      </feDiffuseLighting>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
     </defs>` +
     ring(207, "url(#snowWhite)") +
-    ring(207, "url(#frost)")
+    ring(
+      207,
+      "#fff",
+      'transform="rotate(9)" filter="url(#frost)" opacity=".135"',
+    )
   );
 }
 
-function logo(color) {
+function logo(color, monogram = color) {
   return `<g fill="${color}" font-family="Georgia,serif" font-weight="bold">
-    <text font-size="32" letter-spacing="-2">GS</text>
+    <text font-size="32" letter-spacing="-2" fill="${monogram}" stroke="${color}" stroke-width=".45">GS</text>
     <text y="21" font-size="20" letter-spacing="-.6">Grand Seiko</text></g>`;
 }
 
@@ -93,7 +94,7 @@ export function snowDial() {
             `<path d="M0 -198V-192" stroke="#171820" stroke-width="${i % 5 ? 2 : 5}"/>`,
           ),
         ) +
-        `<g transform="translate(0 -90)">${logo("#212126")}</g>
+        `<g transform="translate(0 -91) scale(.91)">${logo("#212126", edge)}</g>
     <text y="113" fill="${blue}" font-weight="bold" font-size="11" letter-spacing=".4">SPRING DRIVE</text>
     <rect x="130" y="-23" width="58" height="46" fill="${edge}" stroke="#777"/>
     <path d="${aperture}" fill="#fdfdfc" stroke="#48494e"/>

@@ -20,11 +20,6 @@ function dialFinishes() {
     [51, "25362b"],
     [100, "4c5a45"],
   ])}
-  <pattern id="atTeak" width="12" height="48" patternUnits="userSpaceOnUse" y="-18">
-    <path d="M0 1H12M0 13H12M0 25H12M0 37H12" stroke="#08100b" stroke-opacity=".85" stroke-width="1.7"/>
-    <path d="M0 2.4H12M0 14.4H12M0 26.4H12M0 38.4H12" stroke="#e5ebcc" stroke-opacity=".32" stroke-width=".8"/>
-    <path d="M0 9H12" stroke="#0c140e" stroke-opacity=".65" stroke-width=".9"/>
-  </pattern>
   ${gradient("atFacet", 100, 0, [
     [0, "616163"],
     [12, "c5c5c6"],
@@ -127,6 +122,37 @@ function hands() {
   );
 }
 
+function teakGrooves() {
+  // Half-widths of the uncut areas around the wordmark, rating and date.
+  const gaps = {
+    "-99": 16,
+    "-87": 16,
+    "-75": 38,
+    "-63": 43,
+    "-51": 51,
+    69: 29,
+    81: 61,
+    129: 22,
+    141: 23,
+    153: 24,
+    165: 25,
+  };
+  const main = [],
+    fine = [];
+  for (let y = -171; y <= 177; y += 12) {
+    const gap = gaps[y];
+    const cut = gap ? `M-182 ${y}H-${gap}M${gap} ${y}H182` : `M-182 ${y}H182`;
+    main.push(cut);
+    if ((y + 87) % 36 === 0) fine.push(cut);
+  }
+  return `<clipPath id="atTeak"><circle r="182"/></clipPath>
+    <g clip-path="url(#atTeak)" stroke-linecap="round">
+      <path d="${main.join("")}" transform="translate(0 1.2)" stroke="#eff4d6" opacity=".31" stroke-width=".85"/>
+      <path d="${main.join("")}" stroke="#080f09" opacity=".83" stroke-width="1.65"/>
+      <path d="${fine.join("")}" transform="translate(0 -4)" stroke="#080f09" opacity=".68" stroke-width=".95"/>
+    </g>`;
+}
+
 function teakDial() {
   // Opposing highlights meet at the pinion. The engraved grooves stop
   // at the inner edge of the separate minute track.
@@ -143,7 +169,8 @@ function teakDial() {
     ring(204, "url(#atTrack)") +
     ring(182, "url(#atGreen)") +
     brushing +
-    ring(182, "url(#atTeak)", 'stroke="#101c15" stroke-width="1.7"')
+    teakGrooves() +
+    ring(182, "none", 'stroke="#101c15" stroke-width="1.7"')
   );
 }
 
