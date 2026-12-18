@@ -1,0 +1,458 @@
+import { nextBeat, playback } from "./playback.js";
+import { bindZoom } from "./zoom.js";
+import { watchSpin } from "./spin.js";
+import { dateMotion } from "./calendar.js";
+import { bindPushers } from "./pushers.js";
+import { watchTilt } from "./tilt.js";
+import {
+  advance,
+  secondsAngle,
+  bindCrown,
+  watchStates,
+  position,
+  turnCrown,
+} from "./crown.js";
+import { createRoot, createSignal, createEffect } from "solid-js";
+import { animate } from "animejs";
+import { watch } from "./watch.js";
+import { models, lessons } from "./lessons.js";
+
+const $ = (s) => document.querySelector(s);
+const paths = {
+  eye: "M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  hidden:
+    "M3 3L21 21M9 5Q17 3 22 12L19 16M5 8L2 12Q8 21 16 18M10 10Q8 15 14 14",
+  flip: "M3 10a9 7 0 0 1 17-2l1 2m0-5v5h-5M21 14a9 7 0 0 1-17 2l-1-2m0 5v-5h5",
+};
+function icon(name) {
+  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+}
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const states = watchStates(models);
+let stamp = performance.now();
+let slow = false,
+  slowStart = 0;
+let i = 0,
+  s = states[0],
+  topic = "",
+  back = false,
+  zoom = 1;
+const dialog = $("dialog");
+function tick() {
+  const now = performance.now();
+  const dt = (now - stamp) / 1000;
+  stamp = now;
+  for (const watch of states) advance(watch, dt, watch === s);
+}
+const object = $("#object");
+const wake = playback(frame);
+const tilt = watchTilt(object, wake);
+const spin = watchSpin(object, showSide, wake);
+bindZoom(object.parentElement, () => zoom, setZoom, spin.cancel);
+const layers = states.map(() => ({ rotor: false, plate: null }));
+
+function syncLayers() {
+  $("#layers").hidden = !back;
+  $("#toggle-rotor").hidden = !i;
+  // Lessons normally lift off the automatic cover. A manual choice
+  // overrides that default, independently for each model.
+  const plate =
+    layers[i].plate ?? Boolean(i && topic && !["date", "gmt"].includes(topic));
+  for (const [key, hidden] of [
+    ["rotor", layers[i].rotor],
+    ["plate", plate],
+  ]) {
+    const button = $("#toggle-" + key);
+    const name = key === "rotor" ? "rotor" : "decorative plate";
+    button.innerHTML =
+      icon(hidden ? "hidden" : "eye") + (hidden ? "Show " : "Hide ") + name;
+    parts.back.classList.toggle("hide-" + key, hidden);
+  }
+  if (parts.rotor) parts.rotor.closest(".rotor-layer").inert = layers[i].rotor;
+}
+for (const key of ["rotor", "plate"]) {
+  $("#toggle-" + key).onclick = () => {
+    layers[i][key] = !parts.back.classList.contains("hide-" + key);
+    syncLayers();
+  };
+}
+bindPushers(object);
+let parts, angles, dateAngle;
+function renderCrown(pressed = false, pull) {
+  const pos = s.position;
+  const travel = pull ?? pos;
+  const step = i ? 14 : 20;
+  // A little resistance at the outer stop, then spring back on release.
+  const excess = Math.max(0, travel - s.outer);
+  const offset =
+    pressed || pos < 0
+      ? 0
+      : Math.max(
+          0,
+          (i ? 7 : 0) +
+            Math.min(travel, s.outer) * step +
+            3 * Math.tanh(excess),
+        );
+  for (const prefix of ["", "rear-"]) {
+    const crown = parts[prefix + "crown"];
+    crown.classList.toggle("pulling", pull !== undefined);
+    crown.style.transform = `translateX(${offset}px)`;
+    parts[prefix + "flutes"].setAttribute(
+      "transform",
+      `translate(0 ${-s.rotation % [6, 12, 10][i]})`,
+    );
+  }
+  const name =
+    pos < 0
+      ? "Locked"
+      : pressed
+        ? "Pressed"
+        : pos === 0
+          ? "Wind"
+          : pos === s.outer
+            ? i === 2
+              ? "Home time"
+              : "Set time"
+            : "Hour / date";
+  for (const crown of [parts.crown, parts["rear-crown"]]) {
+    crown.setAttribute("aria-valuenow", pos);
+    crown.setAttribute("aria-valuetext", name);
+  }
+}
+function moveCrown(next) {
+  tick();
+  position(s, next);
+  renderCrown();
+  paint();
+  wake();
+}
+function twist(pixels, pressed) {
+  tick();
+  turnCrown(s, i, pixels, models[i][3] * 3600, pressed);
+  renderCrown(pressed && s.position === 0);
+  paint();
+  wake();
+}
+function connectCrown(element) {
+  element.setAttribute("tabindex", 0);
+  element.setAttribute("role", "slider");
+  element.setAttribute("aria-label", "Crown");
+  element.setAttribute("aria-valuemin", i ? -1 : 0);
+  element.setAttribute("aria-valuemax", s.outer);
+  bindCrown(element, {
+    state: () => s,
+    mirrored: () => element === parts["rear-crown"],
+    move: moveCrown,
+    turn: twist,
+    render: renderCrown,
+  });
+}
+function mountWatch() {
+  object.innerHTML = watch(i);
+  tilt.mount();
+  parts = Object.fromEntries(
+    [...object.querySelectorAll("[id]")].map((el) => [el.id, el]),
+  );
+  angles = Object.create(null);
+  dateAngle = dateMotion(reduced);
+  if (parts.rotor) parts.rotor.dataset.action = "auto";
+  for (const part of object.querySelectorAll("[data-action]")) {
+    part.setAttribute("tabindex", 0);
+    part.setAttribute("role", "button");
+    part.setAttribute(
+      "aria-label",
+      {
+        auto: "Spin rotor to wind the watch",
+        start: "Start or stop chronograph",
+        reset: "Reset chronograph",
+      }[part.dataset.action],
+    );
+    part.onkeydown = (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      if (!event.repeat)
+        part.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    };
+  }
+  connectCrown(parts.crown);
+  connectCrown(parts["rear-crown"]);
+  renderCrown();
+}
+function turn(id, degrees, precision = 100) {
+  // Bound SVG rotation values and skip movements far below one screen pixel.
+  const a = Math.round((degrees % 360) * precision) / precision;
+  if (angles[id] === a) return;
+  angles[id] = a;
+  const rotation = "rotate(" + a + ")";
+  parts[id].setAttribute("transform", rotation);
+  if (!i && (id === "hour" || id === "minute" || id === "chrono"))
+    parts[id + "Shadow"].setAttribute("transform", rotation);
+}
+function paintDial(t, e) {
+  const bps = 2 * models[i][4];
+  const handTime = Math.floor(t * bps) / bps;
+  turn("hour", handTime / 120, 20);
+  turn("minute", handTime / 10, 20);
+  turn("seconds", secondsAngle(t, models[i][4]));
+  if (i) {
+    if (i === 2) turn("gmt", (handTime - s.home) / 240, 20);
+    turn("dateWheel", dateAngle(t, performance.now()));
+  } else {
+    turn("chrono", secondsAngle(e, models[i][4]));
+    turn("minutes", 12 * Math.floor(e / 60));
+    turn("hours", e / 120);
+  }
+}
+function paintMovement(t, e) {
+  const hz = models[i][4];
+  const beats = (slow ? slowStart + (t - slowStart) / 10 : t) * hz * 2;
+  const phase = beats * Math.PI;
+  turn("balance", reduced ? 0 : 150 * Math.sin(phase));
+  turn("fork", reduced ? 0 : 9 * Math.tanh(5 * Math.sin(phase)));
+  // A brief release then a locked interval on each beat.
+  const step = Math.min(1, (beats % 1) * 5);
+  turn("escape", -(Math.floor(beats) + step * step * (3 - 2 * step)) * 12);
+  // A tenth of a degree at the largest wheel rim is about 0.12 SVG units.
+  turn("fourth", secondsAngle(t, hz));
+  turn("third", -t * 1.5, 10);
+  turn("center", t / 10, 10);
+  turn("barrel", s.motion.wind - t / 75, 10);
+  turn("winder", -2 * s.motion.wind);
+  turn("spring", s.motion.wind);
+  if (i) {
+    turn("rotor", s.motion.angle);
+    turn("reverser", -s.motion.angle);
+    turn("reduction", s.motion.wind * 2);
+    if (i === 1) turn("secondBarrel", -s.motion.wind + t / 75, 10);
+    else turn("zone", (s.time - s.home) / 240);
+  } else {
+    turn("runner", secondsAngle(e, hz));
+    // Half a degree moves the rim of this small gear by 0.13 SVG units.
+    turn("coupler", -t * 12, 2);
+    turn("cam", s.running ? 35 : 0);
+  }
+}
+function paint() {
+  if (!parts) return;
+  const t = s.time,
+    e = s.elapsed;
+  if (back) paintMovement(s.train, e);
+  else paintDial(t, e);
+}
+function frame(now = performance.now()) {
+  spin.update(now);
+  const tilting = tilt.update(now, zoom, spin.moving(), back);
+  // The destination is painted once in showSide. Resume at the current
+  // mechanical time on landing, without repainting SVGs during the turn.
+  if (spin.flipping()) return spin.native() ? Infinity : 0;
+  tick();
+  paint();
+  if (back || spin.moving() || tilting || dateAngle?.moving()) return 0;
+  return nextBeat(s, models[i][4]);
+}
+function showSide(reverse) {
+  if (back !== reverse) tilt.reset();
+  back = reverse;
+  $("#slow").hidden = !(back && ["escape", "balance"].includes(topic));
+  if ($("#slow").hidden) slow = false;
+  $("#slow").textContent = slow
+    ? "Return to real speed"
+    : "Slow escapement to 0.1×";
+  spin.face(back);
+  syncLayers();
+  object.classList.toggle("reversed", back);
+  parts.dial.inert = back;
+  parts.back.inert = !back;
+  if (!i)
+    parts.clutch.setAttribute(
+      "transform",
+      s.running ? "translate(1 2)" : "translate(6 -7)",
+    );
+  $("#flip").innerHTML =
+    icon("flip") +
+    (back ? "View dial" : i === 2 ? "View cutaway" : "Flip watch");
+  const focus = topic || (s.running ? "chrono" : "");
+  document.querySelectorAll("[data-group]").forEach((g) => {
+    const active = g.dataset.group === focus;
+    g.style.opacity = focus && !active ? ".34" : "1";
+    g.classList.toggle("focused", active);
+  });
+  $("#gmt")?.classList.toggle("highlight", topic === "gmt");
+  $("#dateWheel")?.classList.toggle("highlight", topic === "date");
+  paint();
+  wake();
+}
+function setZoom(value) {
+  wake();
+  tilt.reset();
+  zoom = Math.min(1.6, Math.max(0.8, Math.round(value * 1e6) / 1e6));
+  object.style.scale = zoom;
+  object.parentElement.style.setProperty(
+    "--zoom-progress",
+    Math.max(0, (zoom - 1) / 0.6),
+  );
+  const label = Math.round(zoom * 100) + "%";
+  if ($("#zoom").textContent !== label) $("#zoom").textContent = label;
+  $("#minus").disabled = zoom <= 0.8;
+  $("#plus").disabled = zoom >= 1.6;
+}
+function modal(content) {
+  $("article").innerHTML = content;
+  dialog.showModal();
+}
+createRoot(() => {
+  const [selection, select] = createSignal([0, 0]);
+  function spinRotor() {
+    s.power = Math.min(models[i][3] * 3600, s.power + 7200);
+    animate(s.motion, {
+      wind: s.motion.wind + 45,
+      angle: s.motion.angle + 450,
+      duration: reduced ? 1 : 850,
+      ease: "outCubic",
+    });
+  }
+  const actions = {
+    auto: spinRotor,
+    start: () => {
+      s.running = !s.running;
+      showSide(back);
+    },
+    reset: () => {
+      if (!s.running) s.elapsed = 0;
+    },
+  };
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-action]")?.dataset.action;
+    if (action) {
+      tick();
+      actions[action]();
+      paint();
+    }
+  });
+  $("nav").innerHTML = models
+    .map(
+      (m, j) =>
+        `<button><span class="mini m${j}"></span>${j === 0 ? "Speedmaster" : m[1]}</button>`,
+    )
+    .join("");
+  const panels = [$(".viewer"), $(".model-info"), $("#tour")];
+  let fades = [];
+  function switchModel(model) {
+    if (reduced || !panels[0].animate || (model === i && !fades.length)) {
+      select([model, 0]);
+      return;
+    }
+    // Fade the entire watch as one image, leaving its 3D layers untouched.
+    const opacity = fades.length
+      ? Number(getComputedStyle(panels[0]).opacity)
+      : 1;
+    for (const fade of fades) fade.cancel();
+    const current = panels.map((panel) =>
+      panel.animate([{ opacity }, { opacity: 0 }], {
+        duration: 120 * opacity,
+        easing: "ease-in",
+        fill: "both",
+      }),
+    );
+    fades = current;
+    current[0].onfinish = () => {
+      if (fades !== current) return;
+      select([model, 0]);
+      // Keep the outgoing animation at zero through the DOM replacement.
+      requestAnimationFrame(() => {
+        if (fades !== current) return;
+        for (const fade of current) fade.cancel();
+        const incoming = panels.map((panel) =>
+          panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 160,
+            easing: "ease-out",
+            fill: "backwards",
+          }),
+        );
+        fades = incoming;
+        incoming[0].onfinish = () => {
+          if (fades === incoming) fades = [];
+        };
+      });
+    };
+  }
+  document
+    .querySelectorAll("nav button")
+    .forEach((el, j) => (el.onclick = () => switchModel(j)));
+  $("#slow").onclick = () => {
+    slow = !slow;
+    slowStart = s.train;
+    showSide(back);
+  };
+  $("#flip").onclick = () => showSide(!back);
+  $("#minus").onclick = () => setZoom(zoom - 0.2);
+  $("#plus").onclick = () => setZoom(zoom + 0.2);
+  $("#read-lesson").onclick = () =>
+    modal(`<h2>${$("h1").textContent}</h2><p>${$("#copy").textContent}</p>`);
+  createEffect(selection, ([model, chapter]) => {
+    tick();
+    const changed = !parts || model !== i;
+    i = model;
+    s = states[i];
+    const [brand, name, calibre, , , intro] = models[i],
+      list = lessons(i);
+    const [title, key, copy] = list[chapter];
+    topic = key;
+    slow = false;
+    if (changed) {
+      if (zoom !== 1) {
+        // Commit the zoom reset before restoring animated zoom controls.
+        object.parentElement.classList.add("mounting");
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            object.parentElement.classList.remove("mounting"),
+          ),
+        );
+      }
+      spin.reset();
+      mountWatch();
+      setZoom(1);
+    }
+    document
+      .querySelectorAll("nav button")
+      .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    $("#calibre").textContent = chapter
+      ? name + "  /  " + calibre
+      : "Calibre " + calibre + "  ·  " + (i ? "Automatic" : "Manual wind");
+    $("h1").innerHTML = chapter ? title : brand + " <br>" + name;
+    $("#copy").textContent = copy || intro;
+    const steps = $("#lessons");
+    if (changed) {
+      steps.replaceChildren(
+        ...list.map(([label], j) => {
+          const button = document.createElement("button");
+          button.title = label;
+          button.textContent = label;
+          button.setAttribute(
+            "aria-label",
+            `Step ${j + 1} of ${list.length}, ${label}`,
+          );
+          button.onclick = () => select([model, j]);
+          return button;
+        }),
+      );
+    }
+    Array.from(steps.children).forEach((button, j) => {
+      button.setAttribute("aria-current", j === chapter ? "step" : "false");
+      button.classList.toggle("complete", j < chapter);
+    });
+    $("#step").textContent = `Step ${chapter + 1} of ${list.length}`;
+    $("#previous").disabled = chapter === 0;
+    $("#previous").onclick = () => select([model, chapter - 1]);
+    const next = (chapter + 1) % list.length;
+    $("#next span").textContent =
+      next === 0
+        ? "Back to overview"
+        : chapter === 0
+          ? "Start tour"
+          : "Next · " + list[next][0];
+    $("#next").onclick = () => select([model, next]);
+    showSide(Boolean(key && !["date", "gmt"].includes(key)));
+  });
+  wake();
+});

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escapement — Mechanical watches</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="viewer">
+        <div class="scene"><div id="object"></div></div>
+        <div class="toolbar">
+          <button id="flip"></button><span></span
+          ><button id="minus" aria-label="Zoom out">−</button
+          ><output id="zoom">100%</output
+          ><button id="plus" aria-label="Zoom in">+</button>
+        </div>
+      </section>
+      <section class="details">
+        <nav aria-label="Select watch"></nav>
+        <div class="model-info">
+          <div class="eyebrow" id="calibre"></div>
+          <h1></h1>
+          <button id="read-lesson">Read lesson ↗</button>
+          <p id="copy"></p>
+          <button id="slow" aria-controls="back" hidden>Slow motion</button>
+          <div id="layers" role="group" aria-label="Movement layers" hidden>
+            <button id="toggle-rotor" aria-controls="rotor"></button>
+            <button id="toggle-plate" aria-controls="back"></button>
+          </div>
+        </div>
+        <div id="tour" role="navigation" aria-label="Movement tour">
+          <div class="progress">
+            <span
+              class="eyebrow"
+              id="step"
+              aria-live="polite"
+              aria-atomic="true"
+            ></span>
+            <div id="lessons"></div>
+          </div>
+          <div class="tour-actions">
+            <button id="previous">
+              <span aria-hidden="true">←</span> Previous
+            </button>
+            <button id="next">
+              <span></span><span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <dialog>
+      <form method="dialog">
+        <button class="close" aria-label="Close">×</button>
+      </form>
+      <article></article>
+    </dialog>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>

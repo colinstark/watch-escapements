@@ -1,0 +1,47 @@
+import { ring, repeat } from "./watch.js";
+
+// Shared finishes are defined once in the fixed base of the active watch.
+export function finishes() {
+  return `<defs>
+    <linearGradient id="bevel" x2=".35" y2="1">
+      <stop stop-color="#fff"/><stop offset=".45" stop-color="#858487"/><stop offset=".52" stop-color="#fafafa"/><stop offset="1" stop-color="#55545a"/>
+    </linearGradient>
+    <linearGradient id="rhodium" x2=".85" y2=".6">
+      <stop stop-color="#99989a"/><stop offset=".3" stop-color="#eae9e9"/><stop offset=".66" stop-color="#c5c4c6"/><stop offset="1" stop-color="#99989d"/>
+    </linearGradient>
+    <radialGradient id="bearing" cx=".35" cy=".28" r=".75">
+      <stop stop-color="#f8a6cb"/><stop offset=".42" stop-color="#ac3973"/><stop offset=".76" stop-color="#89245b"/><stop offset="1" stop-color="#480d30"/>
+    </radialGradient>
+    <pattern id="brushed" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <path d="M0 1h13M0 5h13M3 8h7" stroke="white" opacity=".24" stroke-width=".58"/>
+      <path d="M0 2h13M0 7h13" stroke="#181820" opacity=".13" stroke-width=".55"/>
+    </pattern>
+    <pattern id="stripes" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <rect width="34" height="34" fill="url(#rhodium)" opacity=".55"/>
+      <path d="M0 0V34" stroke="#747479" opacity=".32"/>
+    </pattern>
+  </defs>`;
+}
+
+export function screw(x, y, angle, r = 11) {
+  return `<g transform="translate(${x} ${y}) scale(${r / 11})">
+    ${ring(11.6, "#39383d")}${ring(10.8, "url(#bevel)")}${ring(9, "url(#satin)", 'stroke="#78767b" stroke-width=".6"')}
+    <g transform="rotate(${angle})"><path d="M-9 1.6H9" stroke="white" stroke-width="1.2"/><path d="M-9 0H9" stroke="#49484c" stroke-width="2.6"/></g></g>`;
+}
+export function jewel(x, y, r = 8) {
+  return `<g transform="translate(${x} ${y}) scale(${r / 8})">
+    ${ring(8.7, "#55515b")}${ring(8, "url(#edge)")}${ring(6.6, "url(#bearing)")}
+    ${ring(3.1, "#291727", 'stroke="#f4b7cf" stroke-width=".6"')}${ring(1.7, "url(#steel)")}
+    <path d="M-5 -2Q-4 -5 0 -5" fill="none" stroke="#fff" opacity=".78"/></g>`;
+}
+export function plate(d, finish = "rhodium") {
+  return `<g stroke-linejoin="round"><path d="${d}" transform="translate(1.3 3)" fill="#252428" stroke="#242327" stroke-width="4" opacity=".68"/>
+    <path d="${d}" fill="url(#${finish})" stroke="#505053" stroke-width="3.6"/>
+    <path d="${d}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="2.2"/></g>`;
+}
+export function shock(x, y, r) {
+  return `<g transform="translate(${x} ${y}) scale(${r / 18})">
+    ${ring(18, "url(#edge)", 'stroke="#343337" stroke-width="1.5"')}${ring(14, "#26252a")}${ring(12, "url(#satin)")}
+    ${repeat(3, (j) => `<path transform="rotate(${120 * j})" d="M-10 -6L-5 -9H5L10 -6" stroke="#655344" stroke-width="2" fill="none"/>`)}
+    ${jewel(0, 0, 8)}</g>`;
+}

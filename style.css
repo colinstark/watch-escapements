@@ -1,0 +1,731 @@
+:root {
+  --ink: #23231f;
+  --muted: #686861;
+  --line: #d9d8d1;
+  --accent: #df511e;
+  --paper: #f7f6f1;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+button {
+  border: none;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background 0.18s,
+    color 0.18s,
+    transform 0.15s;
+  padding: 0;
+}
+button:hover {
+  background: #eae9e2;
+}
+button:active {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.42;
+  pointer-events: none;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+}
+.details {
+  container-type: inline-size;
+}
+/* Reserve the same space for every model, including the longer lessons
+   with both slow motion and layer controls. Let larger text grow naturally. */
+.model-info {
+  min-height: 410px;
+}
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(20px, 4vh, 40px);
+}
+nav button {
+  min-height: 40px;
+  padding-inline: 12px;
+  gap: 8px;
+  border-radius: 28px;
+  color: var(--muted);
+}
+nav button[aria-pressed="true"] {
+  background: #e7e6de;
+  color: var(--ink);
+}
+.mini {
+  display: block;
+  width: 23px;
+  height: 23px;
+  border: 2px solid #222;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #999,
+    inset 0 0 0 1px #bbb;
+  background:
+    conic-gradient(
+      transparent 45deg,
+      #333 45deg 55deg,
+      transparent 55deg 294deg,
+      #333 294deg 308deg,
+      transparent 308deg
+    ),
+    radial-gradient(closest-side, white 76%, transparent 77%),
+    repeating-conic-gradient(#888 0deg 5deg, white 6deg 30deg);
+}
+.m1,
+.m2 {
+  filter: invert(1);
+}
+.m2 {
+  outline: 2px solid #444;
+}
+@container (max-width: 420px) {
+  nav button {
+    font-size: 13px;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .mini {
+    width: 18px;
+    height: 18px;
+  }
+}
+@container (max-width: 354px) {
+  .mini {
+    display: none;
+  }
+  nav button {
+    padding-inline: 6px;
+    font-size: clamp(11px, 4cqw, 13px);
+  }
+}
+@media (max-width: 740px), (max-height: 600px) {
+  nav {
+    margin-bottom: 10px;
+  }
+  nav button {
+    min-height: 36px;
+  }
+}
+main {
+  grid-template-rows: minmax(0, 1fr);
+  width: min(1240px, 94%);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 55% 36%;
+  gap: 5%;
+  align-items: center;
+  padding: clamp(8px, 2vh, 24px) 0;
+  overflow-y: clip;
+}
+.viewer {
+  align-self: stretch;
+  min-height: 0;
+  justify-content: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  /* Keep zoomed parts out of the lesson column. Main owns the vertical edges. */
+  clip-path: inset(-100vh -5% -100vh -100vw);
+}
+.scene {
+  touch-action: none;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: 682px;
+  container-type: size;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+  display: grid;
+  place-items: center;
+  perspective: 2800px;
+  /* Centre the enlarged watch behind the floating controls. */
+  translate: 0 calc(var(--zoom-progress, 0) * 36px);
+  transition: translate 0.32s;
+}
+#object {
+  --unit: calc(min(100cqw, 100cqh) / 610);
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: scale 0.32s;
+  cursor: grab;
+}
+.scene.mounting,
+.scene.mounting #object,
+.scene.zooming,
+.scene.zooming #object {
+  transition: none;
+}
+.scene.spinning,
+.scene.spinning * {
+  cursor: grabbing;
+}
+/* Shared SVG paint definitions remain available on the hidden face. */
+.scene:not(.turning) #object.reversed #dial,
+.scene:not(.turning) #object:not(.reversed) #back {
+  visibility: hidden;
+}
+.scene.turning #back {
+  transform: rotateY(180deg);
+}
+.face {
+  transform-style: preserve-3d;
+}
+.face,
+.depth-layer {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.depth-layer {
+  transform: translateZ(calc(var(--z) * var(--unit)));
+}
+.crystal {
+  transform: translateZ(calc(45 * var(--unit)));
+  box-shadow: inset 0 3px 8px #0003;
+}
+#back .crystal {
+  transform: translateZ(calc(40 * var(--unit)));
+}
+.face .grip,
+.face .part {
+  pointer-events: all;
+}
+.face,
+.depth-layer,
+.case-shadow,
+.crystal {
+  backface-visibility: hidden;
+}
+.case-shadow {
+  pointer-events: none;
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  box-shadow:
+    0 21px 34px #3e352725,
+    0 5px 8px #382e201a;
+}
+.crystal {
+  pointer-events: none;
+  position: absolute;
+  inset: 16.5%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+#dial:has(#date):not(:has(#gmt)) .crystal {
+  inset: 16.4%;
+}
+#back:has(#clutch) .crystal {
+  inset: 20.7%;
+}
+.reflection {
+  position: absolute;
+  inset: -50%;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 29% 26% at 45% 40%, #fff4, transparent),
+    linear-gradient(125deg, transparent 38%, #ffffff12 45%, transparent 46%);
+}
+.face svg {
+  height: 100%;
+  position: relative;
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.part {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pusher-cap {
+  transition: transform 155ms cubic-bezier(0.18, 0.9, 0.36, 1.34);
+}
+.part.pressed .pusher-cap {
+  transform: translateX(-8px);
+  transition: transform 65ms ease-out;
+}
+.focused .wheel,
+.focused .wheel circle[fill]:not([fill="none"]),
+.focused #rotor:not(.bb-rotor) > path,
+.focused .bb-rotor .rotor-body,
+.focused #balance > g > path,
+.focused #cam {
+  fill: url(#accent);
+}
+.focused .wheel circle[fill="none"],
+.focused #balance > circle,
+.focused #fork path {
+  stroke: url(#accent);
+}
+.highlight {
+  filter: url(#highlight);
+}
+[data-group] {
+  transition: opacity 0.25s;
+}
+.toolbar {
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  margin-top: 24px;
+  padding: 5px 8px;
+  box-shadow: 0 3px 6px #28221408;
+  z-index: 1;
+}
+.toolbar button {
+  height: 36px;
+  width: 36px;
+  border-radius: 20px;
+  font-size: 21px;
+}
+.toolbar span {
+  height: 21px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 6px;
+}
+#flip {
+  width: auto;
+  padding: 0 12px;
+  font-size: 14px;
+}
+#zoom {
+  font: 13px monospace;
+  min-width: 42px;
+  text-align: center;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font:
+    600 11px/1.5 "SFMono-Regular",
+    Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.55px;
+  color: var(--muted);
+}
+#calibre {
+  color: var(--accent);
+}
+#calibre:before {
+  content: "";
+  width: 27px;
+  height: 2px;
+  background: currentColor;
+}
+h1,
+h2 {
+  font:
+    normal clamp(52px, 5.35vw, 78px)/0.99 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.054em;
+  margin: 19px 0 21px;
+}
+p {
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+#tour {
+  margin-top: clamp(20px, 4vh, 40px);
+}
+.progress,
+.tour-actions,
+#lessons {
+  display: flex;
+  align-items: center;
+}
+.progress {
+  gap: 16px;
+}
+#lessons {
+  flex: 1;
+}
+#lessons button {
+  flex: 1;
+  height: 32px;
+  padding-inline: 2px;
+  font-size: 0;
+  gap: 0;
+  border-radius: 6px;
+}
+#lessons button::before {
+  content: "";
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+  border-radius: 4px;
+}
+#lessons button.complete::before {
+  background: #eaa485;
+}
+#lessons button:is([aria-current="step"], :hover, :focus-visible)::before {
+  background: var(--accent);
+}
+.tour-actions {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.tour-actions button {
+  border-radius: 24px;
+  height: 44px;
+  padding: 0 18px;
+}
+.tour-actions [aria-hidden] {
+  font-size: 20px;
+}
+#previous {
+  border: 1px solid var(--line);
+}
+#next {
+  background: var(--ink);
+  color: var(--paper);
+}
+#next:hover {
+  background: #42423c;
+}
+@media (max-width: 1000px), (max-height: 600px) {
+  #tour {
+    margin-top: 10px;
+  }
+  .tour-actions {
+    margin-top: 4px;
+  }
+  .tour-actions button {
+    padding: 0 12px;
+    height: 38px;
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 340px),
+  (min-width: 561px) and (max-width: 650px) and (max-height: 520px) {
+  .tour-actions button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+dialog {
+  background: var(--paper);
+  border: none;
+  border-radius: 20px;
+  padding: 36px;
+  width: min(460px, 92vw);
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: #19181166;
+}
+.close {
+  position: absolute;
+  right: 16px;
+  top: 15px;
+  font-size: 24px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+h2 {
+  font-size: 40px;
+}
+article p {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 1120px) {
+  main {
+    grid-template-columns: 52% 42%;
+    gap: 4%;
+  }
+}
+@media (max-width: 900px) {
+  main {
+    width: 92%;
+    gap: 3%;
+    grid-template-columns: 48% 49%;
+  }
+  h1 {
+    font-size: 48px;
+  }
+}
+@media (max-height: 820px), (max-width: 900px) {
+  .model-info {
+    min-height: 340px;
+  }
+  .toolbar {
+    margin-top: 10px;
+  }
+  h1 {
+    font-size: min(5.5vw, 7.5vh);
+    margin: 12px 0;
+  }
+  #copy {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+}
+@media (max-width: 740px) and (min-height: 521px), (max-width: 560px) {
+  .model-info {
+    min-height: 268px;
+  }
+  main {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 0 max(12px, env(safe-area-inset-bottom));
+    width: min(92%, 490px);
+  }
+  .viewer {
+    clip-path: inset(-100vh -100vw -8px);
+  }
+  .toolbar {
+    margin-top: 6px;
+    padding: 1px 5px;
+  }
+  h1 {
+    font-size: clamp(25px, 7.2vw, 36px);
+    margin: 5px 0 8px;
+  }
+  h1 br {
+    display: none;
+  }
+  #copy {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+}
+#read-lesson {
+  display: none;
+}
+@media (max-height: 600px), (max-width: 740px) and (max-height: 735px) {
+  .model-info {
+    min-height: 156px;
+  }
+  #copy {
+    display: none;
+  }
+  #read-lesson {
+    display: inline-flex;
+    color: var(--accent);
+    height: 28px;
+  }
+  h1 {
+    display: inline;
+    font-size: clamp(20px, 4vw, 32px);
+    margin-right: 8px;
+  }
+  h1 br {
+    display: none;
+  }
+  .toolbar {
+    padding-block: 0;
+    margin-top: 4px;
+  }
+}
+@media (min-width: 561px) and (max-height: 520px) {
+  #flip {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  #flip svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+[hidden] {
+  display: none;
+}
+#slow {
+  margin-top: 20px;
+  background: var(--ink);
+  color: var(--paper);
+}
+#slow:hover {
+  background: #42423d;
+}
+#slow:not([hidden]) + #layers {
+  margin-top: 8px;
+}
+
+.grip {
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.grip.dragging {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  svg .grip:not(.pulling) {
+    transition: transform 165ms cubic-bezier(0.21, 0.85, 0.32, 1.18);
+  }
+}
+#rotor {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#rotor:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.part:is(:hover, :focus-visible) .hardware-rim,
+svg .grip:is(:hover, :focus-visible, .dragging) .hardware-rim {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+#back.aqua-movement .crystal {
+  inset: 19.7%;
+}
+.aqua-plates,
+.aqua-rotor {
+  transition: opacity 0.25s;
+}
+
+.aqua-movement:has(.focused) .aqua-rotor {
+  opacity: 0.22;
+}
+.aqua-movement .focused .rotor-finish {
+  opacity: 0.65;
+}
+.aqua-movement .focused .aqua-rotor {
+  opacity: 0.85;
+}
+#dial:has(#gmt) .crystal {
+  inset: 16.4%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bb-plates,
+  .bb-rotor {
+    transition: opacity 0.25s;
+  }
+}
+
+.bb-movement:has(.focused) .bb-rotor {
+  opacity: 0.25;
+}
+.bb-movement .focused .bb-rotor {
+  opacity: 0.87;
+}
+
+#layers:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+#slow,
+#layers button {
+  padding: 9px 13px;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 13px;
+}
+#layers svg {
+  width: 17px;
+  height: 17px;
+}
+#back .rotor-layer,
+#back .plates,
+#back .bridges,
+.decorative-plate {
+  transition: opacity 0.2s;
+}
+#back.hide-rotor .rotor-layer,
+#back.hide-plate :is(.plates, .bridges, .decorative-plate) {
+  opacity: 0;
+}
+#back.hide-rotor #rotor {
+  pointer-events: none;
+}
+@media (max-width: 900px), (max-height: 600px) {
+  #slow,
+  #layers:not([hidden]) {
+    margin-top: 8px;
+    gap: 5px;
+  }
+  #slow,
+  #layers button {
+    font-size: 12px;
+    gap: 4px;
+    padding: 7px 9px;
+  }
+}
+@media (max-width: 365px),
+  (min-width: 561px) and (max-width: 660px) and (max-height: 520px) {
+  #layers svg {
+    display: none;
+  }
+}
+/* The two operating levers share the screw on the crown side. */
+.trigger {
+  transform: translate(-170px, 14px) rotate(0deg) translate(170px, -14px);
+  transition: transform 165ms cubic-bezier(0.2, 0.8, 0.25, 1.3);
+}
+.trigger.pressed {
+  transition: transform 70ms ease-out;
+}
+.start-lever.pressed {
+  transform: translate(-170px, 14px) rotate(6deg) translate(170px, -14px);
+}
+.reset-lever.pressed {
+  transform: translate(-170px, 14px) rotate(-7deg) translate(170px, -14px);
+}
+.reset-hammer {
+  transform: translate(2px, 77px) rotate(0deg) translate(-2px, -77px);
+}
+.reset-hammer.pressed {
+  transform: translate(2px, 77px) rotate(-10deg) translate(-2px, -77px);
+}

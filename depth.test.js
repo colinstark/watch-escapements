@@ -1,0 +1,106 @@
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { watch } from "./watch.js";
+
+for (const [model, name] of [
+  "Speedmaster",
+  "Aqua Terra",
+  "Black Bay Pro",
+].entries()) {
+  test(
+    name + " rear crown keeps its clipping and finishes on the visible face",
+    () => {
+      const svg = watch(model)
+        .split('class="depth-layer case-rear"')[1]
+        .split("</svg>")[0];
+      const ids = new Set([...svg.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+      assert.ok(ids.has("rear-crown") && ids.has("rear-flutes"));
+      assert.match(svg, /clip-path="url\(#rear-[^)]+\)"><g id="rear-flutes">/);
+      for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
+        assert.ok(ids.has(ref), "Missing local case definition: " + ref);
+    },
+  );
+  test(name + " keeps each face stacked and its interactive IDs unique", () => {
+    const html = watch(model);
+    assert.ok(!html.includes("case-profile"));
+    assert.ok(!html.includes("case-band"));
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const id of [
+      "crown",
+      "rear-crown",
+      "hour",
+      "minute",
+      "seconds",
+      "balance",
+      model ? "rotor" : "chrono",
+    ])
+      assert.ok(ids.includes(id), id);
+
+    const heights = new Map(
+      [...html.matchAll(/class="depth-layer ([\w-]+)" style="--z:(\d+)"/g)].map(
+        ([, layer, z]) => [layer, Number(z)],
+      ),
+    );
+    function stacked(...layers) {
+      for (let j = 1; j < layers.length; j++) {
+        assert.ok(
+          heights.get(layers[j - 1]) < heights.get(layers[j]),
+          layers[j] + " above " + layers[j - 1],
+        );
+      }
+    }
+    stacked(
+      "case-front",
+      "dial-surface",
+      "applied-markers",
+      ...(model === 2 ? ["gmt-hand"] : model ? [] : ["register-hands"]),
+      "hour-hand",
+      "minute-hand",
+      "seconds-hand",
+      "bezel",
+    );
+    stacked(
+      "movement-base",
+      "winding",
+      "train",
+      "escape",
+      "balance",
+      ...(model
+        ? ["plates", "rotor-layer"]
+        : ["bridges", "chronograph", "chronograph-levers"]),
+      "movement-glass",
+      "caseback-rim",
+    );
+    for (const layer of ["bezel", "case-rear", "caseback-rim"]) {
+      assert.ok(html.includes('clip-path="url(#' + layer + '-opening)"'));
+    }
+  });
+}
+
+for (const model of [1, 2]) {
+  test(
+    "rotor for model " + model + " keeps all finishes in its own SVG",
+    () => {
+      const svg = watch(model)
+        .split('class="depth-layer rotor-layer"')[1]
+        .split("</svg>")[0];
+      const ids = new Set([...svg.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+      for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g))
+        assert.ok(ids.has(ref), ref);
+      if (model === 1) {
+        assert.ok(ids.has("rotor-weightFinish"));
+        assert.ok(!svg.includes("clip-path="));
+      }
+    },
+  );
+}
+
+test("watch faces are not unconditionally hidden by the base styles", () => {
+  const css = readFileSync(new URL("./style.css", import.meta.url), "utf8");
+  assert.doesNotMatch(
+    css,
+    /^\.face\s*\{(?:[^}]*;)?\s*(?:visibility:\s*hidden|display:\s*none)/m,
+  );
+});

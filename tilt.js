@@ -1,0 +1,115 @@
+// Use individual rotate and translate properties so the flip transform and
+// zoom scale remain independent. Measure the stationary scene, not the dial.
+export function watchTilt(object, wake = () => {}) {
+  const scene = object.parentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let pointer,
+    held = false,
+    previous = 0;
+  let x = 0,
+    y = 0,
+    lift = 0,
+    targetX = 0,
+    targetY = 0,
+    hovering = false;
+  let layers = [];
+
+  function rest() {
+    if (hovering) wake();
+    pointer = null;
+    hovering = false;
+    targetX = targetY = 0;
+  }
+  function track(event) {
+    if (
+      held ||
+      event.buttons ||
+      event.pointerType === "touch" ||
+      reduced.matches
+    )
+      return;
+    pointer = event;
+    wake();
+  }
+  scene.addEventListener("pointermove", track);
+  scene.addEventListener("pointerenter", track);
+  scene.addEventListener("pointerleave", rest);
+  scene.addEventListener("pointerdown", () => {
+    held = true;
+    pointer = null;
+  });
+  window.addEventListener("pointerup", (event) => {
+    if (!held) return;
+    held = false;
+    rest();
+    track(event);
+  });
+  function reset() {
+    held = false;
+    rest();
+  }
+  window.addEventListener("blur", reset);
+  window.addEventListener("pointercancel", reset);
+  window.addEventListener("resize", reset);
+  reduced.addEventListener?.("change", reset);
+
+  function mount() {
+    reset();
+    layers = [...object.querySelectorAll(".face")].map((face) => ({
+      shadow: face.querySelector(".case-shadow"),
+      reflection: face.querySelector(".reflection"),
+    }));
+  }
+
+  function update(now, zoom, flipping, back) {
+    if (flipping) rest();
+    else if (held) return;
+    if (pointer) {
+      const bounds = scene.getBoundingClientRect();
+      const radius = (Math.min(bounds.width, bounds.height) * zoom) / 2;
+      const dx = (pointer.clientX - bounds.left - bounds.width / 2) / radius;
+      const dy = (pointer.clientY - bounds.top - bounds.height / 2) / radius;
+      const distance = Math.hypot(dx, dy);
+      pointer = null;
+      if (distance <= 1.05) {
+        hovering = true;
+        targetX = dx;
+        targetY = dy;
+      } else rest();
+    }
+    const targetLift = hovering ? 1 : 0;
+    if (x === targetX && y === targetY && lift === targetLift) {
+      previous = 0;
+      return;
+    }
+    const dt = previous ? Math.min(34, now - previous) : 16;
+    previous = now;
+    const blend =
+      flipping || reduced.matches
+        ? 1
+        : 1 - Math.exp(-dt / (hovering ? 68 : 100));
+    const ease = (v, goal) =>
+      Math.abs(goal - v) < 0.002 ? goal : v + (goal - v) * blend;
+    x = ease(x, targetX);
+    y = ease(y, targetY);
+    lift = ease(lift, targetLift);
+    const angle = Math.min(1, Math.hypot(x, y)) * 10;
+    object.style.rotate = angle ? `${-y} ${x} 0 ${angle}deg` : "none";
+    object.style.translate = lift ? `0 0 ${lift * 28}px` : "none";
+    // Clear the outgoing highlight once at hand-off. During hover only
+    // the visible crystal and shadow follow the pointer.
+    if (flipping) {
+      for (const layer of layers) {
+        layer.shadow.style.translate = "none";
+        layer.reflection.style.opacity = 0;
+      }
+      return;
+    }
+    const { shadow, reflection } = layers[back ? 1 : 0];
+    shadow.style.translate = `${-x * 2}% ${lift * 1.3 - y * 2}%`;
+    reflection.style.opacity = lift;
+    reflection.style.translate = `${x * 22}% ${y * 22}%`;
+    return true;
+  }
+  return { mount, update, reset };
+}
