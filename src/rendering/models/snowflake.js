@@ -54,12 +54,18 @@ const monogram = `<text font-family="Georgia,serif" font-weight="bold" font-size
 const wordmark = `<text y="21" font-family="Georgia,serif" font-weight="bold" font-size="20" letter-spacing="-.6">Grand Seiko</text>`;
 const logoPosition = "translate(0 -88) scale(.85 1)";
 
-function snowIndices() {
+function snowIndices(aperture) {
   // The straight batons and the three tapered wedges share a polished
   // upper plane. Cut the side and end facets into each blank separately.
-  let blanks = "",
-    faces = "",
-    bevels = "";
+  // The frame at three shares the markers' height, shadow and moving polish.
+  // Wind the inside edge in reverse to keep the date clear of the reflection.
+  let blanks = `<path fill-rule="evenodd" d="M130 -22H188V22H130Z ${aperture}"/>`,
+    faces = '<path d="M131.5 -20.5H186.5V20.5H131.5Z M135 -18V18H183V-18Z"/>',
+    bevels = `
+      <path d="M130 22V-22H188L186.5 -20.5H131.5V20.5Z" fill="url(#gsLight)"/>
+      <path d="M130 22H188V-22L186.5 -20.5V20.5H131.5Z" fill="url(#gsDark)"/>
+      <path d="M135 18V-18H183L182 -17H136V17Z" fill="url(#gsDark)"/>
+      <path d="M135 18H183V-18L182 -17V17H136Z" fill="url(#gsLight)"/>`;
   for (let i = 0; i < 12; i++) {
     if (i === 3) continue;
     const angle = i * 30;
@@ -169,15 +175,10 @@ export function snowDial() {
             : "",
         ) +
         `<g transform="${logoPosition}" fill="#212126">${wordmark}</g>
-    <text y="113" fill="${blue}" font-weight="bold" font-size="11" letter-spacing=".4">SPRING DRIVE</text>
-    <rect x="130" y="-22" width="58" height="44" fill="${edge}" stroke="#777" stroke-width=".6"/>
-    <path d="M130 -22H188L182 -17H136Z" fill="#fafbff"/>
-    <path d="M130 22H188L182 17H136Z" fill="#464952"/>
-    <rect x="132" y="-20" width="54" height="40" fill="${steel}" stroke="#8c9097" stroke-width=".5"/>
-    <path d="${aperture}" fill="none" stroke="#48494e"/>`,
+    <text y="113" fill="${blue}" font-weight="bold" font-size="11" letter-spacing=".4">SPRING DRIVE</text>`,
     ) +
     handPlane("reserve-hand", 10, reserveHand()) +
-    plane("applied-markers", 12, snowIndices()) +
+    plane("applied-markers", 12, snowIndices(aperture)) +
     appliedLogo(
       `<g transform="${logoPosition}" color="#484c55">${monogram}</g>`,
     ) +
