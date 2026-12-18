@@ -13,8 +13,8 @@ export function finishes() {
       <stop stop-color="#f8a6cb"/><stop offset=".42" stop-color="#ac3973"/><stop offset=".76" stop-color="#89245b"/><stop offset="1" stop-color="#480d30"/>
     </radialGradient>
     <pattern id="brushed" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
-      <path d="M0 1h13M0 5h13M3 8h7" stroke="white" opacity=".24" stroke-width=".58"/>
-      <path d="M0 2h13M0 7h13" stroke="#181820" opacity=".13" stroke-width=".55"/>
+      <path d="M0 1h13M0 5h13M3 8h7" stroke="white" opacity=".16" stroke-width=".58"/>
+      <path d="M0 2h13M0 7h13" stroke="#181820" opacity=".09" stroke-width=".55"/>
     </pattern>
     <linearGradient id="geneva">
       <stop stop-color="#aaa9ae"/><stop offset=".08" stop-color="#b9b8bc"/>
@@ -29,19 +29,19 @@ export function finishes() {
 
 export function screw(x, y, angle, r = 11) {
   return `<g transform="translate(${x} ${y}) scale(${r / 11})">
-    ${ring(11.6, "#39383d")}${ring(10.8, "url(#bevel)")}${ring(9, "url(#satin)", 'stroke="#78767b" stroke-width=".6"')}
-    <g transform="rotate(${angle})"><path d="M-9 1.6H9" stroke="white" stroke-width="1.2"/><path d="M-9 0H9" stroke="#49484c" stroke-width="2.6"/></g></g>`;
+    ${ring(11.6, "#39383d")}${ring(10.8, "url(#bevel)")}${ring(9, "url(#steel)", 'stroke="#78767b" stroke-width=".6"')}
+    <g transform="rotate(${angle})"><path d="M-9 1.6H9" stroke="white" stroke-width="1.2"/><path d="M-9 0H9" stroke="#27272b" stroke-width="2.1"/></g></g>`;
 }
 export function jewel(x, y, r = 8) {
   return `<g transform="translate(${x} ${y}) scale(${r / 8})">
-    ${ring(8.7, "#55515b")}${ring(8, "url(#edge)")}${ring(6.6, "url(#bearing)")}
+    ${ring(8.7, "#55515b")}${ring(8, "url(#edge)")}${ring(6.6, "#342330")}${ring(5.8, "url(#bearing)")}
     ${ring(3.1, "#291727", 'stroke="#f4b7cf" stroke-width=".6"')}${ring(1.7, "url(#steel)")}
     <path d="M-5 -2Q-4 -5 0 -5" fill="none" stroke="#fff" opacity=".78"/></g>`;
 }
 export function plate(d, finish = "rhodium") {
-  return `<g stroke-linejoin="round"><path d="${d}" transform="translate(1.3 3)" fill="#252428" stroke="#242327" stroke-width="4" opacity=".68"/>
-    <path d="${d}" fill="url(#${finish})" stroke="#505053" stroke-width="3.6"/>
-    <path d="${d}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="2.2"/></g>`;
+  return `<g stroke-linejoin="round"><path d="${d}" transform="translate(.9 2.2)" fill="#252428" stroke="#242327" stroke-width="2.6" opacity=".73"/>
+    <path d="${d}" fill="url(#${finish})" stroke="#343339" stroke-width="2.4"/>
+    <path d="${d}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="1.65"/></g>`;
 }
 export function shock(x, y, r) {
   return `<g transform="translate(${x} ${y}) scale(${r / 18})">

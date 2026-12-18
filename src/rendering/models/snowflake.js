@@ -212,15 +212,35 @@ export function springRegulator() {
     </g>`;
 }
 
+function springBands(angle) {
+  return `<defs>
+    <linearGradient id="springStripe">
+      <stop stop-color="#616976"/><stop offset=".18" stop-color="#fafafa"/>
+      <stop offset=".48" stop-color="#b1bac6"/><stop offset=".9" stop-color="#fcfaf6"/>
+      <stop offset="1" stop-color="#8f9499"/>
+    </linearGradient>
+    <pattern id="springBands" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(${angle})">
+      <rect width="32" height="32" fill="url(#springStripe)"/>
+    </pattern>
+  </defs>`;
+}
+
 export function springPlates() {
-  return `${ring(198, "none", 'stroke="url(#steel)" stroke-width="14"')}
-    ${plate("M-174 -43Q-77 -19 -61 -113L-78 -145Q10 -182 129 -114L113 -77L133 9L55 52L-140 24Z", "stripes")}
+  const inscription = (label, radius, step) =>
+    repeat(label.length, (i) =>
+      rotate(((label.length - 1) / 2 - i) * step,
+        `<text y="-${radius}" transform="rotate(180 0 -${radius})">${label[i]}</text>`,
+      ),
+    );
+  return `${springBands(-26)}${ring(198, "none", 'stroke="url(#steel)" stroke-width="14"')}
+    ${plate("M-174 -43Q-77 -19 -61 -113L-78 -145Q-84 -161 -64 -170A183 183 0 0 1 154 -98L135 -72L149 9L55 52L-140 24Z", "springBands")}
     ${plate("M-161 -91Q-131 -174 -69 -166L-51 -128Q-74 -34 -168 -48L-175 -67Q-102 -55 -78 -108Q-115 -145 -138 -88Z")}
-    ${plate("M-182 6L-54 39L73 12L170 -27A172 172 0 0 1 -182 6Z", "stripes")}
+    ${plate("M-182 6L-54 39L73 12L170 -27A172 172 0 0 1 -182 6Z", "springBands")}
     ${screw(-150, -72, 30)}${screw(114, -98, 61)}${screw(-132, 77, 12)}
     ${jewel(-70, -39, 10)}${jewel(149, -41)}${jewel(-50, 122)}
     <g fill="#a16b20" font-size="12" font-weight="bold">
-    ${repeat(12, (i) => rotate((5.5 - i) * 5, `<text y="-112" transform="rotate(180 0 -112)">${"9R65A  JAPAN"[i]}</text>`))}
+    ${inscription("THIRTY JEWELS", 139, 3.15)}
+    ${inscription("9R65A  JAPAN", 112, 4.1)}
     </g>`;
 }
 
@@ -229,11 +249,12 @@ export function springRotor() {
     "M-196 8L-133 24L-24 -20Q0 -32 24 -20L133 24L196 8A196 196 0 0 1 -196 8Z";
   const opening =
     "M24 49L28 22L103 51Q88 83 58 86Q49 66 24 49Z M-24 49L-28 22L-103 51Q-88 83 -58 86Q-49 66 -24 49Z";
-  return `<g id="rotor" fill-rule="evenodd">
+  return `${springBands(60)}<g id="rotor" fill-rule="evenodd">
     <path d="${shape + opening}" transform="translate(0 4)" fill="#191a1d" opacity=".8"/>
-    <path class="rotor-outline" d="${shape + opening}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
-    <g transform="translate(0 111) scale(1.24)" fill="${blue}" color="${blue}">${monogram}${wordmark}</g>
-    ${screw(0, 0, 22, 23)}
+    <path class="rotor-outline" d="${shape + opening}" fill="url(#springBands)" stroke="url(#bevel)" stroke-width="3"/>
+    <path d="M-186 12A186 186 0 0 0 186 12" fill="none" stroke="url(#steel)" stroke-width="18"/>
+    <g transform="translate(0 117) scale(1.05)" fill="${blue}" color="${blue}">${monogram}${wordmark}</g>
+    ${ring(25, "url(#edge)")}${ring(21, "url(#steel)")}${ring(6, "#434549")}
     ${repeat(3, (i) => rotate(120 * i, '<circle cy="17" r="3" fill="#33343a"/>'))}
     </g>`;
 }

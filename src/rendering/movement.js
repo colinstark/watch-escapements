@@ -17,22 +17,25 @@ import { metalGradients, repeat, ring, rotate } from "./svg.js";
 const steel = "url(#steel)",
   gold = "url(#gold)";
 function gear(id, x, y, r, n, spokes = 6, color = gold) {
-  const width = (2.1 * r) / n;
-  const tip = r + Math.min(4, (3.4 * r) / n);
-  // One compound path per wheel keeps the rotating subtree small.
+  const pitch = (2 * Math.PI * r) / n;
+  const tip = r + Math.min(3, pitch * .45);
+  const rim = r - Math.min(4, r * .09);
+  const hub = Math.min(11, r * .29);
+  const arm = Math.min(2, r * .055);
+  // A continuous rim keeps the roots of even the finest teeth visible.
   const teeth = repeat(n, (i) => {
-    const a = (i * Math.PI * 2) / n,
-      c = Math.cos(a),
-      s = Math.sin(a);
-    const point = (x, y) =>
-      [(x * c - y * s).toFixed(2), (x * s + y * c).toFixed(2)].join(" ");
-    return `M${point(-width, 2 - r)}L${point(-width * 0.5, -tip)} ${point(width * 0.5, -tip)} ${point(width, 2 - r)}`;
+    const point = (fraction, radius) => {
+      const a = ((i + fraction) * Math.PI * 2) / n;
+      return [(Math.sin(a) * radius).toFixed(2), (-Math.cos(a) * radius).toFixed(2)].join(" ");
+    };
+    return `${i ? "L" : "M"}${point(-.32, r)} ${point(-.13, tip)} ${point(.13, tip)} ${point(.32, r)}`;
   });
-  return `<g transform="translate(${x} ${y})"><g id="${id}" class="wheel" fill="${color}" stroke="#715e48" stroke-width=".65">
- <path d="${teeth}"/>
- ${ring(r, "none", `stroke="${color}" stroke-width="4"`)}
- ${repeat(spokes, (i) => rotate((i * 360) / spokes, `<path d="M-4 0L-2 -${r - 2}h4L4 0Z"/>`))}
- ${ring(12, color)}</g>${ring(8, "url(#lip)")}${ring(5, "#373235")}${ring(2.6, "url(#edge)")}</g>`;
+  const spoke = `M${-2 * arm} 0L${-arm} ${-rim}h${2 * arm}L${2 * arm} 0Z`;
+  return `<g transform="translate(${x} ${y})"><g id="${id}" class="wheel" fill="${color}" stroke="${color === gold ? "#88602f" : "#56565a"}" stroke-width=".48">
+    ${repeat(spokes, (i) => rotate((i * 360) / spokes, `<path d="${spoke}"/>`))}
+    <path fill-rule="evenodd" d="${teeth}Z M${rim} 0a${rim} ${rim} 0 1 1 ${-2 * rim} 0a${rim} ${rim} 0 1 1 ${2 * rim} 0Z"/>
+    ${ring(rim + .6, "none", 'stroke="#fff" stroke-opacity=".65"')}
+    ${ring(hub, color)}</g><g transform="scale(${hub / 11})">${ring(8, "url(#lip)")}${ring(5, "#373235")}${ring(2.6, "url(#edge)")}</g></g>`;
 }
 function spiral(r, turns) {
   // Eight cubic arcs per turn keep the rotating spring smooth at high zoom.
@@ -188,8 +191,8 @@ export function movement(model) {
               16,
               `<g data-group="balance" transform="translate(2 125)">
  ${ring(62, "#414043")}${ring(56, "url(#rhodium)")}
- ${plate("M-43 -17L-23 -43L21 -49L42 -19L4 2L22 33L-13 44L-34 25Z")}
- <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="6"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-7 0L-3 -63H3L7 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
+ ${plate("M-49 -20Q-32 -54 8 -49L33 -37Q51 -20 45 4L32 2Q19 -19 3 -8L-26 20Q-36 24 -43 13Z")}
+ <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="4.3"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-4 0L-1.6 -63H1.6L4 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
             )) +
         layer(
           "automatic-train",
@@ -230,7 +233,11 @@ function moonBase() {
     screw(161, -78, 33) +
     screw(-164, -39, 8) +
     screw(138, 45, 57) +
-    screw(104, 101, -36) +
+    plate("M-33 155Q46 161 107 93L131 101Q80 185 -28 181Z") +
+    screw(118, 112, 81, 8) +
+    screw(71, 146, 44, 9) +
+    screw(22, 169, -40, 6) +
+    '<path d="M-31 171Q77 189 156 82" fill="none" stroke="#36353a" stroke-width="2.5"/>' +
     jewel(139, -22, 7) +
     jewel(159, -55, 6)
   );
@@ -239,19 +246,19 @@ function moonBase() {
 // Keep the working wheels below the steelwork that carries their pivots.
 function moonMovement(layer) {
   const barrel =
-    "M-179 20Q-164 44 -128 50L-75 64Q-41 71 -40 101L-15 152L-48 188Q-146 168 -179 86Z";
+    "M-172 61Q-153 38 -118 56L-67 84Q-50 95 -48 120L-39 155Q-38 169 -57 178A192 192 0 0 1 -172 85Z";
   const upper =
-    "M-173 -73Q-130 -169 -20 -190L-16 -157L-36 -141L-39 -110Q-100 -120 -126 -92Z";
+    "M-151 -117A191 191 0 0 1 -23 -190Q-17 -153 -2 -141L10 -130L-8 -103Q-64 -131 -119 -126Q-142 -125 -151 -117Z";
   const cock =
-    "M-58 -155L-26 -172L7 -127Q15 -115 31 -117L64 -116Q84 -111 72 -95L43 -91Q28 -70 9 -87L-40 -119Z";
+    "M-129 -144A194 194 0 0 1 -23 -193C-17 -165 -8 -142 19 -132Q35 -126 43 -112L68 -111C85 -110 85 -92 68 -92L51 -92C43 -90 43 -75 25 -75Q11 -75 0 -89C-14 -110 -66 -120 -113 -126Q-129 -127 -129 -144Z";
   const counter =
-    "M-149 -48Q-119 -50 -122 -89L-66 -71L-50 -30Q-84 -39 -81 -5C-77 27 -121 26 -118 0Q-114 -33 -143 -34Z";
+    "M-142 -46Q-142 -51 -125 -53Q-106 -56 -111 -71L-127 -96Q-135 -110 -116 -111L-75 -106L-55 -41Q-58 -27 -70 -26Q-84 -25 -82 -6C-78 27 -121 25 -118 0Q-115 -23 -131 -32Q-146 -39 -142 -46Z";
   const centre =
-    "M-128 -106Q-84 -101 -61 -89L-41 -84L-10 -36Q-9 -25 6 -21Q28 -13 17 8Q7 24 -13 14L-43 -11Q-62 -5 -72 -26L-82 -58L-124 -76Z";
+    "M-115 -111C-86 -111 -54 -114 -37 -93L-20 -71C-10 -59 -22 -34 0 -20C28 -17 23 19 2 19Q-7 20 -17 12L-55 -15Q-69 -20 -77 -17Q-82 -27 -74 -38L-67 -62Q-64 -82 -98 -87Z";
   const lower =
-    "M-144 48Q-105 27 -64 54L-13 94L-26 119L-65 85Q-87 65 -122 78L-144 97L-163 80Z";
+    "M-151 58C-139 46 -126 40 -117 41L-110 8H-101Q-109 46 -84 51Q-59 60 -49 48L-25 16L-17 20L-37 47Q-40 54 -24 58Q-13 65 -29 66Q-56 58 -48 87L-32 119Q-30 129 -44 133L-52 151Q-70 170 -94 157L-86 143C-48 131 -65 70 -102 63Q-129 52 -146 67Z";
   const lever =
-    "M-23 160Q40 172 110 112L151 67L165 -17Q172 -38 187 -20L178 25L158 78Q99 178 9 181L-29 176Z";
+    "M-3 154C51 137 105 99 141 51Q164 22 164 -18Q165 -36 182 -31L187 -19Q177 -15 177 -4Q170 64 127 95Q78 141 26 162Q5 173 -3 165Z";
   return (
     layer(
       "winding",
@@ -266,8 +273,8 @@ function moonMovement(layer) {
       "train",
       9,
       `<g data-group="train">
-    ${gear("center", 50, 65, 36, 48, 5)}
-    ${gear("third", 82, 61, 28, 42, 5, steel)}
+    ${gear("center", 52, 61, 31, 54, 5)}
+    ${gear("third", 17, 103, 23, 40, 5, steel)}
     ${gear("fourth", 100, 0, 44, 80, 5)}
   </g>`,
     ) +
@@ -283,11 +290,11 @@ function moonMovement(layer) {
       16,
       `<g data-group="balance" transform="translate(27 -100)">
     ${ring(85, "#26252a", 'opacity=".6"')}${ring(76, "url(#rhodium)")}
-    ${plate("M-66 -17L-33 -62L-7 -67L27 -34L57 -30L67 14L37 9L25 -10L4 -16L-25 16L-54 15Z")}
-    <g id="balance">${spiral(49, 12)}
-    ${ring(80, "none", 'stroke="url(#gold)" stroke-width="8"')}
+    ${plate("M-65 -18Q-43 -72 -2 -67Q-12 -42 10 -36L50 -33Q69 -30 67 14Q41 6 36 -6C28 -24 6 -18 -14 3L-28 15Q-53 26 -65 -18Z")}
+    <g id="balance">${spiral(44, 13)}
+    ${ring(80, "none", 'stroke="url(#gold)" stroke-width="5"')}
     ${ring(83, "none", 'stroke="#ffecb6" stroke-width="1"')}
-    ${repeat(4, (j) => rotate(90 * j + 22, '<path d="M-7 0L-2 -76H2L7 0" fill="url(#gold)" stroke="#78532b"/>'))}
+    ${repeat(4, (j) => rotate(90 * j + 43, '<path d="M-4 0L-2 -80H2L4 0" fill="url(#gold)" stroke="#78532b"/>'))}
     ${repeat(12, (j) => rotate(30 * j, '<circle cy="-79" r="2.3" fill="#795333"/>'))}
     </g>${shock(0, 0, 15)}</g>`,
     ) +
@@ -295,27 +302,31 @@ function moonMovement(layer) {
       "bridges",
       20,
       `<g data-group="plates">
+    ${plate("M-115 71Q-65 38 -34 64L-18 113L-32 157Q-59 189 -114 150Z", "satin")}
     ${plate(barrel, "stripes")}${plate(upper, "stripes")}${plate(cock, "stripes")}
-    ${plate("M64 60Q65 43 82 44Q94 45 97 64L116 91L65 133Q76 92 64 60Z", "satin")}
-    ${jewel(82, 61, 9)}${screw(87, 100, 30, 10)}${jewel(101, -54, 11)}
-    ${screw(146, 60, 83, 14)}${screw(116, 56, 76, 11)}
-    ${shock(27, -100, 16)}${screw(64, -106, -33, 7)}${screw(-36, -140, 19, 10)}
-    ${screw(-115, -113, 23, 12)}${screw(-143, -92, 21)}${screw(-70, -107, 113, 9)}
-    <text transform="translate(-12 -124) rotate(54)" font-size="7" font-weight="bold" fill="#935707">SWISS MADE</text>
-    ${screw(-84, 95, 46, 15)}${screw(-39, 148, 0, 10)}
-    ${screw(-132, 120, -44, 8)}${screw(-110, 134, 25, 7)}
-    <text transform="translate(-81 -130) rotate(16)" font-size="6.2" font-weight="bold" fill="#935707">TWENTY-SIX JEWELS</text>
+    ${plate("M44 76C37 56 52 45 64 54L98 85Q111 96 95 108L67 127Q52 138 53 119Q56 93 44 76Z", "satin")}
+    ${jewel(52, 61, 10)}${screw(80, 102, 30, 9)}${jewel(101, -51, 10)}
+    ${screw(142, 71, 83, 13)}${screw(106, 66, 76, 11)}
+    ${shock(27, -100, 19)}${screw(69, -102, -33, 5)}${screw(-59, -162, -14, 14)}
+    ${screw(-125, -73, 113, 9)}
+    <g fill="#996319" font-weight="bold" letter-spacing=".45">
+      <text transform="translate(-23 -153) rotate(55)" font-size="8">SWISS</text>
+      <text transform="translate(-70 -126) rotate(15)" font-size="7.4">TWENTY-SIX JEWELS (26)</text>
+    </g>
+    ${plate("M-153 110Q-146 75 -117 84L-99 94L-74 104Q-54 120 -81 139L-108 162Q-124 169 -123 140L-124 113Q-129 87 -153 110Z", "satin")}
+    ${screw(-84, 121, 46, 14)}
+    ${screw(-112, 111, -44, 5)}
   </g>`,
     ) +
     layer(
       "chronograph",
       24,
       `<g data-group="chrono">
-    <g id="clutch">${plate("M37 -44L62 -70L73 -67L55 -33Q41 -23 37 -44Z")}${gear("coupler", 47, -38, 15, 24, 5)}</g>
-    ${ring(38, "url(#gold)", 'stroke="#936334"')}
-    ${ring(27, "url(#satin)")}
+    <g id="clutch">${plate("M37 -37Q53 -43 64 -69L77 -63Q61 -41 59 -23Q47 -13 37 -37Z")}${gear("coupler", 47, -31, 15, 27, 5)}</g>
+    ${ring(39, "url(#gold)", 'stroke="#936334"')}
+    ${ring(31, "url(#satin)")}
     ${gear("runner", 0, 0, 40, 78, 6)}
-    ${gear("counter", -99, 0, 38, 53, 5)}</g>`,
+    ${gear("counter", -99, 0, 34, 38, 5)}</g>`,
     ) +
     // Isolate the continuously moving clutch wheel from the textured
     // bridges and levers, which change only when a pusher is operated.
@@ -323,29 +334,34 @@ function moonMovement(layer) {
       "chronograph-levers",
       26,
       `<g data-group="chrono">
-    <g class="decorative-plate">${plate(counter, "stripes")}${plate(centre, "stripes")}${plate(lower)}
-    ${jewel(-99, 0, 10)}${screw(-121, -65, 37)}${jewel(-50, -28, 6)}
-    ${jewel(0, 0, 11)}
-    <g fill="#97600d" font-weight="bold" letter-spacing="1"><text x="-99" y="-48" font-size="16">Ω</text><text x="-99" y="-34" font-size="11">OMEGA</text><text x="-99" y="-18" font-size="13">3861</text>
-    <text transform="translate(-46 -52) rotate(58)" font-size="8">CO-AXIAL</text></g></g>
-    <g transform="translate(-141 62)"><path id="cam" d="M-27 -8L-11 -33L6 -28L24 -23L28 1L11 12L4 29L-20 23Z" fill="url(#steel)" stroke="#444" stroke-width="2"/>${screw(0, 0, -31, 12)}</g>
+    <g class="decorative-plate">${plate(lower)}${plate(counter, "stripes")}${plate(centre, "stripes")}
+    ${jewel(-99, 0, 10)}${screw(-72, -76, -12, 13)}${jewel(-50, -30, 7)}
+    ${screw(-26, -17, 53, 7)}${jewel(0, 0, 11)}
+    <g fill="#97600d" font-weight="bold" letter-spacing="1">
+      <text x="-100" y="-51" font-size="15">Ω</text>
+      <text x="-100" y="-38" font-size="11">OMEGA</text>
+      <text x="-100" y="-23" font-size="12">3861</text>
+      <text transform="translate(-41 -65) rotate(59)" font-size="7">MASTER CO-AXIAL</text>
+    </g></g>
+    <g transform="translate(-141 62)"><path id="cam" d="M-26 -6L-12 -26Q-1 -17 10 -26L25 -12Q13 -1 25 14L8 27Q2 14 -16 22Z" fill="url(#steel)" stroke="#444" stroke-width="2"/>${screw(0, 0, -31, 11)}</g>
     <g class="trigger start-lever" data-lever="start">
-      ${plate("M-198 -94L-173 -84L-155 -46L-161 2L-145 24L-148 39L-161 37L-180 17L-175 -42L-188 -70L-202 -79Z")}
-      <path d="M-187 -83L-165 -43L-171 -4" fill="none" stroke="#68686b" stroke-width="2"/>
+      ${plate("M-197 -92L-167 -80Q-157 -76 -160 -61L-168 -12Q-169 -4 -145 18L-136 34L-146 40Q-150 27 -170 29C-201 28 -192 -33 -181 -66L-199 -79Z")}
+      ${screw(-169, -73, 35, 5)}
+      <circle cx="-181" cy="-29" r="7" fill="url(#rhodium)" stroke="#59585a"/>
     </g>
     <g class="trigger reset-lever" data-lever="reset">
-      ${plate("M-196 80L-181 73L-179 14Q-167 1 -157 16L-164 69L-175 88L-190 94Z")}
-    ${plate("M-161 20L-139 27L-109 61L-66 89L-43 134Q-42 154 -61 155L-96 157L-99 139L-64 132L-82 105L-133 75L-178 54Z")}
-    ${screw(-63, 111, 51, 7)}${jewel(-59, 142, 7)}
+      ${plate("M-191 88L-157 73Q-148 70 -151 55L-157 13Q-167 -4 -182 13Q-189 26 -172 41L-170 61L-198 76Z")}
+      ${plate("M-159 22C-129 25 -141 46 -112 51L-78 64Q-63 68 -59 87L-40 124Q-36 133 -49 138Q-51 156 -65 151L-75 145L-65 135L-66 119Q-73 89 -108 76Q-140 68 -159 22Z")}
+      ${screw(-166, 73, -25, 9)}${jewel(-59, 144, 7)}
     </g>
     ${screw(-170, 14, -42, 14)}
     <g class="trigger reset-hammer" data-lever="reset">
-    ${plate("M-34 61L-1 48Q27 46 41 59L76 93L65 118L44 107L44 86L13 69L-10 97L-39 99Z")}
+      ${plate("M-46 60Q-21 62 -2 65Q14 67 15 79L23 107L14 110Q8 91 -5 92L-49 76Q-56 68 -46 60Z")}
     </g>
-    ${screw(2, 77, -48, 14)}${jewel(50, 65, 7)}
-    ${plate(lever)}${screw(168, 25, 42, 11)}${screw(178, -18, -22, 7)}${screw(85, 139, -53, 8)}
-    ${plate("M-10 148L27 125L60 79L71 85L39 139L19 157L-8 163Z")}
-    ${screw(-10, 163, 29, 9)}
+    ${screw(2, 77, -14, 14)}
+    ${plate(lever)}${screw(170, -15, 42, 7)}${screw(113, 99, -53, 8)}
+    ${plate("M-19 149Q-38 141 -32 123Q-26 105 -9 110L3 105Q15 109 11 124L4 145Q-8 165 -19 149Z")}
+    ${screw(-10, 130, 12, 14)}
   </g>`,
     )
   );

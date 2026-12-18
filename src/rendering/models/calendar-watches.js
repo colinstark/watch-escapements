@@ -330,12 +330,29 @@ export function calendarRim(oris) {
   );
 }
 
+function perlage() {
+  return `<defs>
+    <pattern id="perlage" patternUnits="userSpaceOnUse" width="24" height="20">
+      <rect width="24" height="20" fill="url(#satin)"/>
+      <g opacity=".58">${[-1, 0, 1, 2].map(row => [-1, 0, 1].map(col =>
+        `<g transform="translate(${col * 24 + (row % 2 ? 12 : 0)} ${row * 10})">
+          ${ring(13, "url(#rhodium)")}${ring(10, "url(#satin)")}${ring(6, "url(#edge)")}</g>`
+      ).join("")).join("")}</g>
+    </pattern>
+  </defs>`;
+}
+
 export function calendarPlates(oris) {
-  return `<g pointer-events="none">
+  return `${oris ? "" : perlage()}<g pointer-events="none">
     ${ring(199, "none", 'stroke="url(#steel)" stroke-width="14"')}
-    ${plate("M-185 -30L-166 -34A69 69 0 1 0 -60 -127L-52 -181Q75 -217 161 -101L140 -71Q79 -85 66 -32L36 24L-62 54L-170 74Z")}
+    ${plate("M-185 -30L-166 -34A69 69 0 1 0 -60 -127L-52 -181Q75 -217 161 -101L140 -71Q79 -85 66 -32L36 24L-62 54L-170 74Z", oris ? "rhodium" : "perlage")}
     ${plate("M-172 78L-83 8L-26 -24Q11 -52 38 -34L80 26Q116 43 154 12L186 22A188 188 0 0 1 -172 78Z", oris ? "rhodium" : "stripes")}
-    ${plate("M-57 -175L-21 -178L-42 -113L-85 -52Q-116 -39 -123 -70L-98 -100Z")}
+    ${plate("M-64 -174Q-43 -182 -21 -176L-38 -119Q-47 -96 -77 -74C-84 -41 -131 -44 -126 -73Q-124 -87 -106 -94Q-71 -115 -64 -174Z")}
+    <g transform="translate(-104 -70) rotate(34)">
+      <path d="M-39 2A39 39 0 0 1 39 2" fill="none" stroke="url(#edge)" stroke-width="7"/>
+      <path d="M-30 -8L-35 -1L-41 -8M30 -8H41M35 -13V-3" stroke="#48474c" fill="none" stroke-width="1.5"/>
+      ${plate("M-12 0L-5 -39Q0 -46 5 -39L12 0Z")}
+    </g>
     ${shock(-104, -70, 18)}${screw(-48, -149, -35)}${screw(-160, 3, 28)}
     ${screw(104, -118, 23)}${screw(8, -85, 63)}${screw(-91, 126, 56)}${screw(125, 69, -41)}
     ${jewel(-46, -41)}${jewel(47, -63)}${jewel(23, -143)}${jewel(-106, 58)}${jewel(41, 104)}
@@ -387,9 +404,9 @@ export function calendarRotor(oris) {
     <path d="${shape}" transform="translate(0 5)" fill="#161519" opacity=".8"/>
     <path class="rotor-outline" d="${shape}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
     <g><path d="M-175 5A175 175 0 0 0 175 5" fill="none" stroke="${edge}" stroke-width="9"/>
-    <g transform="translate(0 86) scale(2.2)">${wings("#252429")}</g>
-      <text y="63" font-size="13" font-weight="bold">L888.5</text>
-      <text y="138" font-size="36" font-family="Snell Roundhand,Georgia,serif" font-style="italic" fill="#744119">Longines</text>
+    <g transform="translate(0 82) scale(1.48)">${wings("#252429")}</g>
+      <text y="63" font-size="13" font-weight="bold" fill="#996319">L888.5</text>
+      <text y="131" font-size="34" font-family="Snell Roundhand,Georgia,serif" font-style="italic" fill="#a37028">Longines</text>
     ${ring(48, edge)}${ring(41, "#272529")}${ring(35, steel)}
     ${repeat(3, (i) => rotate(i * 120, '<circle cy="-24" r="4" fill="#252327"/>'))}
     ${ring(12, "#1b191d")}${ring(7, steel)}</g></g>`;
