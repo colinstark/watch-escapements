@@ -96,6 +96,27 @@ function hardwareDefs(crownOnly = false) {
   ].join("");
 }
 
+// Radii are in drawing units. The dial light sits below the applied
+// furniture, while the polished annulus ends at the edge of the crystal.
+const fronts = [
+  { finish: "lacquer", dial: 199, glass: 207, rim: 249 },
+  { finish: "teak", dial: 203, glass: 211, rim: 252 },
+  { finish: "matte", dial: 182, glass: 190, rim: 249 },
+  { finish: "silver", dial: 215, glass: 222, rim: 252 },
+  { finish: "sunray", dial: 194, glass: 201, rim: 252 },
+  { finish: "frosted", dial: 204, glass: 211, rim: 251 },
+];
+
+function frontLight(model) {
+  const { dial, glass, rim } = fronts[model];
+  return `<div class="depth-layer dial-light" style="--z:9">
+      <div class="dial-shade" style="--radius:${dial}"></div>
+    </div>
+    <div class="depth-layer bezel-light" style="--z:42">
+      <div class="rim-polish" style="--radius:${rim};--opening:${glass}"></div>
+    </div>`;
+}
+
 export function watch(model) {
   const shadow = '<div class="case-edge"></div><div class="case-shadow"></div>';
   const crystal = '<div class="crystal"><div class="reflection"></div></div>';
@@ -128,9 +149,9 @@ export function watch(model) {
     "spring-movement",
   ][model];
   return `
-    <div class="face" id="dial">${shadow}
+    <div class="face ${fronts[model].finish}" id="dial" style="--glass:${fronts[model].glass}">${shadow}
       ${plane("case-front", 0, defs(model) + hardware(false))}
-      ${dialArt}${crystal}
+      ${dialArt}${frontLight(model)}${crystal}
     </div>
     <div class="face ${rearClass}" id="back">${shadow}
       ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209, 185, 185, 185][model])}

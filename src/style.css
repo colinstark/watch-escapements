@@ -254,7 +254,6 @@ main {
 #dial.projected .dial-surface {
   will-change: transform;
 }
-#dial.projected .crystal { --z: 45; }
 #dial.projected .case-edge { --z: -44; }
 #dial.projected .case-shadow { --z: -45; }
 .scene:not(.turning):not(.spinning) #dial.projected :is(.depth-layer, .case-shadow, .case-edge, .crystal) {
@@ -264,11 +263,10 @@ main {
   transform: var(--projection);
 }
 .crystal {
-  transform: translateZ(calc(45 * var(--unit)));
-  box-shadow: inset 0 3px 8px #0003;
-}
-#back .crystal {
-  transform: translateZ(calc(40 * var(--unit)));
+  transform: translateZ(calc(var(--z, 40) * var(--unit)));
+  box-shadow:
+    inset 0 0 0 calc(.85 * var(--unit)) #ffffff8c,
+    inset 0 0 calc(4 * var(--unit)) #080f1c66;
 }
 /* The orange hardware rim follows the control's shape on keyboard focus. */
 .face .grip,
@@ -329,9 +327,52 @@ main {
   border-radius: 50%;
   overflow: hidden;
 }
-#dial:has(#date):not(:has(#gmt)) .crystal {
-  inset: 16.4%;
+#dial .crystal {
+  --z: 47;
+  inset: calc(50% - var(--glass) * var(--unit));
 }
+.dial-shade,
+.rim-polish {
+  position: absolute;
+  inset: calc(50% - var(--radius) * var(--unit));
+  border-radius: 50%;
+}
+/* The flange shades the outer minute track. Rotate this layer independently
+   so the printed dial, especially the frosted texture, can stay cached. */
+.dial-shade {
+  box-shadow:
+    inset calc(2 * var(--unit)) calc(5 * var(--unit)) calc(9 * var(--unit)) #070d184d,
+    inset 0 0 calc(2 * var(--unit)) #0b111a66;
+  background: linear-gradient(132deg, #fff2, transparent 37%, #1821350d 75%, transparent);
+}
+.teak .dial-shade,
+.sunray .dial-shade {
+  background: repeating-conic-gradient(
+    from -62deg, transparent, #e1f3ff26 18deg, transparent 49deg,
+    #01081244 100deg, transparent 180deg
+  );
+}
+.teak .dial-shade { rotate: 66deg; }
+.matte .dial-shade {
+  background: linear-gradient(135deg, #fff1, transparent 45%, #05081024);
+}
+.rim-polish {
+  mask: radial-gradient(closest-side, transparent calc(var(--opening) * var(--unit)), #000 calc((var(--opening) + 1) * var(--unit)));
+  background: conic-gradient(
+    from 8deg, #111b2b66, #36425322 18deg, #fff9 39deg, #fffc 44deg,
+    #fff2 53deg, #11162277 78deg, transparent 106deg, #fff9 127deg,
+    #fcfbf644 154deg, #080f20aa 177deg, #24293655 189deg, #fff9 206deg,
+    transparent 230deg, #14203277 258deg, #0b111d88 270deg, #fff9 293deg,
+    #fff2 319deg, #111b2b66
+  );
+  box-shadow:
+    inset 0 0 0 calc(.9 * var(--unit)) #11182680,
+    inset 0 0 0 calc(1.9 * var(--unit)) #fff9;
+  opacity: .76;
+}
+.matte .rim-polish { opacity: .37; }
+.silver .rim-polish { opacity: .58; }
+.lacquer .rim-polish { opacity: .21; }
 #back:has(#clutch) .crystal {
   inset: 20.7%;
 }
@@ -340,8 +381,9 @@ main {
   inset: -50%;
   opacity: 0;
   background:
-    radial-gradient(ellipse 29% 26% at 45% 40%, #fff4, transparent),
-    linear-gradient(125deg, transparent 38%, #ffffff12 45%, transparent 46%);
+    linear-gradient(124deg, transparent 24%, #d2e7ff0d 31%, #ffffff1a 38%, #ffffff05 39.5%, transparent 42%),
+    radial-gradient(ellipse 32% 28% at 43% 38%, #e0eeff1a, transparent),
+    linear-gradient(124deg, transparent 59%, #c3dcff0d 60%, transparent 66%);
 }
 .face svg {
   height: 100%;
@@ -726,9 +768,6 @@ svg .grip:is(:hover, :focus-visible, .dragging) .hardware-rim {
 }
 .aqua-movement .focused .aqua-rotor {
   opacity: 0.85;
-}
-#dial:has(#gmt) .crystal {
-  inset: 16.4%;
 }
 @media (prefers-reduced-motion: no-preference) {
   .bb-plates,

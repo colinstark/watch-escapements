@@ -74,7 +74,8 @@ function bezel() {
   ];
   return (
     ring(249, "url(#edge)") +
-    ring(246, "url(#dark)") +
+    ring(246, "url(#dark)", 'stroke="#5c5c60" stroke-width="1"') +
+    ring(243, "none", 'stroke="#121215" stroke-width="1.4"') +
     ring(244, "none", 'stroke="#777" stroke-width=".7"') +
     Array.from("TACHYMÈTRE", (c, j) =>
       rotate(
@@ -101,7 +102,8 @@ function bezel() {
         '<path d="M0 -215v-4" stroke="#fefefe" stroke-width=".9"/>',
       ),
     ) +
-    ring(214, "url(#edge)")
+    ring(214, "url(#edge)", 'stroke="#141416"') +
+    ring(211, "none", 'stroke="#fff" stroke-opacity=".76" stroke-width="1.2"')
   );
 }
 function dialSurface() {
@@ -137,8 +139,8 @@ function register(x, y, n, id) {
   const count = n === 24 ? 4 : 3;
   const maximum = n === 24 ? 12 : id === "seconds" ? 60 : n;
   return `<g transform="translate(${x} ${y})">
- ${ring(56, "url(#recess)")}${ring(51, "url(#porcelain)")}
- ${repeat(41, (j) => ring(10 + j, "none", 'stroke="#555" stroke-opacity=".105" stroke-width=".55"'))}
+ ${ring(58, "url(#porcelain)")}${ring(55, "url(#registerShade)")}
+ ${repeat(41, (j) => ring(10 + j, "none", 'stroke="#555" stroke-opacity=".12" stroke-width=".55"'))}
  ${repeat(n, (j) => rotate((j * 360) / n, `<path d="M0 -50v${j % (n === 24 ? 2 : 5) ? 4 : 8}" stroke="#262622" stroke-width="1.3"/>`))}
  ${repeat(count, (j) => {
    const a = (360 * j) / count;
@@ -170,16 +172,34 @@ export function speedmasterDial() {
   const index = (j) => {
     return rotate(
       j * 30,
-      `<rect x="-3.9" y="-192" width="7.8" height="40" rx=".6" fill="#21211f" stroke="#090908" stroke-width=".7"/>
+      `<rect x="-3" y="-190" width="8.5" height="40" fill="#24232a" opacity=".23"/>
+   <rect x="-3.9" y="-192" width="7.8" height="40" rx=".6" fill="#21211f" stroke="#090908" stroke-width=".7"/>
    <rect x="-3.3" y="-190" width="6.6" height="6.5" fill="#f2f1e4"/>
-   <path d="M-3 -182v29" stroke="#4d4d49" stroke-width=".8"/>`,
+   <path d="M-3.5 -182H-2.5V-155L-3.5 -153Z" fill="url(#handPolish)" opacity=".72"/>
+   <path d="M-3 -153H3L2 -154H-2Z" fill="#797a7d"/>`,
     );
   };
   return (
     plane(
+      "registers",
+      7,
+      `<defs><radialGradient id="registerShade" cx=".51" cy=".52" r=".53">
+        <stop stop-color="#fdfcf9"/><stop offset=".86" stop-color="#f6f5f2"/>
+        <stop offset=".94" stop-color="#eeedea"/><stop offset="1" stop-color="#dad9d6"/>
+      </radialGradient></defs>` + registers.map((args) => register(...args)).join(""),
+    ) +
+    plane(
       "dial-surface",
       8,
-      dialSurface() +
+      `<defs>
+        <clipPath id="registerCutouts"><path clip-rule="evenodd" d="M-210 -210H210V210H-210Z
+        ${registers.map(([x, y]) => `M${x - 54} ${y}a54 54 0 1 0 108 0a54 54 0 1 0 -108 0`).join("")}"/></clipPath>
+        <linearGradient id="registerLip" x2=".25" y2="1">
+          <stop stop-color="#c7c6c3"/><stop offset=".45" stop-color="#deddda"/><stop offset=".8" stop-color="#fff"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#registerCutouts)">${dialSurface()}</g>
+      ${registers.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="54" fill="none" stroke="url(#registerLip)" stroke-width="1.5"/>`).join("")}` +
         repeat(180, (j) =>
           rotate(
             2 * j,
@@ -211,8 +231,7 @@ export function speedmasterDial() {
           10.6,
           'font-weight="500" letter-spacing="1.4" textLength="109" lengthAdjust="spacingAndGlyphs"',
         ) +
-        swissMade("speedmasterOrigin", 177, 7, 7.5, 26) +
-        registers.map((args) => register(...args)).join(""),
+        swissMade("speedmasterOrigin", 177, 7, 7.5, 26),
     ) +
     plane(
       "hand-shadows",

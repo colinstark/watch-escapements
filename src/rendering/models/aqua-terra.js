@@ -182,7 +182,7 @@ function teakDial() {
     ring(207, "#101113") +
     ring(204, "url(#atTrack)") +
     ring(182, "url(#atGraphite)") +
-    brushing +
+    `<g data-sunburst>${brushing}</g>` +
     teakGrooves() +
     ring(182, "none", 'stroke="#08090a" stroke-width="1.7"')
   );

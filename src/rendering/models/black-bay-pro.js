@@ -100,7 +100,7 @@ function marker(i) {
         : '<circle cy="-139" r="12.4"/>';
   return rotate(
     i * 30,
-    `<g transform="translate(1 2.5)" fill="#060607" stroke="#060607">${shape}</g><g fill="#f3efcf" stroke="#e2dfc6" stroke-width=".65">${shape}</g>`,
+    `<g transform="translate(1 2.5)" fill="#060607" stroke="#060607">${shape}</g><g fill="url(#ceramicLume)" stroke="#d3ceb2" stroke-width=".65">${shape}</g>`,
   );
 }
 
@@ -153,6 +153,8 @@ export function tudorDial() {
       41,
       ring(249, "url(#edge)") +
         ring(247, "url(#bbRing)", 'stroke="#efefef"') +
+        ring(245, "none", 'stroke="#474950" stroke-width=".8" opacity=".65"') +
+        ring(207, "none", 'stroke="#fcfcfb" stroke-width="1.1"') +
         repeat(24, (j) =>
           rotate(
             j * 15,
@@ -195,7 +197,14 @@ export function tudorDial() {
  <path d="M-24 20L-18 13H18L24 20Z" fill="#3c3b3e"/>
  </g>`,
     ) +
-    plane("applied-markers", 11, repeat(12, marker)) +
+    plane(
+      "applied-markers",
+      13,
+      `<defs><linearGradient id="ceramicLume" x2=".28" y2="1">
+        <stop stop-color="#fffdec"/><stop offset=".14" stop-color="#f8f4da"/>
+        <stop offset=".9" stop-color="#efeacc"/><stop offset="1" stop-color="#c5bfa4"/>
+      </linearGradient></defs>` + repeat(12, marker),
+    ) +
     hands()
   );
 }

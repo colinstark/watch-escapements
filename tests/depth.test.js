@@ -57,7 +57,10 @@ for (const [model, name] of [
     stacked(
       "case-front",
       ...([1, 2, 4, 5].includes(model) ? ["date-disc"] : []),
+      ...(model === 0 ? ["registers"] : []),
       "dial-surface",
+      "dial-light",
+      ...(model === 0 ? ["hand-shadows"] : []),
       ...(model === 5 ? ["reserve-hand"] : []),
       "applied-markers",
       ...([1, 4, 5].includes(model) ? ["applied-logo"] : []),
@@ -66,7 +69,11 @@ for (const [model, name] of [
       "minute-hand",
       "seconds-hand",
       "bezel",
+      "bezel-light",
     );
+    for (const [, ref] of html.matchAll(/<use href="#([^"]+)"/g))
+      assert.ok(ids.includes(ref), "Missing artwork for " + ref);
+    assert.equal(ids.includes("chronoShadow"), model === 0);
     stacked(
       "movement-base",
       "winding",

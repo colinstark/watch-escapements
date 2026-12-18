@@ -90,8 +90,10 @@ function bullseyeDial() {
     ${ring(187, "none", 'stroke="#222" stroke-width="1.6"')}
     ${ring(174, "none", 'stroke="#222" stroke-width="1.6"')}
     <g fill="#1e1e20">${repeat(60, (i) => rotate(i * 6, i === 0 ? '<path d="M-14 -186H14V-174H-14Z"/>' : i % 5 ? '<path d="M-1 -187H1V-174H-1Z"/>' : '<path d="M-7 -186H7L0 -174Z"/>'))}</g>
-    ${ring(170, "url(#bullBlack)")}
-    ${ring(105, "url(#bullSilver)")}
+    ${ring(170, "url(#bullBlack)", 'stroke="#fbfaf5" stroke-width="1.2"')}
+    ${ring(107, "none", 'stroke="#000" stroke-opacity=".5" stroke-width="2"')}
+    ${ring(105, "url(#bullSilver)", 'stroke="#f6f4f0" stroke-width=".85"')}
+    ${repeat(34, (i) => ring(35 + 2 * i, "none", 'stroke="#544d46" opacity=".075" stroke-width=".65"'))}
     <g fill="none" stroke="#fffdf8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">${hours}</g>
     <g fill="#141416" font-weight="bold">
       <text y="-61" font-size="28" letter-spacing=".6" textLength="79" lengthAdjust="spacingAndGlyphs">ORIS</text>
@@ -190,8 +192,9 @@ function conquestDial() {
         'stroke="#051b36" stroke-width=".8" opacity=".7"',
       ),
     ) +
-    rays +
-    ring(160, "url(#conquestBlue)") +
+    `<g data-sunburst>${rays}</g>` +
+    ring(160, "url(#conquestBlue)", 'stroke="#a3d8ff" stroke-opacity=".42" stroke-width=".9"') +
+    ring(176, "none", 'stroke="#020e20" stroke-width="1.4"') +
     repeat(60, (i) =>
       i % 5 && i !== 29 && i !== 31
         ? rotate(

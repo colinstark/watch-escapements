@@ -158,7 +158,8 @@ export function snowDial() {
       "bezel",
       41,
       ring(251, edge) +
-        ring(244, steel) +
+        ring(244, steel, 'stroke="#646972" stroke-width=".8"') +
+        ring(242, "none", 'stroke="#fff" stroke-opacity=".82" stroke-width="1.6"') +
         ring(222, "url(#lip)") +
         ring(215, edge),
       211,

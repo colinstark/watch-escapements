@@ -164,21 +164,32 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
     const reflection = { style: {} },
       shadow = { style: {} };
     const gradients = [new Map(), new Map(), new Map()];
+    const rim = { style: {} };
+    const shade = { style: {} };
+    const rays = {
+      setAttribute(key, value) { this[key] = value; },
+      removeAttribute(key) { delete this[key]; },
+    };
     return {
       reflection,
       shadow,
       gradients,
+      rim,
+      shade,
+      rays,
       querySelectorAll: () =>
         gradients.map((attributes) => ({
           setAttribute: (name, value) => attributes.set(name, value),
           removeAttribute: (name) => attributes.delete(name),
         })),
       querySelector: (selector) =>
-        selector === ".reflection"
-          ? reflection
-          : selector === ".case-shadow"
-            ? shadow
-            : null,
+        ({
+          ".reflection": reflection,
+          ".case-shadow": shadow,
+          ".rim-polish": rim,
+          ".dial-shade": shade,
+          "[data-sunburst]": rays,
+        })[selector] ?? null,
     };
   });
   watch.querySelectorAll = () => faces;
@@ -215,10 +226,17 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
   assert.match(indices.get("gradientTransform"), /^translate\(-/);
   assert.deepEqual(logo, indices);
   assert.deepEqual(hands, indices);
+  const { rim, shade, rays } = faces[0];
+  assert.match(rim.style.transform, /^rotate\(-/);
+  assert.match(shade.style.transform, /^rotate\(\d/);
+  assert.equal(shade.style.transform.replace("deg", ""), rays.transform);
   tilt.update(64, 1, true, true);
   assert.equal(projected.size, 0);
   assert.equal(plane.style.transform, "");
   assert.equal(logo.size + indices.size + hands.size, 0);
+  assert.equal(rim.style.transform, "");
+  assert.equal(shade.style.transform, "");
+  assert.equal(rays.transform, undefined);
 });
 
 test("native flip runs without per-frame style writes, reverses and cleans up", (t) => {

@@ -79,6 +79,10 @@ export function watchTilt(object, wake = () => {}) {
     layers = [...object.querySelectorAll(".face")].map((face) => ({
       shadow: face.querySelector(".case-shadow"),
       reflection: face.querySelector(".reflection"),
+      rim: face.querySelector(".rim-polish"),
+      shade: face.querySelector(".dial-shade"),
+      rays: face.querySelector("[data-sunburst]"),
+      metal: face.querySelector("#atBezel, #bbRing, #conquestPolish, #gsMirror"),
       polish: face.querySelectorAll(
         "#logoPolish, #indexPolish, #handPolish, [data-hand-polish]",
       ),
@@ -145,18 +149,33 @@ export function watchTilt(object, wake = () => {}) {
       for (const layer of layers) {
         layer.shadow.style.translate = "none";
         layer.reflection.style.opacity = 0;
+        if (layer.rim) layer.rim.style.transform = "";
+        if (layer.shade) layer.shade.style.transform = "";
+        layer.rays?.removeAttribute("transform");
+        layer.metal?.removeAttribute("gradientTransform");
         for (const gradient of layer.polish)
           gradient.removeAttribute("gradientTransform");
       }
       return;
     }
-    const { shadow, reflection, polish } = layers[back ? 1 : 0];
+    const { shadow, reflection, polish, rim, shade, rays, metal } =
+      layers[back ? 1 : 0];
+    // Keep the bezel glint subtle without damping the dial’s sunburst.
+    const sweep = x * 38 + y * 24;
+    const rimAngle = sweep * 0.25;
+    const azimuth = -sweep * 0.65;
+    if (rim) rim.style.transform = `rotate(${rimAngle}deg)`;
+    if (shade) shade.style.transform = `rotate(${azimuth}deg)`;
+    rays?.setAttribute("transform", `rotate(${azimuth})`);
+    // The Snowflake mirror gradient belongs to the applied indices.
+    const angleOfMetal = metal?.id === "gsMirror" ? sweep : rimAngle;
+    metal?.setAttribute("gradientTransform", `rotate(${angleOfMetal * 0.4} .5 .5)`);
     const shift = `translate(${x * 0.36} ${y * 0.28})`;
     for (const gradient of polish)
       gradient.setAttribute("gradientTransform", shift);
     shadow.style.translate = `${-x * 2}% ${lift * 1.3 - y * 2}%`;
     reflection.style.opacity = lift;
-    reflection.style.translate = `${x * 22}% ${y * 22}%`;
+    reflection.style.translate = `${x * 17}% ${y * 15}%`;
     return true;
   }
   return { mount, update, reset };
