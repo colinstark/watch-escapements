@@ -6,6 +6,8 @@ Why does the Speedmaster’s long seconds hand stand still while the watch is ru
 
 [Open the live guide](https://colinstark.github.io/watch-escapements/) · [Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
 
+Choosing a watch updates the URL so you can reload or share it. For example, use `?watch=hydroconquest` in the web guide or `#watch=hydroconquest` in the offline HTML file.
+
 ## Quick start
 
 Install [Bun](https://bun.sh/) and [Node.js](https://nodejs.org/) 22.12 or newer.

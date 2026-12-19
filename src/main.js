@@ -31,11 +31,33 @@ function icon(name) {
 }
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const states = watchStates(models);
+const watchNames = models.map(([, name]) => name.toLowerCase().replaceAll(" ", "-"));
+
+function selectedWatch() {
+  const url = new URL(location.href);
+  const offline = url.protocol === "file:" && new URLSearchParams(url.hash.slice(1)).get("watch");
+  const name = offline || url.searchParams.get("watch");
+  return Math.max(0, watchNames.indexOf(name));
+}
+
+function rememberWatch(model) {
+  const url = new URL(location.href);
+  // A local standalone file can only change its fragment without navigating.
+  if (url.protocol === "file:") {
+    const params = new URLSearchParams(url.hash.slice(1));
+    params.set("watch", watchNames[model]);
+    url.hash = params;
+  } else {
+    url.searchParams.set("watch", watchNames[model]);
+  }
+  history.replaceState(history.state, "", url);
+}
+
 let stamp = performance.now();
 let slow = false,
   slowStart = 0;
-let i = 0,
-  s = states[0],
+let i = selectedWatch(),
+  s = states[i],
   topic = "",
   back = false,
   zoom = 1;
@@ -334,7 +356,7 @@ function modal(content) {
   dialog.showModal();
 }
 createRoot(() => {
-  const [selection, select] = createSignal([0, 0]);
+  const [selection, select] = createSignal([i, 0]);
   function spinRotor() {
     s.power = Math.min(models[i][3] * 3600, s.power + 7200);
     const motion = s.motion;
@@ -376,6 +398,7 @@ createRoot(() => {
   const panels = [$(".viewer"), $(".model-info"), $("#tour")];
   let fades = [];
   function switchModel(model) {
+    rememberWatch(model);
     if (reduced || !panels[0].animate || (model === i && !fades.length)) {
       select([model, 0]);
       return;
