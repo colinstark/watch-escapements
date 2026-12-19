@@ -18,6 +18,7 @@ import { bindCrown } from "./interactions/crown.js";
 import { createRoot, createSignal, createEffect } from "solid-js";
 import { animate } from "animejs";
 import { watch } from "./rendering/watch.js";
+import { watchPreview } from "./rendering/preview.js";
 import { models, lessons } from "./lessons.js";
 
 const $ = (s) => document.querySelector(s);
@@ -63,7 +64,8 @@ let i = selectedWatch(),
   topic = "",
   back = false,
   zoom = 1;
-const dialog = $("dialog");
+const dialog = $("#lesson-dialog");
+const picker = $("#watch-picker");
 function tick() {
   const now = performance.now();
   const dt = (now - stamp) / 1000;
@@ -314,6 +316,7 @@ function paint() {
   else paintDial(t, e);
 }
 function frame(now = performance.now()) {
+  if (picker.open) return Infinity;
   spin.update(now);
   const tilting = tilt.update(now, zoom, spin.moving(), back);
   // The destination is painted once in showSide. Resume at the current
@@ -416,57 +419,33 @@ createRoot(() => {
       paint();
     }
   });
-  $("nav").innerHTML = models
-    .map(
-      (m, j) =>
-        `<button><span class="mini m${j}"></span>${j === 3 ? "Big Crown" : m[1]}</button>`,
-    )
-    .join("");
-  const panels = [$(".viewer"), $(".model-info"), $("#tour")];
-  let fades = [];
-  function switchModel(model) {
-    rememberWatch(model);
-    if (reduced || !panels[0].animate || (model === i && !fades.length)) {
+  const trigger = $("#choose-watch");
+  const options = models.map(([brand, name], model) => {
+    const button = document.createElement("button");
+    button.innerHTML = `<img alt="" draggable="false">
+      <span class="watch-brand">${brand}</span><span class="watch-name">${name}</span>`;
+    button.onclick = () => {
+      picker.close();
+      if (model === i) return;
+      rememberWatch(model);
       select([model, 0]);
-      return;
-    }
-    // Fade the entire watch as one image, leaving its 3D layers untouched.
-    const opacity = fades.length
-      ? Number(getComputedStyle(panels[0]).opacity)
-      : 1;
-    for (const fade of fades) fade.cancel();
-    const current = panels.map((panel) =>
-      panel.animate([{ opacity }, { opacity: 0 }], {
-        duration: 120 * opacity,
-        easing: "ease-in",
-        fill: "both",
-      }),
-    );
-    fades = current;
-    current[0].onfinish = () => {
-      if (fades !== current) return;
-      select([model, 0]);
-      // Keep the outgoing animation at zero through the DOM replacement.
-      requestAnimationFrame(() => {
-        if (fades !== current) return;
-        for (const fade of current) fade.cancel();
-        const incoming = panels.map((panel) =>
-          panel.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 160,
-            easing: "ease-out",
-            fill: "backwards",
-          }),
-        );
-        fades = incoming;
-        incoming[0].onfinish = () => {
-          if (fades === incoming) fades = [];
-        };
-      });
     };
-  }
-  document
-    .querySelectorAll("nav button")
-    .forEach((el, j) => (el.onclick = () => switchModel(j)));
+    return button;
+  });
+  $("#watch-options").append(...options);
+  trigger.onclick = () => {
+    for (const [model, button] of options.entries()) {
+      const image = button.querySelector("img");
+      if (!image.src) image.src = watchPreview(model);
+    }
+    trigger.setAttribute("aria-expanded", "true");
+    picker.showModal();
+    options[i].focus({ preventScroll: true });
+  };
+  picker.onclose = () => {
+    trigger.setAttribute("aria-expanded", "false");
+    wake();
+  };
   $("#slow").onclick = () => {
     slow = !slow;
     slowStart = s.train;
@@ -501,9 +480,12 @@ createRoot(() => {
       mountWatch();
       setZoom(1);
     }
-    document
-      .querySelectorAll("nav button")
-      .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    if (changed) {
+      trigger.querySelector("img").src = watchPreview(i);
+      trigger.querySelector("span").textContent = brand + " " + name;
+      trigger.setAttribute("aria-label", `Choose watch, current watch ${brand} ${name}`);
+      options.forEach((button, j) => button.setAttribute("aria-current", j === i));
+    }
     $("#calibre").textContent = chapter
       ? name + "  /  " + calibre
       : "Calibre " +

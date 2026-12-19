@@ -72,110 +72,162 @@ button:focus-visible {
 .model-info {
   min-height: 410px;
 }
-nav {
+#choose-watch {
+  max-width: 100%;
+  height: 44px;
+  padding: 4px 15px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fffefa;
+  margin-bottom: clamp(18px, 4vh, 40px);
+  gap: 8px;
+}
+#choose-watch span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#choose-watch svg {
+  flex: none;
+  margin-left: 6px;
+}
+#watch-picker {
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  --inset: max(clamp(12px, 4dvh, 48px), env(safe-area-inset-top), env(safe-area-inset-bottom));
+  padding: var(--inset) max(4vw, (100vw - 1200px) / 2);
+  row-gap: var(--inset);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#watch-picker[open] {
+  display: grid;
+}
+#watch-picker::backdrop {
+  background: transparent;
+}
+/* Fade the outgoing view to the paper before revealing the next one. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    main {
+      transition: opacity 160ms ease-out 120ms;
+    }
+    body:has(#watch-picker[open]) main {
+      opacity: 0;
+      transition: opacity 120ms ease-in;
+    }
+    #watch-picker {
+      opacity: 0;
+      transition: opacity 120ms ease-in, display 120ms allow-discrete, overlay 120ms allow-discrete;
+    }
+    #watch-picker[open] {
+      opacity: 1;
+      transition: opacity 160ms ease-out 120ms;
+    }
+    @starting-style {
+      #watch-picker[open] {
+        opacity: 0;
+      }
+    }
+  }
+}
+#watch-picker header {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: clamp(12px, 2vh, 22px);
+  justify-content: space-between;
 }
-nav button {
-  min-height: 40px;
-  padding-inline: 12px;
-  gap: 8px;
-  border-radius: 28px;
+#watch-picker h2 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 54px);
+}
+#watch-picker header button {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font: 26px/1 Arial, sans-serif;
+  border: 1px solid var(--line);
+}
+#choose-watch,
+#watch-picker button {
+  transition: none;
+  transform: none;
+}
+#watch-picker button {
+  background: transparent;
+}
+#watch-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(104px, 1fr));
+  gap: clamp(6px, 1.6vmin, 18px);
+}
+#watch-options button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: clamp(3px, .7vh, 8px);
+  padding: clamp(6px, 1.6vmin, 20px) 5px;
+  border-radius: 14px;
+  white-space: normal;
+}
+#watch-options button[aria-current="true"] {
+  background: #edece5;
+}
+@media (hover: hover) {
+  #watch-options button:hover {
+    background: #edece5;
+  }
+}
+#watch-options button[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  right: 7%;
+  top: 8%;
+  width: 10px;
+  height: 5px;
+  border: solid var(--accent);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+#watch-options img {
+  place-self: center;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  min-height: 0;
+  filter: drop-shadow(0 5px 4px #26201818);
+}
+.watch-brand {
+  font: 600 clamp(9px, 1vw, 11px)/1.2 monospace;
+  text-transform: uppercase;
+  letter-spacing: .12em;
   color: var(--muted);
 }
-nav button[aria-pressed="true"] {
-  background: #e7e6de;
-  color: var(--ink);
+.watch-name {
+  font: clamp(17px, 2vw, 27px)/1.05 Georgia, serif;
+  letter-spacing: -.035em;
 }
-.mini {
-  display: block;
-  width: 23px;
-  height: 23px;
-  border: 2px solid #222;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1px #999,
-    inset 0 0 0 1px #bbb;
-  background:
-    conic-gradient(
-      transparent 45deg,
-      #333 45deg 55deg,
-      transparent 55deg 294deg,
-      #333 294deg 308deg,
-      transparent 308deg
-    ),
-    radial-gradient(closest-side, white 76%, transparent 77%),
-    repeating-conic-gradient(#888 0deg 5deg, white 6deg 30deg);
-}
-.m3,
-.m4 {
-  border-color: #b6b5b1;
-  background:
-    radial-gradient(closest-side, var(--dial) 73%, transparent 76%),
-    repeating-conic-gradient(white 0deg 5deg, var(--dial) 6deg 30deg);
-}
-.m3 {
-  background:
-    radial-gradient(closest-side, #e2dfd9 48%, #202023 50% 77%, transparent 79%),
-    repeating-conic-gradient(#ba2931 0deg 4deg, #dfdcd6 5deg 18deg);
-}
-.m4 {
-  --dial: #15436c;
-}
-.m7 {
-  background:
-    radial-gradient(closest-side, #111 64%, transparent 68%),
-    repeating-conic-gradient(from -5deg, #c99058 0deg 10deg, #111 11deg 30deg);
-}
-.m6 {
-  border-color: #08182c;
-  background:
-    radial-gradient(closest-side, #0e263e 64%, transparent 68%),
-    repeating-conic-gradient(from -5deg, white 0deg 10deg, #08182c 11deg 30deg);
-}
-.m5 {
-  border-color: #b6b5b1;
-  background: linear-gradient(67deg, transparent 46%, #113e80 47% 52%, transparent 53%),radial-gradient(closest-side, #fafafa 74%, transparent 76%),repeating-conic-gradient(#666 0deg 5deg, #eee 6deg 30deg);
-}
-.m1 {
-  border-color: #b6b5b1;
-  background:
-    repeating-linear-gradient(transparent 0 2px, #03040590 2px 3px),
-    conic-gradient(from 22deg, #606164, #101113, #606164, #101113, #606164);
-}
-.m2 {
-  filter: invert(1);
-  outline: 2px solid #444;
-}
-@container (max-width: 420px) {
-  nav button {
-    font-size: 13px;
-    padding-inline: 8px;
-    gap: 6px;
+@media (max-aspect-ratio: 1/1) {
+  #watch-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(104px, 1fr));
   }
-  .mini {
-    width: 18px;
-    height: 18px;
-  }
-}
-@container (max-width: 354px) {
-  .mini {
-    display: none;
-  }
-  nav button {
-    padding-inline: 6px;
-    font-size: clamp(11px, 4cqw, 13px);
+  .watch-name {
+    font-size: clamp(14px, 4vw, 22px);
   }
 }
 @media (max-width: 740px), (max-height: 600px) {
-  nav {
-    margin-bottom: 10px;
+  #choose-watch {
+    height: 38px;
+    margin-bottom: 12px;
+    font-size: 13px;
   }
-  nav button {
-    min-height: 36px;
+  #watch-options button {
+    padding-block: 4px;
+    gap: 3px;
   }
 }
 main {

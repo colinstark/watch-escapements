@@ -18,7 +18,13 @@
         </div>
       </section>
       <section class="details">
-        <nav aria-label="Select watch"></nav>
+        <button id="choose-watch" aria-haspopup="dialog" aria-controls="watch-picker" aria-expanded="false">
+          <img alt="" width="32" height="32" />
+          <span></span>
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <div class="model-info">
           <div class="eyebrow" id="calibre"></div>
           <h1></h1>
@@ -51,7 +57,16 @@
         </div>
       </section>
     </main>
-    <dialog>
+    <dialog id="watch-picker" aria-labelledby="picker-title">
+      <header>
+        <h2 id="picker-title">Choose a watch</h2>
+        <form method="dialog">
+          <button aria-label="Close watch picker">×</button>
+        </form>
+      </header>
+      <div id="watch-options"></div>
+    </dialog>
+    <dialog id="lesson-dialog">
       <form method="dialog">
         <button class="close" aria-label="Close">×</button>
       </form>
