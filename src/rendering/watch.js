@@ -101,7 +101,7 @@ function hardwareDefs(crownOnly = false) {
 // furniture, while the polished annulus ends at the edge of the crystal.
 const fronts = [
   { finish: "lacquer", dial: 199, glass: 207, rim: 249 },
-  { finish: "teak", dial: 203, glass: 211, rim: 252 },
+  { finish: "terracotta", dial: 200, glass: 222, rim: 252 },
   { finish: "matte", dial: 182, glass: 190, rim: 249 },
   { finish: "silver", dial: 215, glass: 222, rim: 252 },
   { finish: "sunray", dial: 194, glass: 201, rim: 252 },

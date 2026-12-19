@@ -357,14 +357,13 @@ main {
     inset 0 0 calc(2 * var(--unit)) #0b111a66;
   background: linear-gradient(132deg, #fff2, transparent 37%, #1821350d 75%, transparent);
 }
-.teak .dial-shade,
 .sunray .dial-shade {
   background: repeating-conic-gradient(
     from -62deg, transparent, #e1f3ff26 18deg, transparent 49deg,
     #01081244 100deg, transparent 180deg
   );
 }
-.teak .dial-shade { rotate: 66deg; }
+.terracotta .dial-shade { background: linear-gradient(140deg, #fff1, transparent 40%, #34050019); }
 .matte .dial-shade {
   background: linear-gradient(135deg, #fff1, transparent 45%, #05081024);
 }

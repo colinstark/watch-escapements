@@ -164,7 +164,7 @@ export function movement(model) {
           `<g data-group="winding"><g transform="rotate(${model >= 2 ? 180 - trainAngle : 0})"><path d="M211 0H147" stroke="url(#steel)" stroke-width="17"/>
  ${gear("winder", 159, -30, 32, 28, 5, steel)}</g>
  <g transform="translate(80 -100)">${ring(72, "url(#satin)", 'stroke="#554735" stroke-width="4"')}<g id="spring">${spiral(62, 11)}</g></g>
- ${gear("barrel", 80, -100, 70, 60)}${model === 1 ? gear("secondBarrel", -38, -134, 55, 48) : ""}</g>`,
+ ${gear("barrel", 80, -100, 70, 60)}</g>`,
         ) +
         layer(
           "train",

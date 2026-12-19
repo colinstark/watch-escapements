@@ -137,9 +137,9 @@ function renderCrown(pressed = false, pull) {
             ? i === 2
               ? "Home time"
               : "Set time"
-            : i >= 3
-              ? "Set date"
-              : "Hour / date";
+            : i === 2
+              ? "Hour / date"
+              : "Set date";
   for (const crown of [parts.crown, parts["rear-crown"]]) {
     crown.setAttribute("aria-valuenow", pos);
     crown.setAttribute("aria-valuetext", name);
@@ -278,8 +278,7 @@ function paintMovement(t, e) {
       else turn("reverser", -angle);
     }
     if (!layers[i].rotor) turn("rotor", angle);
-    if (i === 1) turn("secondBarrel", -s.motion.wind + t / 75, 10);
-    else if (i === 2) turn("zone", (s.time - s.home) / 240);
+    if (i === 2) turn("zone", (s.time - s.home) / 240);
   } else {
     turn("runner", secondsAngle(e, hz));
     // Half a degree moves the rim of this small gear by 0.13 SVG units.

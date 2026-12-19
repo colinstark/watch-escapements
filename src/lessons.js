@@ -11,11 +11,11 @@ export const models = [
   [
     "Omega",
     "Aqua Terra",
-    "8900",
-    60,
+    "8800",
+    55,
     3.5,
-    "The black teak dial has a date window at six. Flip the watch and tap the rotor to wind the twin barrels, or jump the hour hand across midnight.",
-    "22010412101001",
+    "The 38 mm Aqua Terra Shades has a sun-brushed terracotta dial and a framed date at six. Tilt the watch to catch the light, or flip it and tap the rotor to wind the mainspring.",
+    "22010382013003",
   ],
   [
     "Tudor",
@@ -122,7 +122,7 @@ export function lessons(i) {
               ? "Follow the red tip around the dial. Tap the crown twice from locked, then drag up to advance one day at a time. Watch the pointer cross from 31 to 1 while the hour and minute hands stay put."
               : i === 5
                 ? "The date appears at three. From locked, tap the crown twice and drag up. The disc advances by one day at a time while the blue seconds hand continues to glide."
-                : i === 4 || i === 6
+                : i === 1 || i === 4 || i === 6
                   ? `Tap the crown twice from locked and drag up. A jumper holds each of the 31 numbers in the window at ${i === 6 ? "three" : "six"}. After a short month, advance past the unused dates to reach 1.`
                   : "Set local time to 23:45 and turn the crown slowly. In this simulation, a finger nudges the date ring halfway to the next day by midnight. It snaps into place at 00:01. Turn back to reverse it. The ring has 31 positions, so shorter months need a correction.",
           ],

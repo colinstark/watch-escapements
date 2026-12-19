@@ -34,7 +34,7 @@ Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds, an
 | Watch | Calibre | Winding | Balance frequency | Seconds hand |
 | --- | --- | --- | --- | --- |
 | Omega Speedmaster | 3861 | Manual | 3 Hz | 6 steps/s |
-| Omega Aqua Terra | 8900 | Automatic | 3.5 Hz | 7 steps/s |
+| Omega Aqua Terra Shades 38 mm | 8800 | Automatic | 3.5 Hz | 7 steps/s |
 | Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
 | Oris Big Crown Pointer Date Bullseye | 754-1 | Automatic | 4 Hz | 8 steps/s |
 | Longines Conquest | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
@@ -76,12 +76,12 @@ Watch the blue seconds hand glide, then open **Glide wheel** and slow the moveme
 
 ### Crown positions
 
-| Position | Speedmaster | Aqua Terra and Black Bay Pro | Oris, Longines and Grand Seiko |
+| Position | Speedmaster | Black Bay Pro | Aqua Terra, Oris, Longines and Grand Seiko |
 | --- | --- | --- | --- |
 | Locked | — | Tap or pull to unlock | Tap or pull to unlock |
 | Winding | Wind by hand | Wind by hand | Wind by hand |
 | First click out | Set time | Jump local hours and change the date across midnight | Advance the date |
-| Second click out | — | Set time, including the GMT reference on the Black Bay Pro | Set time |
+| Second click out | — | Set home time | Set time |
 
 **Keyboard** · Tab to the crown. Press Enter or Space to cycle positions. Once unlocked, use ← and → to move the crown and ↑ and ↓ to turn it.
 

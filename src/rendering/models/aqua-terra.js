@@ -16,17 +16,12 @@ function gradient(id, x, y, colors) {
 }
 
 function dialFinishes() {
-  return `<defs>${gradient("atGraphite", 26, 93, [
-    [0, "737477"],
-    [42, "494a4d"],
-    [72, "303134"],
-    [100, "55565a"],
-  ])}
-  ${gradient("atTrack", 19, 100, [
-    [0, "0b0c0e"],
-    [51, "191a1c"],
-    [100, "38393c"],
-  ])}
+  return `<defs><radialGradient id="terracottaLacquer">
+    <stop stop-color="#ffab87" stop-opacity=".16"/>
+    <stop offset=".52" stop-color="#e63215" stop-opacity=".02"/>
+    <stop offset=".92" stop-color="#5a0805" stop-opacity=".08"/>
+    <stop offset="1" stop-color="#280301" stop-opacity=".36"/>
+  </radialGradient>
   ${gradient("atFacet", 100, 0, [
     [0, "616163"],
     [12, "c5c5c6"],
@@ -94,25 +89,25 @@ export function aquaCase(rear) {
 
 function marker(hour) {
   if (hour === 6) return;
-  const body = "M-12 -180H12L4 -121H-4Z";
+  const body = "M-12 -180H12L3 -128H-3Z";
   const lume =
     '<path d="M-7 -179H7L1 -141H-1Z" fill="#fafaf8" stroke="#ccc" stroke-width=".6"/>';
-  const art = `<path d="M-11 -177H13L5 -116H-3Z" fill="#020203" opacity=".8"/>
+  const art = `<path d="M-11 -177H13L5 -124H-2Z" fill="#1f0805" opacity=".54"/>
  <path d="${body}" fill="url(#atFacet)" stroke="#444" stroke-width=".8"/>
- <path d="M-4 -125H4L4 -121H-4Z" fill="#69696a"/>`;
+ <path d="M-4 -132H4L3 -128H-3Z" fill="#69696a"/>`;
   return { body, lume, art };
 }
 
 function hands() {
   const hour = "M-12 22L-2 -115H2L12 22 3 26H-3Z";
   const minute = "M-8 15L-4 -153H-14L0 -180 14 -153H4L8 15Z";
-  const seconds = "M-5 43L-1 -136 -7 -141 0 -163 7 -141 1 -136 5 43 0 50Z";
+  const seconds = "M-4 22L-1 -128 -7 -135 -1 -163 0 -195 1 -163 7 -135 1 -128 4 22Z";
   return (
     handPlane(
       "hour-hand",
       19,
       `<g id="hour">
- <path d="M-10 23L-2 -112H4L15 23Z" fill="#000" opacity=".8"/>
+ <path d="M-10 23L-2 -112H4L15 23Z" fill="#220701" opacity=".52"/>
  <path d="${hour}" fill="url(#atFacet)" stroke="#ddd"/>${handPolish(hour)}
  <path d="M-4 -18L0 -87 4 -18Z" fill="#fff" stroke="#bbb"/></g>`,
     ) +
@@ -120,7 +115,7 @@ function hands() {
       "minute-hand",
       25,
       `<g id="minute">
- <path d="M-4 18L-1 -147H-11L3 -173 19 -147H9L13 18Z" fill="#000"/>
+ <path d="M-4 18L-1 -147H-11L3 -173 19 -147H9L13 18Z" fill="#210400" opacity=".55"/>
  <path d="${minute}" fill="url(#atFacet)" stroke="#eee" stroke-width="1.1"/>${handPolish(minute)}
  <path d="M-10 -156L0 -175 10 -156Z" fill="#fafafa"/>
  <path d="M-2 -46L0 -145 2 -46Z" fill="#fff"/></g>`,
@@ -130,102 +125,74 @@ function hands() {
       31,
       `<g id="seconds">
  <path d="${seconds}" fill="url(#atFacet)" stroke="#fdfdfa" stroke-width=".75"/>${handPolish(seconds)}
- <path d="M0 -155L4 -141 0 -138 -4 -141Z" fill="#fff"/>
+ <path d="M0 -154L4 -136 0 -132 -4 -136Z" fill="#fff"/>
  ${ring(7, "url(#handPolish)")}${ring(3, "#444")}${ring(1.7, "#ddd")}</g>`,
     )
   );
 }
 
-function teakGrooves() {
-  // Half-widths of the uncut areas around the wordmark, rating and date.
-  const gaps = {
-    "-99": 16,
-    "-87": 16,
-    "-75": 38,
-    "-63": 43,
-    "-51": 51,
-    69: 29,
-    81: 61,
-    129: 22,
-    141: 23,
-    153: 24,
-    165: 25,
-  };
-  const main = [],
-    fine = [];
-  for (let y = -171; y <= 177; y += 12) {
-    const gap = gaps[y];
-    const cut = gap ? `M-182 ${y}H-${gap}M${gap} ${y}H182` : `M-182 ${y}H182`;
-    main.push(cut);
-    if ((y + 87) % 36 === 0) fine.push(cut);
-  }
-  return `<clipPath id="atTeak"><circle r="182"/></clipPath>
-    <g clip-path="url(#atTeak)" stroke-linecap="round">
-      <path d="${main.join("")}" transform="translate(0 1.2)" stroke="#f1f2f4" opacity=".24" stroke-width=".85"/>
-      <path d="${main.join("")}" stroke="#030405" opacity=".88" stroke-width="1.65"/>
-      <path d="${fine.join("")}" transform="translate(0 -4)" stroke="#030405" opacity=".72" stroke-width=".95"/>
-    </g>`;
-}
-
-function teakDial() {
-  // Opposing highlights meet at the pinion. The engraved grooves stop
-  // at the inner edge of the separate minute track.
-  const brushing = repeat(180, (i) => {
-    const shade = Math.sin(((i - 22) * Math.PI) / 180) ** 2;
+// Keep the brushing on one rotating layer under the printed scale. Opposing
+// highlights meet at the pinion and the lacquer falls off at the rehaut.
+function terracottaDial() {
+  const rays = repeat(180, (i) => {
+    const light = Math.cos(((i - 56) * Math.PI) / 180) ** 2;
+    const glint = light ** 7;
+    const red = 111 + 74 * light + 62 * glint;
+    const green = 5 + 13 * light + 61 * glint;
+    const blue = 4 + 5 * light + 43 * glint;
+    const color = [red, green, blue].map(Math.round).join(",");
     return rotate(
       i,
-      `<path d="M0 0L-1.6 -182H1.6Z M0 0L-1.6 182H1.6Z" fill="#020305" opacity="${(shade * 0.84).toFixed(3)}"/>
-      <path d="M0 -182V182" stroke="#e1e2e4" stroke-width=".48" opacity=".045"/>`,
+      `<path d="M0 0L-3.6 -201H3.6Z M0 0L-3.6 201H3.6Z" fill="rgb(${color})"/>
+       <path d="M0 -201V201M-1.2 -201L1.2 201" stroke="#ffe0bf" stroke-width=".35" opacity="${(0.06 + (i * 37 % 13) / 140).toFixed(3)}"/>`,
     );
   });
   return (
-    ring(207, "#101113") +
-    ring(204, "url(#atTrack)") +
-    ring(182, "url(#atGraphite)") +
-    `<g data-sunburst>${brushing}</g>` +
-    teakGrooves() +
-    ring(182, "none", 'stroke="#08090a" stroke-width="1.7"')
+    ring(210, "url(#atRehaut)") +
+    `<g data-sunburst>${rays}</g>` +
+    ring(201, "url(#terracottaLacquer)") +
+    repeat(60, (j) => {
+      if (j % 5 === 0)
+        return rotate(j * 6, `<text y="-185" fill="#fff" font-size="15" font-weight="500" letter-spacing="1">${String(j || 60).padStart(2, "0")}</text>`);
+      if (j === 28 || j === 32) return "";
+      return rotate(j * 6, '<path d="M0 -196V-185" stroke="#f8ede6" stroke-width="1.45"/>');
+    }) +
+    `<g fill="#fff7ee">
+      <text y="-52" font-family="Snell Roundhand,Segoe Script,URW Chancery L,cursive" font-size="20" font-style="italic" textLength="89" lengthAdjust="spacingAndGlyphs">Seamaster</text>
+      <text y="74" font-size="9" letter-spacing="1.4">CO-AXIAL</text>
+      <text y="87" font-size="9" letter-spacing=".35">MASTER CHRONOMETER</text>
+      ${swissMade("aquaOrigin", 194, 12, 6.7, 24)}
+    </g>`
   );
+}
+
+const dateOpening = "M-14 118H14L17 157H-17Z";
+
+function dateFrame() {
+  return `<path d="M-19 112H19L23 164H-23Z" fill="#350904" opacity=".72" transform="translate(1 2)"/>
+    <path d="M-19 112H19L22 162H-22Z" fill="url(#atFacet)" stroke="#4d302a"/>
+    <path d="M-19 112H19L14 118H-14Z" fill="url(#satin)"/>
+    <path d="M-22 162L-17 157H17L22 162Z" fill="url(#edge)"/>
+    <path d="M-19 112L-22 162H22" stroke="#fff" fill="none"/>
+    <path d="${dateOpening}" stroke="#302525" stroke-width="3" fill="none"/>`;
 }
 
 export function aquaDial() {
   return (
-    chamfer("front", 203, 248, 41) +
+    chamfer("front", 200, 248, 41) +
     plane(
       "bezel",
       41,
       ring(252, "url(#atBezel)", 'stroke="#888" stroke-width=".65"') +
-        ring(226, "url(#steel)", 'stroke="#f5f5f5"') +
-        ring(219, "url(#atRehaut)"),
-      211,
+        ring(224, "url(#steel)", 'stroke="#f5f5f5"') +
+        ring(220, "url(#atRehaut)") +
+        ring(213, "none", 'stroke="#332725" stroke-width="11" opacity=".43"'),
+      207,
     ) +
     dateDial(
-      "M-14 130H14L17 166H-17Z",
-      dateRing(
-        "#0b0c0e",
-        'y="158" font-size="26" fill="#eee" transform="scale(.9 1)"',
-      ),
-      teakDial() +
-        repeat(60, (j) =>
-          j === 28 || j === 32
-            ? ""
-            : j % 5
-              ? rotate(
-                  j * 6,
-                  '<path d="M0 -201V-187" stroke="#eee" stroke-width="1.1"/>',
-                )
-              : rotate(
-                  j * 6,
-                  `<text y="-185" fill="#e1e1e1" font-size="17" letter-spacing="1">${String(j || 60).padStart(2, "0")}</text>`,
-                ),
-        ) +
-        `<g fill="#eaeae9">
- <text y="-49" font-family="Snell Roundhand,Segoe Script,URW Chancery L,cursive" font-size="18" font-style="italic" textLength="85" lengthAdjust="spacingAndGlyphs">Seamaster</text>
- <text y="73" font-size="9" letter-spacing="1.4">CO-AXIAL</text>
- <text y="85" font-size="9" letter-spacing=".35">MASTER CHRONOMETER</text>
- ${swissMade("aquaOrigin", 199, 12, 7.5, 25)}</g>
- <path d="M-19 125H19L22 171H-22Z" fill="#222326" stroke="#3b3c3e"/>
- <path d="M-19 125H19L14 130H-14Z" fill="#08090b"/><path d="M-21 170H21L17 166H-17Z" fill="#727376"/>`,
+      dateOpening,
+      dateRing("#f8f6f1", 'y="147" font-size="27" fill="#151414" transform="scale(.81 1)"'),
+      terracottaDial() + dateFrame(),
     ) +
     appliedLogo(
       `<path d="M-12 -88H-9V-87H-6C-16 -96 -10 -108 0 -108S16 -96 6 -87H9V-88H12L11 -84H2V-87C12 -94 8 -105 0 -105S-12 -94 -2 -87V-84H-11Z"/>
@@ -330,9 +297,7 @@ export function aquaPlates() {
     ${screw(132, 41, -29, 12)}${screw(-115, 102, 22, 13)}${jewel(-81, 54, 10)}${jewel(120, 80, 10)}
     ${plate("M-113 116L-96 94Q-57 114 -26 108Q-3 87 20 109L89 98L104 121Q61 140 21 141Q-3 163 -25 140L-92 133Z")}
     ${shock(-2, 125, 21)}${screw(-88, 116, 35, 12)}${screw(83, 117, -23, 12)}
-    ${engraving("BARREL ONE", 351, 156, 3.1, 10, "#942128", true)}
-    ${engraving("BARREL TWO", 59, 165, 3.45, 11, "#a42326", true)}
-    ${engraving("THIRTY-NINE JEWELS", 23, 182, 1.6, 7.8, "#a42326", true)}
+    ${engraving("THIRTY-FIVE JEWELS", 23, 182, 1.6, 7.8, "#a42326", true)}
     ${engraving("SWISS", 276, 179, 2.7, 9, "#a42326", true)}
     ${jewel(-43, -114, 14)}${jewel(37, -123, 14)}${jewel(100, -67, 14)}
     ${jewel(-121, -59, 10)}${jewel(-61, -37, 10)}${jewel(-20, -47, 10)}${jewel(18, -41, 7)}${jewel(12, -61, 7)}
@@ -359,7 +324,7 @@ export function aquaRotor() {
       <path d="M-139 10A139 139 0 0 0 139 10" fill="none" stroke="#64636a" stroke-width="25"/>
       <path d="M-139 10A139 139 0 0 0 139 10" fill="none" stroke="url(#satin)" stroke-width="23"/>
     </g>
-    ${engraving("Ω OMEGA MASTER CO-AXIAL 8900", 180, 151, 5.86, 15, "#901b22", true)}
+    ${engraving("Ω OMEGA MASTER CO-AXIAL 8800", 180, 151, 5.86, 15, "#901b22", true)}
 
     ${ring(33, "url(#bevel)")}${ring(29, "url(#satin)")}
     ${repeat(72, (i) => rotate(5 * i, '<path d="M0 -10V-28" stroke="#5b5960" stroke-opacity=".27" stroke-width=".65"/>'))}

@@ -77,7 +77,7 @@ export function turnCrown(state, model, pixels, capacity, pressed = false) {
     if (state.position === state.outer) {
       state.time += steps * 60;
       if (state.time < 0) state.time += 31 * 86400;
-    } else if (model >= 3) {
+    } else if (model !== 2) {
       // The quickset advances only the calendar on the shared 31-day clock.
       if (steps > 0) state.time += steps * 86400;
     } else shiftHours(state, model, steps);

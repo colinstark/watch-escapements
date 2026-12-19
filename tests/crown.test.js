@@ -74,18 +74,20 @@ for (const model of [1, 2])
       drag([16, 0]);
       assert.equal(s.position, 1);
       drag([0, -14]);
-      assert.equal(s.time, 89990);
+      const firstStep = model === 1 ? 86400 : 3600;
+      assert.equal(s.time, 86390 + firstStep);
       if (model === 2) assert.equal(s.time - s.home, 86390);
       advance(s, 1);
       assert.equal(s.train, 1);
       drag([0, 14]);
-      assert.equal(s.time, 86391);
+      const afterReverse = model === 1 ? 86391 + firstStep : 86391;
+      assert.equal(s.time, afterReverse);
       drag([0, -28]);
       drag([15, 0]);
       assert.equal(s.position, 2);
       advance(s, 10);
       drag([0, -60]);
-      assert.equal(s.time, 94791);
+      assert.equal(s.time, afterReverse + 2 * firstStep + 1200);
       assert.equal(s.train, 1);
       if (model === 2) assert.equal(s.time - s.home, 87591);
       drag([-30, 0]);
@@ -223,7 +225,7 @@ test("Local time and date follow every watch across midnight in both directions"
   assert.equal(tudor.time - tudor.home, 31 * 86400);
   position(aqua, 1);
   turnCrown(aqua, 1, 14);
-  assert.equal(tudor.time, 31 * 86400);
+  assert.equal(tudor.time, 32 * 86400 - 3600);
   assert.equal(speed.time, tudor.time);
   assert.equal(tudor.home, -3600);
 });
@@ -262,7 +264,7 @@ test("seconds hands advance once per beat and wrap at the minute", () => {
   }
 });
 
-for (const model of [3, 4, 5, 6]) {
+for (const model of [1, 3, 4, 5, 6]) {
   test(models[model][1] + " quickset advances the date without disturbing time of day", () => {
     const state = watchStates(models)[model];
     position(state, 1);
