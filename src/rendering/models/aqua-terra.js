@@ -1,5 +1,5 @@
 import { windingCrown } from "../crown.js";
-import { jewel, plate, screw, shock } from "../finishing.js";
+import { jewel, plate, screw as steelScrew, shock, sheen } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import {
   plane,
@@ -274,11 +274,15 @@ export function aquaRim() {
   );
 }
 
+function screw(x, y, angle, radius) {
+  return steelScrew(x, y, angle, radius, "blackScrew");
+}
+
 // The same sweeping finish continues across the bevel of the weight.
 function waveGradient() {
   return gradient("atWave", 100, 18, [
-    [0, "848389"],
-    [28, "bababf"],
+    [0, "606168"],
+    [28, "a8a9b0"],
     [61, "e1e1e1"],
     [85, "f9f9f8"],
     [100, "ffffff"],
@@ -296,8 +300,8 @@ const weight =
   "M-198 9H-97Q-46 9 -34 -10A36 36 0 0 1 34 -10Q46 9 97 9H198A198 198 0 0 1 -198 9Z";
 const rotorProfile =
   weight +
-  "M43 32C34 49 45 63 58 54Q72 44 99 40C115 38 116 21 100 20Q53 15 43 32Z" +
-  "M-43 32C-34 49 -45 63 -58 54Q-72 44 -99 40C-115 38 -116 21 -100 20Q-53 15 -43 32Z";
+  "M32 29Q35 18 98 18Q118 20 99 33Q66 36 45 49Q30 49 32 29Z" +
+  "M-32 29Q-35 18 -98 18Q-118 20 -99 33Q-66 36 -45 49Q-30 49 -32 29Z";
 export function aquaPlates() {
   const bridge =
     "M-188 0A188 188 0 0 1 188 0A188 188 0 0 1 -188 0Z M-2 57a68 65 0 1 0 0 130a68 65 0 1 0 0 -130Z";
@@ -320,6 +324,7 @@ export function aquaPlates() {
       <path d="M-168 38Q-158 -4 -122 -2L-64 4L-38 40L-23 96L-119 118Z" fill="url(#satin)" stroke="#646367" stroke-width="2"/>
       <path d="M-170 119L-99 72L-32 84L25 53L114 66L155 100" fill="none" stroke="#68676b" stroke-width="2"/>
     </g>
+    ${sheen(bridge)}
     ${plate("M-164 44Q-122 17 -70 30L-52 57L-88 85L-75 121L-116 135L-142 109Z")}
     ${plate("M38 31Q79 -2 142 6L177 43Q166 101 115 131L86 103L81 62Z")}
     ${screw(132, 41, -29, 12)}${screw(-115, 102, 22, 13)}${jewel(-81, 54, 10)}${jewel(120, 80, 10)}
@@ -347,6 +352,7 @@ export function aquaRotor() {
     <path d="${rotorProfile}" fill-rule="evenodd" fill="url(#satin)" stroke="#49484c" stroke-width="3"/>
     <g fill-rule="evenodd">
       <path class="rotor-finish" d="${rotorProfile}" fill="url(#weightFinish)"/>
+      ${sheen(rotorProfile)}
       <path class="rotor-outline" d="${rotorProfile}" fill="url(#brushed)" stroke="url(#bevel)" stroke-width="1.8"/>
       <path d="M-183 10A183 183 0 0 0 183 10" fill="none" stroke="url(#satin)" stroke-width="28"/>
       <path d="M-169 10A169 169 0 0 0 169 10" fill="none" stroke="#fff" opacity=".8"/>
@@ -354,9 +360,9 @@ export function aquaRotor() {
       <path d="M-139 10A139 139 0 0 0 139 10" fill="none" stroke="url(#satin)" stroke-width="23"/>
     </g>
     ${engraving("Ω OMEGA MASTER CO-AXIAL 8900", 180, 151, 5.86, 15, "#901b22", true)}
-    ${jewel(-31, 44, 8)}${jewel(31, 44, 8)}
+
     ${ring(33, "url(#bevel)")}${ring(29, "url(#satin)")}
     ${repeat(72, (i) => rotate(5 * i, '<path d="M0 -10V-28" stroke="#5b5960" stroke-opacity=".27" stroke-width=".65"/>'))}
-    ${ring(10, "#19171c", 'stroke="url(#edge)" stroke-width="1.5"')}
+    ${ring(13, "#19171c", 'stroke="url(#edge)" stroke-width="1.5"')}
   </g>`;
 }

@@ -24,14 +24,42 @@ export function finishes() {
       <rect width="34" height="34" fill="url(#geneva)"/>
       <path d="M0 0V34" stroke="#747479" opacity=".32"/>
     </pattern>
+    <linearGradient id="screwHead" x2=".95" y2="1" spreadMethod="reflect">
+      <stop stop-color="#676a71"/><stop offset=".26" stop-color="#f8f9fa"/>
+      <stop offset=".52" stop-color="#999ba0"/><stop offset=".76" stop-color="#f4f4f3"/>
+      <stop offset="1" stop-color="#696a71"/>
+    </linearGradient>
+    <linearGradient id="blueScrew" x2=".42" y2="1">
+      <stop stop-color="#081227"/><stop offset=".48" stop-color="#31569a"/><stop offset="1" stop-color="#050d22"/>
+    </linearGradient>
+    <linearGradient id="blackScrew" x2=".35" y2="1">
+      <stop stop-color="#0e1114"/><stop offset=".43" stop-color="#535862"/>
+      <stop offset=".56" stop-color="#292e36"/><stop offset="1" stop-color="#101217"/>
+    </linearGradient>
+    <linearGradient id="sheen" x2=".82" y2=".64" spreadMethod="reflect">
+      <stop stop-color="#161924" stop-opacity=".16"/>
+      <stop offset=".3" stop-color="#fff" stop-opacity=".02"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity=".34"/>
+      <stop offset=".57" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset=".86" stop-color="#182235" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".05"/>
+    </linearGradient>
   </defs>`;
 }
 
-export function screw(x, y, angle, r = 11) {
+export function sheen(shape) {
+  return `<path d="${shape}" fill="url(#sheen)" fill-rule="evenodd" pointer-events="none"/>`;
+}
+
+export function screw(x, y, angle, r = 11, finish = "steel") {
   return `<g transform="translate(${x} ${y}) scale(${r / 11})">
-    ${ring(11.6, "#39383d")}${ring(10.8, "url(#bevel)")}${ring(9, "url(#steel)", 'stroke="#78767b" stroke-width=".6"')}
+    ${ring(11.6, "#39383d")}${ring(10.8, "url(#bevel)")}${ring(9, `url(#${finish})`, 'stroke="#78767b" stroke-width=".6"')}
     <g transform="rotate(${angle})"><path d="M-9 1.6H9" stroke="white" stroke-width="1.2"/><path d="M-9 0H9" stroke="#27272b" stroke-width="2.1"/></g></g>`;
 }
+export function polishedScrew(x, y, angle, r, finish = "screwHead") {
+  return screw(x, y, angle, r, finish);
+}
+
 export function jewel(x, y, r = 8) {
   return `<g transform="translate(${x} ${y}) scale(${r / 8})">
     ${ring(8.7, "#55515b")}${ring(8, "url(#edge)")}${ring(6.6, "#342330")}${ring(5.8, "url(#bearing)")}

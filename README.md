@@ -38,7 +38,7 @@ Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds, an
 | Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
 | Oris Big Crown Pointer Date Bullseye | 754-1 | Automatic | 4 Hz | 8 steps/s |
 | Longines Conquest | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
-| Longines HydroConquest 39 mm | L888 | Automatic | 3.5 Hz | 7 steps/s |
+| Longines HydroConquest 39 mm | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
 | Grand Seiko Snowflake | 9R65 | Automatic | No balance | Continuous glide |
 
 Each complete oscillation of the balance produces two beats. On the **Balance** or **Escapement** step, slow the escapement to 0.1× to follow the release of each tooth. The watch continues to keep time at its normal rate.
@@ -118,4 +118,4 @@ When editing the artwork, keep SVG IDs unique across both faces. Moving parts su
 
 ## About the simulation
 
-Escapement is an independent educational project. The movement layouts, winding rates, crown actions, and date change are simplified for exploration. The Black Bay Pro uses an illustrative cutaway to show the mechanism behind its solid caseback.
+Escapement is an independent educational project. The movement layouts, winding rates, crown actions, and date change are simplified for exploration. The Black Bay Pro and HydroConquest use illustrative cutaways to show the mechanisms behind their solid casebacks.

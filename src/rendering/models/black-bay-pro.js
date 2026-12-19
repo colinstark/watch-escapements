@@ -1,5 +1,5 @@
 import { windingCrown } from "../crown.js";
-import { jewel, plate, screw, shock } from "../finishing.js";
+import { jewel, plate, polishedScrew as screw, shock, sheen } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
 import { plane, chamfer, dateDial } from "../depth.js";
 import { ring, rotate, repeat, swissMade } from "../svg.js";
@@ -222,18 +222,24 @@ export function tudorPlates() {
     "M13 -170Q108 -168 156 -87L171 -57L181 -42L181 14L73 11Q54 11 55 -20L55 -60Q52 -72 22 -83Q9 -88 9 -106V-158Z";
   const balanceBridge =
     "M-159 1Q-157 -21 -126 -59Q-127 -80 -108 -95L-90 -147L-86 -172L-51 -181Q-51 -126 -79 -78Q-78 -52 -103 -46Q-122 -9 -159 1Z";
-  return `<g class="bb-plates" stroke-linejoin="round">
+  return `<defs>
+    <pattern id="blast" width="13" height="11" patternUnits="userSpaceOnUse">
+      ${repeat(37, (j) => `<circle cx="${(j * 7.38) % 13}" cy="${(j * j * 2.71) % 11}" r=".55" fill="${j % 2 ? "#fff" : "#181a22"}" opacity=".27"/>`)}
+    </pattern>
+  </defs><g class="bb-plates" stroke-linejoin="round">
     ${ring(200, "none", 'stroke="url(#bbPlate)" stroke-width="14"')}
-    ${repeat(170, (j) => rotate((360 * j) / 170, '<path d="M-5 -194L4 -204" stroke="#525259" stroke-width=".75"/>'))}
+    ${repeat(270, (j) => rotate((360 * j) / 270, '<path d="M-5 -192L4 -205" stroke="#525259" stroke-width=".75"/>'))}
     <path d="${plateShape}" fill-rule="evenodd" fill="url(#bbPlate)" stroke="#464549" stroke-width="2"/>
-    <path d="${plateShape}" fill-rule="evenodd" fill="url(#brushed)" opacity=".55"/>
+    <path d="${plateShape}" fill-rule="evenodd" fill="url(#blast)"/>
     ${plate(right, "bbPlate")}
+    <path d="${right}" fill="url(#blast)"/>${sheen(plateShape)}
     <path d="M14 -145A145 145 0 0 1 145 -5M-46 -184L-17 -182L-6 -158L-6 -92M-41 -86Q-4 -87 5 -51M-186 5H-101Q-75 0 -70 -22M55 0L51 44Q46 92 -10 158" fill="none" stroke="#424146" stroke-width="2"/>
     <path d="M12 -143A143 143 0 0 1 143 -5M-185 7H-101Q-73 2 -68 -22" fill="none" stroke="white" opacity=".8"/>
     ${name}
     <g transform="translate(39 -146) rotate(17)" font-size="8.5" fill="#454447" font-weight="bold"><text y="-7">GENEVA</text><text y="3">SWITZERLAND</text></g>
 
-    ${plate(balanceBridge, "bbPlate")}
+    ${plate(balanceBridge, "bbPlate")}${sheen(balanceBridge)}
+    <path d="${balanceBridge}" fill="url(#blast)"/>
     <path d="M-154 -6Q-133 -12 -104 -48M-80 -79Q-58 -120 -54 -175" fill="none" stroke="#fffeff" stroke-width="1.5"/>
     ${shock(-104, -70, 24)}
     ${screw(-188, -10, 52)}${screw(-68, -167, -34)}${screw(-9, -185, 14)}${screw(36, -181, 22)}${screw(183, -44, 67)}${screw(93, -146, 145)}${screw(37, -54, -40)}${screw(-28, 94, 15)}
@@ -245,7 +251,7 @@ export function tudorRotor() {
   const hole = (side) =>
     `M${side * 25} 73Q${side * 19} 67 ${side * 25} 52L${side * 42} 30Q${side * 54} 12 ${side * 82} 12H${side * 121}Q${side * 143} 14 ${side * 132} 31L${side * 43} 77Q${side * 31} 82 ${side * 25} 73Z`;
   const lower =
-    "M0 99Q20 99 40 89L104 55Q134 42 119 72Q97 105 63 111Q0 120 -63 111Q-97 105 -119 72Q-134 42 -104 55L-40 89Q-20 99 0 99Z";
+    "M-102 59Q-91 45 -68 65Q-21 98 30 88Q69 83 99 60Q117 48 110 72Q91 115 24 118Q-62 123 -102 81Q-111 68 -102 59Z";
   const shape =
     "M-162 -3H-70Q-62 -3 -59 -16 A61 61 0 0 1 59 -16Q62 -3 70 -3H162A162 162 0 0 1 -162 -3Z";
   const cut = shape + hole(1) + hole(-1) + lower;
@@ -258,10 +264,11 @@ export function tudorRotor() {
   ])}
 </defs><g id="rotor" class="bb-rotor">
  <path d="M-203 -3H-157A157 157 0 0 0 157 -3H203A203 203 0 0 1 -203 -3Z" fill="url(#bbWeight)" stroke="#333337" stroke-width="1.5"/>
- ${repeat(180, (j) => rotate(j + 0.5, '<path d="M166 0H202" stroke="#fff" opacity=".11" stroke-width=".8"/>'))}
+ ${repeat(180, (j) => rotate(j + 0.5, '<path d="M166 0H202" stroke="#fff" opacity=".25" stroke-width=".9"/>'))}
  <path d="M-175 -3H-158A158 158 0 0 0 158 -3H175A175 175 0 0 1 -175 -3Z" fill="url(#satin)" stroke="#48474a"/>
  <path d="${cut}" transform="translate(0 3)" fill="#141418" opacity=".6" fill-rule="evenodd"/>
  <path class="rotor-body" d="${cut}" fill="url(#satin)" stroke="#76767a" fill-rule="evenodd"/>
+ ${sheen(cut)}
  <path class="rotor-outline" d="${cut}" fill="url(#brushed)" fill-rule="evenodd" stroke="url(#bevel)" stroke-width="1.45"/>
  <path d="M-65 124Q0 111 65 124Q74 128 63 139Q0 175 -63 139Q-74 128 -65 124Z" fill="url(#bbWeight)" stroke="url(#bevel)" stroke-width="1.3"/>
  <text y="142" font-family="Georgia,serif" font-weight="bold" font-size="23" letter-spacing="1" fill="#eeeef0">TUDOR</text>

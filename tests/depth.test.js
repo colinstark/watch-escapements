@@ -125,3 +125,32 @@ test("watch faces are not unconditionally hidden by the base styles", () => {
     /^\.face\s*\{(?:[^}]*;)?\s*(?:visibility:\s*hidden|display:\s*none)/m,
   );
 });
+
+test("Longines watches share the L888.5 bridges and rotor but keep distinct rims", () => {
+  const section = (model, name) =>
+    watch(model).split('class="depth-layer ' + name + '"')[1].split("</svg>")[0];
+  for (const layer of ["plates", "rotor-layer"]) {
+    assert.equal(section(4, layer), section(6, layer));
+    assert.notEqual(section(3, layer), section(6, layer));
+  }
+  assert.match(section(6, "plates"), /fill="url\(#perlage\)"/);
+  assert.match(section(6, "rotor-layer"), />L888\.5</);
+  assert.notEqual(section(4, "caseback-rim"), section(6, "caseback-rim"));
+  assert.match(section(3, "plates"), /fill="url\(#blueScrew\)"/);
+  assert.match(section(3, "automatic-train"), /id="idler"/);
+});
+
+test("automatic movements have separate bridge and rotor reflections", () => {
+  for (const model of [1, 2, 3, 4, 5, 6]) {
+    const html = watch(model);
+    const back = html.split('id="back"')[1];
+    assert.match(back, /fill="url\(#sheen\)"/);
+    assert.match(back, /fill="url\(#rotor-sheen\)"/);
+    const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, ref] of back.matchAll(/url\(#([^)]+)\)/g)) {
+      // Common metal and crystal definitions live on the mounted dial.
+      assert.ok(ids.has(ref),
+        "Missing finish on model " + model + ": " + ref);
+    }
+  }
+});

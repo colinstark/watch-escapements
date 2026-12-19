@@ -4,11 +4,8 @@ import {
   springRotor,
   springRegulator,
 } from "./models/snowflake.js";
-import {
-  calendarRim,
-  calendarPlates,
-  calendarRotor,
-} from "./models/calendar-watches.js";
+import { orisRim, orisPlates, orisRotor } from "./models/oris.js";
+import { longinesRim, longinesPlates, longinesRotor } from "./models/longines.js";
 import { finishes, jewel, plate, screw, shock } from "./finishing.js";
 import { plane, chamfer } from "./depth.js";
 import { tudorPlates, tudorRotor } from "./models/black-bay-pro.js";
@@ -32,6 +29,7 @@ function gear(id, x, y, r, n, spokes = 6, color = gold) {
   });
   const spoke = `M${-2 * arm} 0L${-arm} ${-rim}h${2 * arm}L${2 * arm} 0Z`;
   return `<g transform="translate(${x} ${y})"><g id="${id}" class="wheel" fill="${color}" stroke="${color === gold ? "#88602f" : "#56565a"}" stroke-width=".48">
+    ${spokes ? "" : ring(rim, color)}
     ${repeat(spokes, (i) => rotate((i * 360) / spokes, `<path d="${spoke}"/>`))}
     <path fill-rule="evenodd" d="${teeth}Z M${rim} 0a${rim} ${rim} 0 1 1 ${-2 * rim} 0a${rim} ${rim} 0 1 1 ${2 * rim} 0Z"/>
     ${ring(rim + .6, "none", 'stroke="#fff" stroke-opacity=".65"')}
@@ -86,7 +84,8 @@ function moonwatchRim() {
 
 function movementRim(model) {
   if (model === 5) return springRim();
-  if (model >= 3) return calendarRim(model === 3, model === 6);
+  if (model === 3) return orisRim();
+  if (model === 4 || model === 6) return longinesRim(model === 6);
   return model === 1
     ? aquaRim()
     : model
@@ -114,18 +113,14 @@ function movementRim(model) {
         ring(213, steel)
       : moonwatchRim();
 }
+const rotors = [null, aquaRotor, tudorRotor, orisRotor, longinesRotor, springRotor, longinesRotor];
+const bridges = [null, aquaPlates, tudorPlates, orisPlates, longinesPlates, springPlates, longinesPlates];
+
 // Keep the rotating SVG independent of layers that disappear during a
 // flip or lesson. Scope its paint references without changing control IDs.
 function rotorArtwork(model) {
-  const metals = metalGradients(["steel", "edge", "satin"]);
-  const rotor =
-    model === 5
-      ? springRotor()
-      : model >= 3
-        ? calendarRotor(model === 3, model === 6)
-        : model === 1
-          ? aquaRotor()
-          : tudorRotor();
+  const metals = metalGradients(["steel", "edge", "satin", "gold"]);
+  const rotor = rotors[model]();
   const art = `<defs>${metals}</defs>${finishes()}${rotor}`;
   return art
     .replace(/id="(?!rotor")/g, 'id="rotor-')
@@ -136,8 +131,12 @@ function rotorArtwork(model) {
 export function movement(model) {
   const scale =
     model === 0 ? "scale(.86)" : model === 2 ? "scale(1)" : "scale(.89)";
-  const orientation =
-    model === 0 ? "" : model === 1 ? "scale(-1 1)" : "rotate(125)";
+  const oris = model === 3;
+  const longines = model === 4 || model === 6;
+  const trainAngle = oris ? 169 : longines ? 176 : 125;
+  const orientation = model === 0 ? "" : model === 1 ? "scale(-1 1)" : `rotate(${trainAngle})`;
+  // Centre each staff under its bridge jewel, in unrotated train coordinates.
+  const balanceY = oris ? 105 : longines ? 103 : 125;
   // The bridges and rotors are drawn in case coordinates. Only the gear
   // train needs the extra rotation or reflection for each calibre.
   const layer = (name, height, art, orient = true) =>
@@ -162,7 +161,7 @@ export function movement(model) {
       ? layer(
           "winding",
           5,
-          `<g data-group="winding"><g transform="rotate(${model >= 2 ? 55 : 0})"><path d="M211 0H147" stroke="url(#steel)" stroke-width="17"/>
+          `<g data-group="winding"><g transform="rotate(${model >= 2 ? 180 - trainAngle : 0})"><path d="M211 0H147" stroke="url(#steel)" stroke-width="17"/>
  ${gear("winder", 159, -30, 32, 28, 5, steel)}</g>
  <g transform="translate(80 -100)">${ring(72, "url(#satin)", 'stroke="#554735" stroke-width="4"')}<g id="spring">${spiral(62, 11)}</g></g>
  ${gear("barrel", 80, -100, 70, 60)}${model === 1 ? gear("secondBarrel", -38, -134, 55, 48) : ""}</g>`,
@@ -183,13 +182,13 @@ export function movement(model) {
           : layer(
               "escape",
               12,
-              `<g data-group="escape">${gear("escape", -112, 60, 31, 15, 3)}
+              `<g data-group="escape" transform="translate(0 ${balanceY - 125})">${gear("escape", -112, 60, 31, 15, 3)}
  <g transform="translate(-69 91)"><g id="fork"><path d="M-27 4L-21 -10 0 0 -7 -23 5 -33 M0 0L32 16l11 -2 M32 16l6 10" fill="none" stroke="url(#steel)" stroke-width="8"/>${jewel(0, 0, 7)}</g></g></g>`,
             ) +
             layer(
               "balance",
               16,
-              `<g data-group="balance" transform="translate(2 125)">
+              `<g data-group="balance" transform="translate(2 ${balanceY})">
  ${ring(62, "#414043")}${ring(56, "url(#rhodium)")}
  ${plate("M-49 -20Q-32 -54 8 -49L33 -37Q51 -20 45 4L32 2Q19 -19 3 -8L-26 20Q-36 24 -43 13Z")}
  <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="4.3"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-4 0L-1.6 -63H1.6L4 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
@@ -199,14 +198,16 @@ export function movement(model) {
           14,
           `<g data-group="auto">
  ${model === 5 ? `<g id="lever"><path d="M66 -41L6 -11Q-16 0 6 11L66 59L72 50L17 0L72 -33Z" fill="url(#steel)" stroke="#46464a"/>${screw(0, 0, 45, 9)}</g>` : gear("reverser", 0, -2, 32, 28, 5, steel)}
- ${gear("reduction", 80, 9, 47, 40)}
+ ${oris ? gear("reduction", -110, 29, 34, 41) + gear("idler", -56, 70, 32, 38)
+     : longines ? gear("reduction", -94, -4, 24, 35, 0)
+     : gear("reduction", 80, 9, 47, 40)}
  ${model === 2 ? gear("zone", -69, 12, 35, 30) : ""}
  </g>`,
         ) +
         layer(
           "plates",
           22,
-          `<g data-group="auto">${model === 5 ? springPlates() : model >= 3 ? calendarPlates(model === 3) : model === 1 ? aquaPlates() : tudorPlates()}</g>`,
+          `<g data-group="auto">${bridges[model]()}</g>`,
           false,
         ) +
         layer(

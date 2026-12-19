@@ -269,6 +269,7 @@ function paintMovement(t, e) {
     turn("winder", -2 * wind);
     turn("spring", wind);
     if (i) turn("reduction", wind * 2);
+    if (parts.idler) turn("idler", -wind * 2 * 41 / 38);
   }
   if (i) {
     if (angle !== lastRotor) {
@@ -326,7 +327,7 @@ function showSide(reverse) {
     );
   $("#flip").innerHTML =
     icon("flip") +
-    (back ? "View dial" : i === 2 ? "View cutaway" : "Flip watch");
+    (back ? "View dial" : i === 2 || i === 6 ? "View cutaway" : "Flip watch");
   const focus = topic || (s.running ? "chrono" : "");
   document.querySelectorAll("[data-group]").forEach((g) => {
     const active = g.dataset.group === focus;

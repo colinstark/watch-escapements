@@ -88,6 +88,10 @@ export function watchTilt(object, wake = () => {}) {
       rays: face.querySelector("[data-sunburst]"),
       ceramic: face.querySelector("#hydroCeramic"),
       metal: face.querySelector("#atBezel, #bbRing, #conquestPolish, #gsMirror, #hydroSteel"),
+      // Move specular bands without moving the machining patterns.
+      movement: face.querySelectorAll(
+        "#back:not(.moon-movement) :is(#sheen, #bevel, #bearing, #screwHead, #rotor-screwHead, #blueScrew, #blackScrew, #rotor-sheen, #rotor-counterweight, #rotor-bevel, #rotor-bearing, #rotor-bbWeight)",
+      ),
       polish: face.querySelectorAll(
         "#logoPolish, #indexPolish, #handPolish, [data-hand-polish]",
       ),
@@ -162,12 +166,14 @@ export function watchTilt(object, wake = () => {}) {
         layer.rays?.removeAttribute("transform");
         layer.ceramic?.removeAttribute("gradientTransform");
         layer.metal?.removeAttribute("gradientTransform");
+        for (const gradient of layer.movement)
+          gradient.removeAttribute("gradientTransform");
         for (const gradient of layer.polish)
           gradient.removeAttribute("gradientTransform");
       }
       return;
     }
-    const { shadow, reflection, polish, rim, shade, rays, metal, ceramic } =
+    const { shadow, reflection, polish, movement, rim, shade, rays, metal, ceramic } =
       layers[back ? 1 : 0];
     // Keep the bezel glint subtle without damping the dial’s sunburst.
     const sweep = x * 38 + y * 24;
@@ -185,6 +191,10 @@ export function watchTilt(object, wake = () => {}) {
     // The Snowflake mirror gradient belongs to the applied indices.
     const angleOfMetal = metal?.id === "gsMirror" ? sweep : rimAngle;
     metal?.setAttribute("gradientTransform", `rotate(${angleOfMetal * 0.4} .5 .5)`);
+    if (back) {
+      const shine = `translate(${x * 0.16} ${y * 0.14}) rotate(${rimAngle} .5 .5)`;
+      for (const gradient of movement) gradient.setAttribute("gradientTransform", shine);
+    }
     const shift = `translate(${x * 0.36} ${y * 0.28})`;
     for (const gradient of polish)
       gradient.setAttribute("gradientTransform", shift);
