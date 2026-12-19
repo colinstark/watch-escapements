@@ -1,3 +1,4 @@
+import { lugs } from "../lugs.js";
 import { longinesLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import { appliedLogo, chamfer, dateDial, handPlane, plane, polishedIndices } from "../depth.js";
@@ -5,14 +6,22 @@ import { repeat, ring, rotate } from "../svg.js";
 import { dateRing } from "../../mechanics/calendar.js";
 
 const lume = "#fbfbfb";
+// One broad highlight keeps the short counterweight from looking striped.
+const satinStops = `
+  <stop stop-color="#78838f"/>
+  <stop offset=".26" stop-color="#bdc6cf"/>
+  <stop offset=".52" stop-color="#f9fbfd"/>
+  <stop offset=".76" stop-color="#c5cdd6"/>
+  <stop offset="1" stop-color="#818c99"/>`;
 
-export function hydroCase() {
+export function hydroCase(rear) {
   return (
-    repeat(4, (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i < 2 ? 1 : -1})">
-      <path d="M128 -193V-277L165 -270L216 -119Z" fill="url(#steel)" stroke="#67686b"/>
-      <path d="M128 -277L165 -270L211 -143L193 -159L156 -262Z" fill="url(#edge)"/>
-      <path d="M128 -277L156 -262L193 -159" stroke="#fff" fill="none"/>
-    </g>`) +
+    lugs({
+      body: "M128 -193V-277L165 -270L216 -119Z",
+      facet: "M128 -277L165 -270L216 -119L193 -159L156 -262Z",
+      ridge: "M128 -277L156 -262L193 -159",
+      tip: "M129 -276L164 -269",
+    }, rear) +
     ring(249, "url(#steel)") +
     repeat(2, (i) => `<g transform="scale(1 ${i ? -1 : 1})">
       <path d="M213 -137Q232 -93 274 -77L282 -46L261 -37H233Z" fill="url(#steel)" stroke="#62646b"/>
@@ -60,7 +69,7 @@ function knurling() {
   </defs>
   ${ring(252, "url(#hydroSteel)", 'clip-path="url(#hydroGrip)"')}
   <g id="bezelGrooves">${repeat(40, (i) => rotate(i * 9,
-    '<path d="M-12 -250Q0 -239 12 -250" transform="rotate(4.5)" fill="none" stroke="#171e28" stroke-opacity=".4" stroke-width="1.2"/>'))}</g>`;
+    '<path d="M-12 -250Q0 -239 12 -250" transform="rotate(4.5)" fill="none" stroke="#1a1a1c" stroke-opacity=".4" stroke-width="1.2"/>'))}</g>`;
 }
 
 function bezel() {
@@ -71,27 +80,27 @@ function bezel() {
       return rotate(m * 6, '<path d="M-2.7 -231H2.7V-197H-2.7Z"/>');
     if (m > 15 || m === 9 || m === 11) return "";
     const length = m === 1 ? 8 : 16;
-    return rotate(m * 6, `<path d="M0 -197v-${length}" stroke="#eef3fc" stroke-width="2.4"/>`);
+    return rotate(m * 6, `<path d="M0 -197v-${length}" stroke="#f4f4f5" stroke-width="2.4"/>`);
   });
   return plane(
     "bezel",
     41,
     `<defs>
       <linearGradient id="hydroCeramic" x2=".82" y2=".95">
-        <stop stop-color="#08172c"/><stop offset=".18" stop-color="#1f3954"/>
-        <stop offset=".23" stop-color="#7795b4"/><stop offset=".34" stop-color="#122842"/>
-        <stop offset=".52" stop-color="#061629"/><stop offset=".80" stop-color="#08182c"/>
-        <stop offset=".94" stop-color="#3f5b77"/><stop offset="1" stop-color="#0c2136"/>
+        <stop stop-color="#0c0c0e"/><stop offset=".18" stop-color="#303033"/>
+        <stop offset=".23" stop-color="#828286"/><stop offset=".34" stop-color="#1d1d20"/>
+        <stop offset=".52" stop-color="#060608"/><stop offset=".80" stop-color="#0c0c0d"/>
+        <stop offset=".94" stop-color="#48484b"/><stop offset="1" stop-color="#141416"/>
       </linearGradient>
     </defs>
     ${knurling()}
-    ${ring(240, "url(#hydroCeramic)", 'stroke="#081224" stroke-width="2"')}
+    ${ring(240, "url(#hydroCeramic)", 'stroke="#090909" stroke-width="2"')}
     <g id="bezelScale" fill="#f7f8fb">${scale}
       <path d="M-32 -232H32L0 -201Z"/>
       <circle cy="-220" r="11.5" fill="url(#edge)" stroke="#757c86"/>
       <circle cy="-220" r="8" fill="${lume}"/>
     </g>
-    ${ring(192, "url(#edge)", 'stroke="#061227" stroke-width="2"')}
+    ${ring(192, "url(#edge)", 'stroke="#080808" stroke-width="2"')}
     <circle id="bezelControl" class="grip" r="220" fill="none" stroke="transparent"
       stroke-width="60" role="button" tabindex="0" aria-label="Turn bezel counterclockwise one click">
       <title>Drag counterclockwise or tap for one click</title>
@@ -115,7 +124,7 @@ function marker(hour) {
   }
   return {
     body,
-    art: `<path d="${body}" transform="translate(1 2)" fill="#010d20"/>
+    art: `<path d="${body}" transform="translate(1 2)" fill="#000000"/>
       <path d="${body}" fill="url(#edge)" stroke="#757b84" stroke-linejoin="round"/>`,
     lume: `<path d="${insert}" fill="${lume}" stroke="#c3c6c9" stroke-width=".6"/>`,
   };
@@ -159,16 +168,16 @@ function print(label, y, width, height = 5.2) {
     return path;
   }).join("");
   return `<g aria-label="${label}" transform="translate(${-width / 2} ${y}) scale(${width / (x - 3)} ${height / 8})"
-    fill="none" stroke="#f8faff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="square">${paths}</g>`;
+    fill="none" stroke="#fafafa" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="square">${paths}</g>`;
 }
 
 function hand(name, height, shape, insert) {
   return handPlane(name + "-hand", height, `<g id="${name}">
-    <path d="${shape}" transform="translate(2 4)" fill="#010718" opacity=".8"/>
+    <path d="${shape}" transform="translate(2 4)" fill="#000000" opacity=".8"/>
     <path d="${shape}" fill="url(#handPolish)" stroke="#c3c6c8"/>
     <path d="${shape}" fill="#f3f5f8" opacity=".48"/>
     <path d="${insert}" fill="${lume}" stroke="#96999d" stroke-width=".8"/>
-  </g>`);
+  </g>`, name === "minute" ? satinStops : undefined);
 }
 
 export function hydroDial() {
@@ -177,22 +186,22 @@ export function hydroDial() {
     bezel() +
     dateDial(
       "M100 -13H135V13H100Z",
-      dateRing("#fcfcfa", 'x="117.5" y="9" font-size="25" fill="#101321"'),
+      dateRing("#fcfcfa", 'x="117.5" y="9" font-size="25" fill="#121214"'),
       `<defs>
-        <linearGradient id="deepBlue" x2=".49" y2=".88">
-          <stop stop-color="#637e9a"/><stop offset=".29" stop-color="#2a4767"/>
-          <stop offset=".6" stop-color="#091f39"/><stop offset="1" stop-color="#04152d"/>
+        <linearGradient id="blackLacquer" x2=".49" y2=".88">
+          <stop stop-color="#454548"/><stop offset=".29" stop-color="#202023"/>
+          <stop offset=".6" stop-color="#09090b"/><stop offset="1" stop-color="#030304"/>
         </linearGradient>
       </defs>
-      ${ring(190, "url(#deepBlue)")}
+      ${ring(190, "url(#blackLacquer)")}
       ${repeat(60, (i) => rotate(i * 6,
-        `<path d="M0 -173v12" stroke="#f4f6ff" stroke-width="${i % 5 ? 2 : 5.5}"/>`))}
+        `<path d="M0 -173v12" stroke="#f7f7f8" stroke-width="${i % 5 ? 2 : 5.5}"/>`))}
       ${print("HYDROCONQUEST", 60, 106)}
       ${print("AUTOMATIC", 71, 66)}
       ${print("30bar (300meter)", 82, 96)}
       ${rotate(12, print("SWISS", 151, 28, 4.5))}
       ${rotate(-12, print("MADE", 151, 25, 4.5))}
-      <rect x="94" y="-19" width="47" height="38" fill="#06162d" stroke="#f7f8fb" stroke-width="1.8"/>
+      <rect x="94" y="-19" width="47" height="38" fill="#0a0a0b" stroke="#f7f8fb" stroke-width="1.8"/>
       <rect x="99" y="-14" width="37" height="28" rx="3" fill="url(#edge)"/>`,
     ) +
     plane("applied-markers", 12, polishedIndices(marker)) +
@@ -208,6 +217,6 @@ export function hydroDial() {
       <circle cy="-106" r="9" fill="${lume}" stroke="url(#handPolish)" stroke-width="3"/>
       <path d="M-6 0V43L0 48L6 43V0Z" fill="url(#handPolish)"/>
       ${ring(9, "url(#handPolish)")}${ring(4, "#a2a5ab")}${ring(2, "#252937")}
-    </g>`)
+    </g>`, satinStops)
   );
 }

@@ -1,3 +1,4 @@
+import { lugs } from "../lugs.js";
 import { windingCrown } from "../crown.js";
 import { plane, handPlane, chamfer, dateDial, appliedLogo } from "../depth.js";
 import { ring, rotate, repeat, handPolish } from "../svg.js";
@@ -8,18 +9,23 @@ const steel = "url(#steel)";
 const edge = "url(#edge)";
 const blue = "#12336c";
 
+// A broad, muted highlight keeps the small steel details legible on white.
+const satinStops = `
+  <stop stop-color="#606979"/>
+  <stop offset=".28" stop-color="#929caa"/>
+  <stop offset=".54" stop-color="#dce1e7"/>
+  <stop offset=".8" stop-color="#a1aab5"/>
+  <stop offset="1" stop-color="#697180"/>`;
+
 export function snowCase(rear) {
   return (
-    repeat(
-      4,
-      (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i < 2 ? 1 : -1})">
-    <path d="M124 -192V-282L164 -273Q220 -173 243 -68Z" fill="${steel}" stroke="#66686c"/>
-    <path d="M155 -275L164 -273Q220 -173 243 -68L168 -175Z" fill="${edge}" stroke="#66686c" stroke-width=".8"/>
-    <path d="M155 -275L168 -175" stroke="#fff" stroke-width="1.2"/>
-    <path d="M124 -282L164 -273 163 -271 124 -280Z" fill="${i < 2 ? "#fff" : "#85878b"}"/>
-    <path d="M124 -192V-282L164 -273" fill="none" stroke="#66686c" stroke-linejoin="round"/>
-    </g>`,
-    ) +
+    lugs({
+      body: "M124 -192V-282L164 -273Q220 -173 243 -68Z",
+      facet: "M155 -275L164 -273Q220 -173 243 -68L168 -175Z",
+      ridge: "M155 -275L168 -175",
+      tip: "M125 -281L163 -272",
+      grain: .1,
+    }, rear) +
     ring(251, steel) +
     windingCrown("snowflake") +
     ring(rear ? 243 : 249, edge)
@@ -124,7 +130,7 @@ function reserve() {
 
 function reserveHand() {
   return `<g transform="translate(-44 78)">
-    <g id="reserve"><path d="M-3 0L-1.6 -61H1.6L3 0Z" fill="url(#handPolish)" stroke="#505159" stroke-width=".7"/>${ring(9, edge)}${ring(7.5, "url(#handPolish)", 'stroke="#777" stroke-width=".6"')}</g>
+    <g id="reserve"><path d="M-3 0L-1.6 -61H1.6L3 0Z" fill="url(#handPolish)" stroke="#505159" stroke-width=".7"/>${ring(9, "#818995")}${ring(7.5, "url(#handPolish)", 'stroke="#d6dae0" stroke-width=".6"')}</g>
     </g>`;
 }
 
@@ -135,7 +141,7 @@ function dauphine(length, width) {
     <path d="${shape}" fill="#242936" stroke="#555961" stroke-width=".7"/>
     <path d="M0 37L-${width} -16L0 -${length}Z" fill="#fff"/>
     <path d="M0 27L-${inset} -16L0 -${length - 35}L${inset} -16Z" fill="#c6ccd4"/>
-    ${handPolish(shape, 0.65)}`;
+    ${handPolish(shape, 0.48)}`;
 }
 
 export function snowDial() {
@@ -169,17 +175,19 @@ export function snowDial() {
         `<g aria-label="Grand Seiko" transform="translate(0 -83) scale(.71 .71)" fill="#17181a" fill-rule="evenodd">${wordmark}</g>
     <text y="113" fill="${blue}" font-weight="bold" font-size="11" letter-spacing=".4">SPRING DRIVE</text>`,
     ) +
-    handPlane("reserve-hand", 10, reserveHand()) +
+    handPlane("reserve-hand", 10, reserveHand(), satinStops) +
     plane("applied-markers", 12, snowIndices(aperture)) +
     appliedLogo(
       `<g aria-label="GS" transform="translate(0 -116) scale(1.17 1.32)" fill-rule="evenodd" stroke="#525762" stroke-width=".38">${monogram}</g>`,
+      satinStops,
     ) +
-    handPlane("hour-hand", 16, `<g id="hour">${dauphine(129, 13)}</g>`) +
-    handPlane("minute-hand", 20, `<g id="minute">${dauphine(190, 8)}</g>`) +
+    handPlane("hour-hand", 16, `<g id="hour">${dauphine(129, 13)}</g>`, satinStops) +
+    handPlane("minute-hand", 20, `<g id="minute">${dauphine(190, 8)}</g>`, satinStops) +
     handPlane(
       "seconds-hand",
       24,
-      `<g id="seconds"><path d="${seconds}" fill="#103b87" stroke="#08255b"/>${handPolish(seconds, 0.26)}${ring(8, blue)}${ring(5, "url(#handPolish)")}</g>`,
+      `<g id="seconds"><path d="${seconds}" fill="#103b87" stroke="#08255b"/>${handPolish(seconds, 0.18)}${ring(8, blue)}${ring(5, "url(#handPolish)")}</g>`,
+      satinStops,
     )
   );
 }

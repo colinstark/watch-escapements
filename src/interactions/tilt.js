@@ -88,6 +88,10 @@ export function watchTilt(object, wake = () => {}) {
       rays: face.querySelector("[data-sunburst]"),
       insertFinish: face.querySelector("#hydroCeramic") ?? face.querySelector("#aluminium"),
       metal: face.querySelector("#atBezel, #bbRing, #conquestPolish, #gsMirror, #hydroSteel"),
+      lugs: Array.from(face.querySelectorAll("[data-lug]"), gradient => {
+        const [sx, sy] = gradient.dataset.lug.split(" ").map(Number);
+        return { gradient, sx, sy };
+      }),
       // Move specular bands without moving the machining patterns.
       movement: face.querySelectorAll(
         "#back:not(.moon-movement) :is(#sheen, #bevel, #bearing, #screwHead, #rotor-screwHead, #blueScrew, #blackScrew, #rotor-sheen, #rotor-counterweight, #rotor-bevel, #rotor-bearing, #rotor-bbWeight)",
@@ -166,6 +170,8 @@ export function watchTilt(object, wake = () => {}) {
         layer.rays?.removeAttribute("transform");
         layer.insertFinish?.removeAttribute("gradientTransform");
         layer.metal?.removeAttribute("gradientTransform");
+        for (const { gradient } of layer.lugs)
+          gradient.removeAttribute("gradientTransform");
         for (const gradient of layer.movement)
           gradient.removeAttribute("gradientTransform");
         for (const gradient of layer.polish)
@@ -173,7 +179,7 @@ export function watchTilt(object, wake = () => {}) {
       }
       return;
     }
-    const { shadow, reflection, polish, movement, rim, shade, rays, metal, insertFinish } =
+    const { shadow, reflection, polish, movement, rim, shade, rays, metal, insertFinish, lugs } =
       layers[back ? 1 : 0];
     // Keep the bezel glint subtle without damping the dial’s sunburst.
     const sweep = x * 38 + y * 24;
@@ -188,6 +194,11 @@ export function watchTilt(object, wake = () => {}) {
       "gradientTransform",
       `rotate(${rimAngle * 2} .5 .5) translate(${x * 0.06} ${y * 0.06})`,
     );
+    for (const { gradient, sx, sy } of lugs) {
+      // Transform the light into the local axes of each mirrored lug.
+      gradient.setAttribute("gradientTransform",
+        `translate(${sx * x * 24} ${sy * y * 30}) rotate(${sx * x * 9} 150 -240)`);
+    }
     // The Snowflake mirror gradient belongs to the applied indices.
     const angleOfMetal = metal?.id === "gsMirror" ? sweep : rimAngle;
     metal?.setAttribute("gradientTransform", `rotate(${angleOfMetal * 0.4} .5 .5)`);

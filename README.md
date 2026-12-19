@@ -73,7 +73,7 @@ Watch the blue seconds hand glide, then open **Glide wheel** and slow the moveme
 | Action | Mouse or touch |
 | --- | --- |
 | Turn the Black Bay 54 bezel | Drag counterclockwise or tap for one of 60 clicks. With the bezel focused, press Enter or Space. |
-| Turn the HydroConquest bezel | Drag the blue ring counterclockwise or tap for one of 120 clicks. With the bezel focused, press Enter or Space. |
+| Turn the HydroConquest bezel | Drag the black ring counterclockwise or tap for one of 120 clicks. With the bezel focused, press Enter or Space. |
 | Flip the watch | Drag the dial sideways past 10° or use the flip button. |
 | Zoom | Scroll or pinch over the watch, or use the − and + buttons. |
 | Move the crown | Tap to cycle through positions. Drag away from the case to pull it out or toward the case to push it in. This works from either face. |

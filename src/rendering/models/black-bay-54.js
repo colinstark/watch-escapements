@@ -5,6 +5,12 @@ import { repeat, ring, rotate, swissMade } from "../svg.js";
 
 const lume = "#f7f3d9";
 const gilt = "#c99058";
+const satinGiltStops = `
+  <stop stop-color="#a36a40"/>
+  <stop offset=".26" stop-color="${gilt}"/>
+  <stop offset=".52" stop-color="#f6dbaf"/>
+  <stop offset=".76" stop-color="#dca873"/>
+  <stop offset="1" stop-color="#a97045"/>`;
 const giltStops = `
   <stop stop-color="#89542e"/><stop offset=".16" stop-color="#d69f6a"/>
   <stop offset=".23" stop-color="#ffebc1"/><stop offset=".33" stop-color="#f2d5a2"/>
@@ -111,7 +117,7 @@ function hand(name, z, outline, insert) {
     <path d="${outline}" fill="none" stroke="#fff1ce" stroke-width=".55"/>
     <path d="${insert}" fill="${lume}" stroke="#ad8e6e" stroke-width="1"/>
     ${ring(name === "hour" ? 18 : 15, "url(#handPolish)", 'stroke="#89542e"')}
-  </g>`, giltStops);
+  </g>`, name === "minute" ? satinGiltStops : giltStops);
 }
 
 export function blackBay54Dial() {
@@ -154,7 +160,7 @@ export function blackBay54Dial() {
       <circle cy="61" r="7" fill="url(#handPolish)"/>
       <circle cy="-96" r="9" stroke="url(#handPolish)" stroke-width="3" fill="${lume}"/>
       ${ring(10, "url(#handPolish)")}${ring(3, "url(#edge)")}
-    </g>`, giltStops);
+    </g>`, satinGiltStops);
 }
 
 function recessedScrew(x, y, angle, r = 10) {

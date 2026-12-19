@@ -59,8 +59,8 @@ export const models = [
     "L888.5",
     72,
     3.5,
-    "Drag the blue bezel counterclockwise until its triangle lines up with the minute hand. Read elapsed minutes on the bezel. Tap for a single click, or flip the 39 mm watch for a cutaway view.",
-    "L3.779.4.96.6",
+    "Drag the black bezel counterclockwise until its triangle lines up with the minute hand. Read elapsed minutes on the bezel. Tap for a single click, or flip the 39 mm watch for a cutaway view.",
+    "L3.779.4.56.6",
   ],
   [
     "Tudor",

@@ -87,17 +87,20 @@ export function polishedIndices(marker) {
   ${inserts}`;
 }
 
-export function appliedLogo(art) {
+const logoStops = `
+        <stop stop-color="#a1a5ac"/><stop offset=".18" stop-color="#fff"/>
+        <stop offset=".36" stop-color="#c5c8ca"/><stop offset=".44" stop-color="#fff"/>
+        <stop offset=".6" stop-color="#fff"/><stop offset=".72" stop-color="#94999e"/>
+        <stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#bfc2c6"/>`;
+
+export function appliedLogo(art, stops = logoStops) {
   return plane(
     "applied-logo",
     13,
     `
     <defs>
       <linearGradient id="logoPolish" x1="0" y1=".3" x2="1" y2=".7">
-        <stop stop-color="#a1a5ac"/><stop offset=".18" stop-color="#fff"/>
-        <stop offset=".36" stop-color="#c5c8ca"/><stop offset=".44" stop-color="#fff"/>
-        <stop offset=".6" stop-color="#fff"/><stop offset=".72" stop-color="#94999e"/>
-        <stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#bfc2c6"/>
+        ${stops}
       </linearGradient>
       <g id="logoFace">${art}</g>
     </defs>

@@ -1,3 +1,4 @@
+import { lugs } from "../lugs.js";
 import { longinesLogo, orisLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import {
@@ -16,17 +17,15 @@ const edge = "url(#edge)";
 const lip = "url(#lip)";
 
 export function calendarCase(rear, oris) {
-  const lugs = repeat(
-    4,
-    (i) => `<g transform="scale(${i % 2 ? -1 : 1} ${i < 2 ? 1 : -1})">
-    <path d="M126 -196V-278L161 -272Q170 -270 177 -244L239 -66Z" fill="${steel}" stroke="#737370"/>
-    <path d="M126 -278L156 -272.86Q175 -248 190 -153L126 -196Z" fill="${oris ? steel : edge}" stroke="#868688" stroke-width=".8"/>
-    <path d="M156 -272.86Q175 -248 190 -153" stroke="white" fill="none"/>
-    <path d="M126 -278L161 -272Q170 -270 177 -244Q169 -268 160 -270L126 -276Z" fill="${i < 2 ? "#fff" : "#89898a"}"/>
-    <path d="M126 -196V-278L161 -272Q170 -270 177 -244" fill="none" stroke="#737370" stroke-linejoin="round"/></g>`,
-  );
   return (
-    lugs +
+    lugs({
+      body: "M126 -196V-278L161 -272Q170 -270 177 -244L239 -66Z",
+      facet: "M156 -273L161 -272Q170 -270 177 -244L239 -66L190 -153Q175 -248 156 -273Z",
+      ridge: "M156 -273Q175 -248 190 -153",
+      tip: "M127 -277L156 -272",
+      polished: !oris,
+      grain: oris ? .16 : .055,
+    }, rear) +
     ring(252, edge) +
     (oris
       ? ""

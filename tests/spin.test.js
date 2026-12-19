@@ -170,10 +170,14 @@ async function setupTilt(t) {
       setAttribute(key, value) { this[key] = value; },
       removeAttribute(key) { delete this[key]; },
     };
+    const lugs = ["1 1", "-1 1", "1 -1", "-1 -1"].map(lug => ({
+      ...rays, dataset: { lug },
+    }));
     const ceramic = { ...rays };
     const steel = { ...rays, id: "hydroSteel" };
     return {
       steel,
+      lugs,
       ceramic,
       reflection,
       shadow,
@@ -181,11 +185,13 @@ async function setupTilt(t) {
       rim,
       shade,
       rays,
-      querySelectorAll: () =>
-        gradients.map((attributes) => ({
+      querySelectorAll(selector) {
+        if (selector === "[data-lug]") return lugs;
+        return gradients.map((attributes) => ({
           setAttribute: (name, value) => attributes.set(name, value),
           removeAttribute: (name) => attributes.delete(name),
-        })),
+        }));
+      },
       querySelector: (selector) =>
         selector.includes("#hydroSteel") ? steel : ({
           "#hydroCeramic": ceramic,
@@ -246,6 +252,23 @@ test("grip drags keep tilt live and release at the same perspective", async (t) 
   window.dispatchEvent(pointer("pointerup", 100, 0));
   tilt.update(816, 1, false, false);
   assert.equal(watch.style.rotate, beforeRelease);
+});
+
+test("tilt mirrors the light across lug axes and clears it on a flip", async (t) => {
+  const { scene, tilt, faces } = await setupTilt(t);
+  scene.dispatchEvent(
+    Object.assign(new Event("pointermove"), { clientX: 310, clientY: 300 }),
+  );
+  tilt.update(16, 1, false, false);
+  const transforms = face => face.lugs.map(lug => lug.gradientTransform);
+  const [right, left, lowerRight, lowerLeft] = transforms(faces[0]);
+  assert.match(right, /^translate\([\d.]+ [\d.]+\)/);
+  assert.match(left, /^translate\(-[\d.]+ [\d.]+\)/);
+  assert.match(lowerRight, /^translate\([\d.]+ -[\d.]+\)/);
+  assert.match(lowerLeft, /^translate\(-[\d.]+ -[\d.]+\)/);
+  assert.ok(transforms(faces[1]).every(value => value === undefined));
+  tilt.update(32, 1, true, true);
+  assert.ok(transforms(faces[0]).every(value => value === undefined));
 });
 
 test("tilt updates logo, index and hand finishes together and resets them on flip", async (t) => {
