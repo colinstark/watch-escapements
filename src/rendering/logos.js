@@ -10,11 +10,9 @@ export function omegaLogo(y, scale = 1) {
   </g>`;
 }
 
-export function longinesLogo(y, wingOffset = 21) {
+export function longinesWordmark(y) {
   const n = "M0 0H3.5L11 7.7V1.2H9V0H14V1.2H12.5V11.2H11L3 3V9.8H5V11H0V9.8H1.5V1.2H0Z";
-  const wing = `<path d="M4 -5L7 -6.5H39Q36 -3 32 -3L30 -1H25L22 1H17L14 3H10L8 4H4Z"/>
-    <path d="M27 -4H33M18 -2H24M9 0H15" stroke="#222630" stroke-width=".85" stroke-linecap="round"/>`;
-  return `<g aria-label="LONGINES" transform="translate(0 ${y})" fill-rule="evenodd">
+  return `<g aria-label="LONGINES" fill="#fff" transform="translate(0 ${y})" fill-rule="evenodd">
     <g transform="translate(-51.5 0)">
       <path d="M0 0H6V1.2H4V9.8H9L10 7H11V11H0V9.8H1.5V1.2H0Z"/>
       <path transform="translate(19 5.5)" d="M-6.5 0A6.5 5.7 0 1 0 6.5 0A6.5 5.7 0 1 0 -6.5 0M-4 0A4 4.5 0 1 0 4 0A4 4.5 0 1 0 -4 0"/>
@@ -25,11 +23,16 @@ export function longinesLogo(y, wingOffset = 21) {
       <path transform="translate(80 0)" d="M0 0H11V3.5H10L9 1.2H4V4.9H7V3.5H8V7.5H7V6.1H4V9.8H9L10 7.5H11V11H0V9.8H1.5V1.2H0Z"/>
       <path transform="translate(93 0)" d="M9 0V3.5H8C6 0 1.5 1 1.5 2.5C1.5 4.5 10 3.5 10 7.8Q10 12.5 1 10.5L0 11V7H1C2 10.5 8 10.7 8 8.5C8 6 0 7.5 0 3Q0 -1 8 .6Z"/>
     </g>
-    <g transform="translate(0 ${wingOffset})">
-      ${wing}<g transform="scale(-1 1)">${wing}</g>
-      <path d="M-5 -6H5V7H-5Z"/>
-      <path d="M-3.5 -4.8H3.5L-3.5 5.8H3.5Z" fill="none" stroke="#191d25" stroke-width="1.2" stroke-linejoin="round"/>
-    </g>
+  </g>`;
+}
+
+export function wingedHourglass(y) {
+  const wing = `<path d="M4 -5L7 -6.5H39Q36 -3 32 -3L30 -1H25L22 1H17L14 3H10L8 4H4Z"/>
+    <path d="M27 -4H33M18 -2H24M9 0H15" stroke="#222630" stroke-width=".85" stroke-linecap="round"/>`;
+  return `<g transform="translate(0 ${y})">
+    ${wing}<g transform="scale(-1 1)">${wing}</g>
+    <path d="M-5 -6H5V7H-5Z"/>
+    <path d="M-3.5 -4.8H3.5L-3.5 5.8H3.5Z" fill="none" stroke="#191d25" stroke-width="1.2" stroke-linejoin="round"/>
   </g>`;
 }
 

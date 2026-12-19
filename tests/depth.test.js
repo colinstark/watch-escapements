@@ -186,3 +186,13 @@ test("Black Bay 54 keeps moving gilt reflections local to each SVG", () => {
     assert.match(svg, /stop-color="#c99058"/);
   }
 });
+
+test("Longines lettering is printed on the dial while the hourglass is applied", () => {
+  for (const model of [4, 6]) {
+    const html = watch(model);
+    const layer = name => html.split(`class="depth-layer ${name}"`)[1].split("</svg>")[0];
+    assert.match(layer("dial-surface"), /aria-label="LONGINES" fill="#fff"/);
+    assert.doesNotMatch(layer("applied-logo"), /aria-label="LONGINES"/);
+    assert.match(layer("applied-logo"), /fill="url\(#logoPolish\)"/);
+  }
+});

@@ -1,5 +1,5 @@
 import { lugs } from "../lugs.js";
-import { longinesLogo, orisLogo } from "../logos.js";
+import { longinesWordmark, wingedHourglass, orisLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import {
   plane,
@@ -260,9 +260,9 @@ export function calendarDial(oris) {
             "#071d34",
             'y="147" font-size="29" fill="#f5f7fa" transform="scale(.78 1)"',
           ),
-          conquestDial(),
+          conquestDial() + longinesWordmark(-99),
         ) +
-        appliedLogo(longinesLogo(-99, 23))) +
+        appliedLogo(wingedHourglass(-76))) +
     plane("applied-markers", 11, oris ? "" : polishedIndices(conquestMarker)) +
     (oris
       ? handPlane(

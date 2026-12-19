@@ -1,5 +1,5 @@
 import { lugs } from "../lugs.js";
-import { longinesLogo } from "../logos.js";
+import { longinesWordmark, wingedHourglass } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import { appliedLogo, chamfer, dateDial, handPlane, plane, polishedIndices } from "../depth.js";
 import { repeat, ring, rotate } from "../svg.js";
@@ -196,6 +196,7 @@ export function hydroDial() {
       ${ring(190, "url(#blackLacquer)")}
       ${repeat(60, (i) => rotate(i * 6,
         `<path d="M0 -173v12" stroke="#f7f7f8" stroke-width="${i % 5 ? 2 : 5.5}"/>`))}
+      ${longinesWordmark(-84)}
       ${print("HYDROCONQUEST", 60, 106)}
       ${print("AUTOMATIC", 71, 66)}
       ${print("30bar (300meter)", 82, 96)}
@@ -205,7 +206,7 @@ export function hydroDial() {
       <rect x="99" y="-14" width="37" height="28" rx="3" fill="url(#edge)"/>`,
     ) +
     plane("applied-markers", 12, polishedIndices(marker)) +
-    appliedLogo(longinesLogo(-84)) +
+    appliedLogo(wingedHourglass(-63)) +
     hand("hour", 18,
       "M-7 36V-44L-21 -61L-8 -78V-96L0 -105L8 -96V-78L21 -61L7 -44V36L0 43Z",
       "M-15 -61L0 -80L15 -61L0 -43Z") +
