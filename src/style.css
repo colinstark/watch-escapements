@@ -177,6 +177,7 @@ button:focus-visible {
   background: #edece5;
 }
 @media (hover: hover) {
+  #choose-watch:hover,
   #watch-options button:hover {
     background: #edece5;
   }
