@@ -4,7 +4,7 @@ export function watchTilt(object, wake = () => {}) {
   const scene = object.parentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let pointer,
-    held = false,
+    press,
     previous = 0;
   let x = 0,
     y = 0,
@@ -24,33 +24,37 @@ export function watchTilt(object, wake = () => {}) {
     targetX = targetY = 0;
   }
   function track(event) {
-    if (
-      held ||
-      event.buttons ||
-      event.pointerType === "touch" ||
-      reduced.matches
-    )
-      return;
+    if (reduced.matches) return;
+    if (press) {
+      if (!press.grip || event.pointerId !== press.id) return;
+    } else if (event.buttons || event.pointerType === "touch") return;
     pointer = event;
     wake();
   }
   scene.addEventListener("pointermove", track);
   scene.addEventListener("pointerenter", track);
-  scene.addEventListener("pointerleave", rest);
-  scene.addEventListener("pointerdown", () => {
-    held = true;
-    pointer = null;
+  scene.addEventListener("pointerleave", () => {
+    if (!press?.grip) rest();
   });
-  window.addEventListener("pointerup", (event) => {
-    if (!held) return;
-    held = false;
-    rest();
+  scene.addEventListener("pointerdown", (event) => {
+    if (event.isPrimary === false || event.button !== 0) return;
+    press = { id: event.pointerId, grip: Boolean(event.target.closest(".grip")) };
+    pointer = null;
     track(event);
   });
+  window.addEventListener("pointerup", (event) => {
+    if (!press || press.id !== event.pointerId) return;
+    press = null;
+    if (event.pointerType === "touch") rest();
+    else track(event);
+  });
   function reset() {
-    held = false;
+    press = null;
     rest();
   }
+  scene.addEventListener("lostpointercapture", (event) => {
+    if (press?.grip && press.id === event.pointerId) reset();
+  });
   window.addEventListener("blur", reset);
   window.addEventListener("pointercancel", reset);
   window.addEventListener("resize", () => {
@@ -82,7 +86,8 @@ export function watchTilt(object, wake = () => {}) {
       rim: face.querySelector(".rim-polish"),
       shade: face.querySelector(".dial-shade"),
       rays: face.querySelector("[data-sunburst]"),
-      metal: face.querySelector("#atBezel, #bbRing, #conquestPolish, #gsMirror"),
+      ceramic: face.querySelector("#hydroCeramic"),
+      metal: face.querySelector("#atBezel, #bbRing, #conquestPolish, #gsMirror, #hydroSteel"),
       polish: face.querySelectorAll(
         "#logoPolish, #indexPolish, #handPolish, [data-hand-polish]",
       ),
@@ -99,7 +104,7 @@ export function watchTilt(object, wake = () => {}) {
       if (!front) for (const plane of planes) plane.style.transform = "";
     }
     if (flipping) rest();
-    else if (held) return;
+    else if (press && !press.grip) return;
     if (pointer) {
       const bounds = scene.getBoundingClientRect();
       const size = Math.min(bounds.width, bounds.height);
@@ -108,10 +113,13 @@ export function watchTilt(object, wake = () => {}) {
       const dy = (pointer.clientY - bounds.top - bounds.height / 2) / radius;
       const distance = Math.hypot(dx, dy);
       pointer = null;
-      if (distance <= 1.05) {
+      if (press?.grip || distance <= 1.05) {
+        // Keep following a captured crown beyond the case without letting
+        // the reflections travel farther than the maximum tilt.
+        const extent = Math.max(1, distance);
         hovering = true;
-        targetX = dx;
-        targetY = dy;
+        targetX = dx / extent;
+        targetY = dy / extent;
       } else rest();
     }
     const targetLift = hovering ? 1 : 0;
@@ -152,13 +160,14 @@ export function watchTilt(object, wake = () => {}) {
         if (layer.rim) layer.rim.style.transform = "";
         if (layer.shade) layer.shade.style.transform = "";
         layer.rays?.removeAttribute("transform");
+        layer.ceramic?.removeAttribute("gradientTransform");
         layer.metal?.removeAttribute("gradientTransform");
         for (const gradient of layer.polish)
           gradient.removeAttribute("gradientTransform");
       }
       return;
     }
-    const { shadow, reflection, polish, rim, shade, rays, metal } =
+    const { shadow, reflection, polish, rim, shade, rays, metal, ceramic } =
       layers[back ? 1 : 0];
     // Keep the bezel glint subtle without damping the dial’s sunburst.
     const sweep = x * 38 + y * 24;
@@ -167,6 +176,12 @@ export function watchTilt(object, wake = () => {}) {
     if (rim) rim.style.transform = `rotate(${rimAngle}deg)`;
     if (shade) shade.style.transform = `rotate(${azimuth}deg)`;
     rays?.setAttribute("transform", `rotate(${azimuth})`);
+    // Sweep the ceramic highlight around the rim and shift it across the
+    // insert on the other axis, keeping the engraved scale stationary.
+    ceramic?.setAttribute(
+      "gradientTransform",
+      `rotate(${rimAngle * 2} .5 .5) translate(${x * 0.06} ${y * 0.06})`,
+    );
     // The Snowflake mirror gradient belongs to the applied indices.
     const angleOfMetal = metal?.id === "gsMirror" ? sweep : rimAngle;
     metal?.setAttribute("gradientTransform", `rotate(${angleOfMetal * 0.4} .5 .5)`);

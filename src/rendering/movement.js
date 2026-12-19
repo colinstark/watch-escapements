@@ -86,7 +86,7 @@ function moonwatchRim() {
 
 function movementRim(model) {
   if (model === 5) return springRim();
-  if (model >= 3) return calendarRim(model === 3);
+  if (model >= 3) return calendarRim(model === 3, model === 6);
   return model === 1
     ? aquaRim()
     : model
@@ -122,7 +122,7 @@ function rotorArtwork(model) {
     model === 5
       ? springRotor()
       : model >= 3
-        ? calendarRotor(model === 3)
+        ? calendarRotor(model === 3, model === 6)
         : model === 1
           ? aquaRotor()
           : tudorRotor();

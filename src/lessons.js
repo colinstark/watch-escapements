@@ -53,6 +53,15 @@ export const models = [
     "Watch the blue seconds hand glide over the textured dial. Wind the crown and follow the small power reserve hand at eight.",
     "SBGA211",
   ],
+  [
+    "Longines",
+    "HydroConquest",
+    "L888",
+    72,
+    3.5,
+    "Drag the blue bezel counterclockwise until its triangle lines up with the minute hand. Read elapsed minutes on the bezel. Tap for a single click, or flip the 39 mm watch for a cutaway view.",
+    "L3.779.4.96.6",
+  ],
 ];
 export function lessons(i) {
   const omega = i < 2;
@@ -113,8 +122,8 @@ export function lessons(i) {
               ? "Follow the red tip around the dial. Tap the crown twice from locked, then drag up to advance one day at a time. Watch the pointer cross from 31 to 1 while the hour and minute hands stay put."
               : i === 5
                 ? "The date appears at three. From locked, tap the crown twice and drag up. The disc advances by one day at a time while the blue seconds hand continues to glide."
-                : i === 4
-                  ? "Tap the crown twice from locked and drag up. A jumper holds each of the 31 numbers in the window at six. After a short month, advance past the unused dates to reach 1."
+                : i === 4 || i === 6
+                  ? `Tap the crown twice from locked and drag up. A jumper holds each of the 31 numbers in the window at ${i === 6 ? "three" : "six"}. After a short month, advance past the unused dates to reach 1.`
                   : "Set local time to 23:45 and turn the crown slowly. In this simulation, a finger nudges the date ring halfway to the next day by midnight. It snaps into place at 00:01. Turn back to reverse it. The ring has 31 positions, so shorter months need a correction.",
           ],
           ...(i === 2

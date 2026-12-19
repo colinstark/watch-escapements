@@ -2,7 +2,7 @@
 
 Why does the Speedmaster’s long seconds hand stand still while the watch is running? Where does an automatic watch get its energy? How can the hour hand jump to a new time zone without changing home time?
 
-**Escapement** is an interactive guide to six watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement or Spring Drive regulator.
+**Escapement** is an interactive guide to seven watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement or Spring Drive regulator.
 
 [Open the live guide](https://colinstark.github.io/watch-escapements/) · [Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
 
@@ -36,6 +36,7 @@ Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds, an
 | Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
 | Oris Big Crown Pointer Date Bullseye | 754-1 | Automatic | 4 Hz | 8 steps/s |
 | Longines Conquest | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
+| Longines HydroConquest 39 mm | L888 | Automatic | 3.5 Hz | 7 steps/s |
 | Grand Seiko Snowflake | 9R65 | Automatic | No balance | Continuous glide |
 
 Each complete oscillation of the balance produces two beats. On the **Balance** or **Escapement** step, slow the escapement to 0.1× to follow the release of each tooth. The watch continues to keep time at its normal rate.
@@ -64,7 +65,8 @@ Watch the blue seconds hand glide, then open **Glide wheel** and slow the moveme
 
 | Action | Mouse or touch |
 | --- | --- |
-| Flip the watch | Drag sideways past 10° or use the flip button. |
+| Turn the HydroConquest bezel | Drag the blue ring counterclockwise or tap for one of 120 clicks. With the bezel focused, press Enter or Space. |
+| Flip the watch | Drag the dial sideways past 10° or use the flip button. |
 | Zoom | Scroll or pinch over the watch, or use the − and + buttons. |
 | Move the crown | Tap to cycle through positions. Drag away from the case to pull it out or toward the case to push it in. This works from either face. |
 | Turn the crown | Drag vertically. In the winding position, drag upward to add power. |
@@ -83,7 +85,7 @@ Watch the blue seconds hand glide, then open **Glide wheel** and slow the moveme
 
 **If the seconds hand stops**, check the crown first. Pulling it all the way out pauses the movement for precise setting. Push it back in to resume. If the power reserve is empty, wind the watch.
 
-All six models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
+All seven models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
 
 ## Development
 

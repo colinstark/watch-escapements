@@ -146,7 +146,7 @@ test("the full flip finishes in 260 ms and leaves the rear face ready to drag", 
   assert.ok(!classes.has("turning"));
 });
 
-test("tilt updates logo, index and hand finishes together and resets them on flip", async (t) => {
+async function setupTilt(t) {
   const { watch } = setup(t);
   globalThis.getComputedStyle = () => ({ perspective: "2800px" });
   t.after(() => {
@@ -170,7 +170,11 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
       setAttribute(key, value) { this[key] = value; },
       removeAttribute(key) { delete this[key]; },
     };
+    const ceramic = { ...rays };
+    const steel = { ...rays, id: "hydroSteel" };
     return {
+      steel,
+      ceramic,
       reflection,
       shadow,
       gradients,
@@ -183,7 +187,8 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
           removeAttribute: (name) => attributes.delete(name),
         })),
       querySelector: (selector) =>
-        ({
+        selector.includes("#hydroSteel") ? steel : ({
+          "#hydroCeramic": ceramic,
           ".reflection": reflection,
           ".case-shadow": shadow,
           ".rim-polish": rim,
@@ -205,6 +210,35 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
   const tilt = watchTilt(watch);
   tilt.mount();
   tilt.update(0, 1, false, false);
+  return { watch, scene, tilt, faces, projected, plane };
+}
+
+test("grip drags keep tilt live and release at the same perspective", async (t) => {
+  const { watch, scene, tilt } = await setupTilt(t);
+  scene.closest = (selector) => selector === ".grip" ? scene : null;
+  const pointer = (type, clientX, buttons) =>
+    Object.assign(new Event(type), {
+      pointerId: 1, pointerType: "mouse", button: 0, buttons, clientX, clientY: 220,
+    });
+  scene.dispatchEvent(pointer("pointerdown", 410, 1));
+  tilt.update(16, 1, false, false);
+  const start = watch.style.rotate;
+  scene.dispatchEvent(pointer("pointermove", -100, 1));
+  tilt.update(400, 1, false, false);
+  tilt.update(416, 1, false, false);
+  assert.notEqual(watch.style.rotate, start);
+  assert.match(watch.style.rotate, / 10deg$/);
+  scene.dispatchEvent(pointer("pointermove", 100, 1));
+  tilt.update(800, 1, false, false);
+  tilt.update(808, 1, false, false);
+  const beforeRelease = watch.style.rotate;
+  window.dispatchEvent(pointer("pointerup", 100, 0));
+  tilt.update(816, 1, false, false);
+  assert.equal(watch.style.rotate, beforeRelease);
+});
+
+test("tilt updates logo, index and hand finishes together and resets them on flip", async (t) => {
+  const { scene, tilt, faces, projected, plane } = await setupTilt(t);
   assert.ok(projected.has("projected"));
   scene.dispatchEvent(
     Object.assign(new Event("pointermove"), { clientX: 300, clientY: 120 }),
@@ -226,7 +260,9 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
   assert.match(indices.get("gradientTransform"), /^translate\(-/);
   assert.deepEqual(logo, indices);
   assert.deepEqual(hands, indices);
-  const { rim, shade, rays } = faces[0];
+  const { rim, shade, rays, steel, ceramic } = faces[0];
+  assert.match(ceramic.gradientTransform, /^rotate\(-.*translate\(-/);
+  assert.match(steel.gradientTransform, /^rotate\(-/);
   assert.match(rim.style.transform, /^rotate\(-/);
   assert.match(shade.style.transform, /^rotate\(\d/);
   assert.equal(shade.style.transform.replace("deg", ""), rays.transform);
@@ -237,6 +273,8 @@ test("tilt updates logo, index and hand finishes together and resets them on fli
   assert.equal(rim.style.transform, "");
   assert.equal(shade.style.transform, "");
   assert.equal(rays.transform, undefined);
+  assert.equal(steel.gradientTransform, undefined);
+  assert.equal(ceramic.gradientTransform, undefined);
 });
 
 test("native flip runs without per-frame style writes, reverses and cleans up", (t) => {

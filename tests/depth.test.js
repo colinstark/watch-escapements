@@ -10,6 +10,7 @@ for (const [model, name] of [
   "Big Crown Pointer Date",
   "Conquest",
   "Snowflake",
+  "HydroConquest",
 ].entries()) {
   test(
     name + " rear crown keeps its clipping and finishes on the visible face",
@@ -56,14 +57,14 @@ for (const [model, name] of [
     }
     stacked(
       "case-front",
-      ...([1, 2, 4, 5].includes(model) ? ["date-disc"] : []),
+      ...([1, 2, 4, 5, 6].includes(model) ? ["date-disc"] : []),
       ...(model === 0 ? ["registers"] : []),
       "dial-surface",
       "dial-light",
       ...(model === 0 ? ["hand-shadows"] : []),
       ...(model === 5 ? ["reserve-hand"] : []),
       "applied-markers",
-      ...([1, 4, 5].includes(model) ? ["applied-logo"] : []),
+      ...([1, 4, 5, 6].includes(model) ? ["applied-logo"] : []),
       ...(model === 2 ? ["gmt-hand"] : model ? [] : ["register-hands"]),
       "hour-hand",
       "minute-hand",
@@ -91,7 +92,7 @@ for (const [model, name] of [
   });
 }
 
-for (const model of [1, 2, 3, 4, 5]) {
+for (const model of [1, 2, 3, 4, 5, 6]) {
   test(
     "rotor for model " + model + " keeps all finishes in its own SVG",
     () => {

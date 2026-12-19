@@ -1,3 +1,4 @@
+import { hydroCase, hydroDial } from "./models/hydroconquest.js";
 import { snowCase, snowDial } from "./models/snowflake.js";
 import { calendarCase, calendarDial } from "./models/calendar-watches.js";
 import { plane } from "./depth.js";
@@ -105,6 +106,7 @@ const fronts = [
   { finish: "silver", dial: 215, glass: 222, rim: 252 },
   { finish: "sunray", dial: 194, glass: 201, rim: 252 },
   { finish: "frosted", dial: 204, glass: 211, rim: 251 },
+  { finish: "hydro", dial: 177, glass: 187, rim: 252 },
 ];
 
 function frontLight(model) {
@@ -120,18 +122,15 @@ function frontLight(model) {
 export function watch(model) {
   const shadow = '<div class="case-edge"></div><div class="case-shadow"></div>';
   const crystal = '<div class="crystal"><div class="reflection"></div></div>';
-  const hardware =
-    model === 5
-      ? snowCase
-      : model >= 3
-        ? (rear) => calendarCase(rear, model === 3)
-        : [speedmasterCase, aquaCase, tudorCase][model];
-  const dialArt =
-    model === 5
-      ? snowDial()
-      : model >= 3
-        ? calendarDial(model === 3)
-        : [speedmasterDial, aquaDial, tudorDial][model]();
+  const [hardware, dial] = [
+    [speedmasterCase, speedmasterDial],
+    [aquaCase, aquaDial],
+    [tudorCase, tudorDial],
+    [(rear) => calendarCase(rear, true), () => calendarDial(true)],
+    [(rear) => calendarCase(rear, false), () => calendarDial(false)],
+    [snowCase, snowDial],
+    [hydroCase, hydroDial],
+  ][model];
   // A transformed crown can lose cross-SVG clip paths and gradients when
   // the dial is hidden. Keep the rear case and its paint servers together.
   const rearMetals = metalGradients([model ? "steel" : "satin", "edge"]);
@@ -147,14 +146,15 @@ export function watch(model) {
     "oris-movement",
     "conquest-movement",
     "spring-movement",
+    "conquest-movement",
   ][model];
   return `
     <div class="face ${fronts[model].finish}" id="dial" style="--glass:${fronts[model].glass}">${shadow}
       ${plane("case-front", 0, defs(model) + hardware(false))}
-      ${dialArt}${frontLight(model)}${crystal}
+      ${dial()}${frontLight(model)}${crystal}
     </div>
     <div class="face ${rearClass}" id="back">${shadow}
-      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209, 185, 185, 185][model])}
+      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209, 185, 185, 185, 185][model])}
       ${movement(model)}${crystal}
     </div>`;
 }

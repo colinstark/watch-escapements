@@ -40,7 +40,7 @@ export function calendarCase(rear, oris) {
   );
 }
 
-function wings(fill) {
+export function wings(fill) {
   return `<g fill="${fill}" stroke="${fill}">
     ${repeat(2, (i) => `<path transform="scale(${i ? -1 : 1} 1)" d="M6 -5H41L37 -3H6ZM6 -1H31L27 1H6ZM6 3H21L17 5H6Z"/>`)}
     <path d="M-6 -6H6L-6 7H6ZM6 -6V7M-6 -6V7" fill="none" stroke-width="1.6"/></g>`;
@@ -307,7 +307,7 @@ export function calendarDial(oris) {
   );
 }
 
-export function calendarRim(oris) {
+export function calendarRim(oris, hydro) {
   function arc(label, angle) {
     return repeat(label.length, (i) =>
       rotate(
@@ -325,10 +325,10 @@ export function calendarRim(oris) {
         '<rect x="-12" y="-234" width="24" height="13" rx="3" fill="url(#lip)"/>',
       ),
     ) +
-    arc(oris ? "ORIS" : "CONQUEST", 0) +
+    arc(oris ? "ORIS" : hydro ? "HYDROCONQUEST" : "CONQUEST", 0) +
     arc(oris ? "BIG CROWN" : "STAINLESS STEEL", 180) +
-    arc(oris ? "5 BAR" : "10 BAR", 90) +
-    arc(oris ? "754-1" : "L3.720.4", -90) +
+    arc(oris ? "5 BAR" : hydro ? "30 BAR" : "10 BAR", 90) +
+    arc(oris ? "754-1" : hydro ? "L3.779.4" : "L3.720.4", -90) +
     ring(189, edge)
   );
 }
@@ -399,7 +399,7 @@ function bullseyeRotor() {
   </g>`;
 }
 
-export function calendarRotor(oris) {
+export function calendarRotor(oris, hydro) {
   if (oris) return bullseyeRotor();
   const shape =
     "M-199 3H-96L-51 -12A53 53 0 0 1 51 -12L96 3H199A199 199 0 0 1 -199 3Z";
@@ -408,7 +408,7 @@ export function calendarRotor(oris) {
     <path class="rotor-outline" d="${shape}" fill="url(#stripes)" stroke="url(#bevel)" stroke-width="3"/>
     <g><path d="M-175 5A175 175 0 0 0 175 5" fill="none" stroke="${edge}" stroke-width="9"/>
     <g transform="translate(0 82) scale(1.48)">${wings("#252429")}</g>
-      <text y="63" font-size="13" font-weight="bold" fill="#996319">L888.5</text>
+      <text y="63" font-size="13" font-weight="bold" fill="#996319">${hydro ? "L888" : "L888.5"}</text>
       <text y="131" font-size="34" font-family="Snell Roundhand,Georgia,serif" font-style="italic" fill="#a37028">Longines</text>
     ${ring(48, edge)}${ring(41, "#272529")}${ring(35, steel)}
     ${repeat(3, (i) => rotate(i * 120, '<circle cy="-24" r="4" fill="#252327"/>'))}

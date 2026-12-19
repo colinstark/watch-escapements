@@ -12,6 +12,7 @@ import {
   position,
   turnCrown,
 } from "./mechanics/timekeeping.js";
+import { bindBezel } from "./interactions/bezel.js";
 import { bindCrown } from "./interactions/crown.js";
 import { createRoot, createSignal, createEffect } from "solid-js";
 import { animate } from "animejs";
@@ -184,6 +185,7 @@ function mountWatch() {
         part.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     };
   }
+  if (parts.bezelControl) bindBezel(parts, s);
   connectCrown(parts.crown);
   connectCrown(parts["rear-crown"]);
   renderCrown();

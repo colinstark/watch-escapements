@@ -247,7 +247,8 @@ test("Switching clocks counts elapsed time once and preserves the stopwatch", ()
 });
 
 test("seconds hands advance once per beat and wrap at the minute", () => {
-  for (const [i, beats] of [6, 7, 8, 8, 7].entries()) {
+  for (const [i, beats] of [6, 7, 8, 8, 7, null, 7].entries()) {
+    if (beats === null) continue;
     const hz = models[i][4];
     for (const start of [0, 1440000]) {
       for (let j = 0; j < beats; j++) {
@@ -261,8 +262,8 @@ test("seconds hands advance once per beat and wrap at the minute", () => {
   }
 });
 
-for (const model of [3, 4, 5]) {
-  test(models[model][0] + " quickset advances the date without disturbing time of day", () => {
+for (const model of [3, 4, 5, 6]) {
+  test(models[model][1] + " quickset advances the date without disturbing time of day", () => {
     const state = watchStates(models)[model];
     position(state, 1);
     const before = state.time;

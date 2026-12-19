@@ -125,6 +125,12 @@ nav button[aria-pressed="true"] {
 .m4 {
   --dial: #15436c;
 }
+.m6 {
+  border-color: #08182c;
+  background:
+    radial-gradient(closest-side, #0e263e 64%, transparent 68%),
+    repeating-conic-gradient(from -5deg, white 0deg 10deg, #08182c 11deg 30deg);
+}
 .m5 {
   border-color: #b6b5b1;
   background: linear-gradient(67deg, transparent 46%, #113e80 47% 52%, transparent 53%),radial-gradient(closest-side, #fafafa 74%, transparent 76%),repeating-conic-gradient(#666 0deg 5deg, #eee 6deg 30deg);
@@ -370,6 +376,7 @@ main {
     inset 0 0 0 calc(1.9 * var(--unit)) #fff9;
   opacity: .76;
 }
+.hydro .rim-polish { opacity: .11; }
 .matte .rim-polish { opacity: .37; }
 .silver .rim-polish { opacity: .58; }
 .lacquer .rim-polish { opacity: .21; }
@@ -727,6 +734,13 @@ article p {
   cursor: grab;
   touch-action: none;
   -webkit-touch-callout: none;
+}
+#bezelControl {
+  pointer-events: stroke;
+}
+#bezelControl:focus-visible {
+  stroke: var(--accent);
+  stroke-opacity: .22;
 }
 .grip.dragging {
   cursor: grabbing;
