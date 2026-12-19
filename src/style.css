@@ -370,9 +370,15 @@ main {
 }
 .terracotta .dial-shade { background: linear-gradient(140deg, #fff1, transparent 40%, #34050019); }
 .gilt .dial-shade {
-  background:
-    repeating-conic-gradient(from -72deg, transparent, #fffbf31a 36deg, transparent 74deg, #0006 118deg, transparent 180deg),
-    repeating-conic-gradient(#ffffff04 0deg .15deg, transparent .2deg .6deg);
+  background: repeating-conic-gradient(
+    from -84deg, transparent, #fffbf31a 42deg, transparent 98deg, #0006 126deg, transparent 180deg
+  );
+}
+.gilt .crystal {
+  background: radial-gradient(closest-side, transparent 86%, #09091540 92%, #acbbcf20 96%, #09091480);
+}
+.gilt .reflection {
+  background: radial-gradient(ellipse at 48% 52%, transparent 51%, #d7ecff19 59%, #fff8 62%, transparent 65%);
 }
 .matte .dial-shade {
   background: linear-gradient(135deg, #fff1, transparent 45%, #05081024);

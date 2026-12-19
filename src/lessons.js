@@ -122,7 +122,9 @@ export function lessons(i) {
             "auto",
             i === 5
               ? "Tap the rotor. As it turns, an eccentric pin rocks the two arms of the Magic Lever. One pushes and the other pulls the winding wheel, so either direction winds the mainspring."
-              : "As your wrist moves, the weighted rotor swings around its bearing. Reversing gears convert either direction of rotation into winding in one direction. Click the rotor to spin it and wind the mainspring.",
+              : i === 7
+                ? "Tap the left or right side of the rotor to spin it in either direction. The reversing gears keep winding the mainspring the same way. Hide the decorative plate to see them turn."
+                : "As your wrist moves, the weighted rotor swings around its bearing. Reversing gears convert either direction of rotation into winding in one direction. Click the rotor to spin it and wind the mainspring.",
           ],
           i === 7 ? [
             "Dive bezel",

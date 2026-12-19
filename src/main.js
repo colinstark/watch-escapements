@@ -1,3 +1,4 @@
+import { springPath, trainRates } from "./rendering/models/mt5400.js";
 import { turnFlutes } from "./rendering/crown.js";
 import { nextBeat, playback } from "./mechanics/playback.js";
 import { bindZoom } from "./interactions/zoom.js";
@@ -220,6 +221,7 @@ function turn(id, degrees, precision = 100) {
   angles[id] = a;
   const rotation = "rotate(" + a + ")";
   parts[id].setAttribute("transform", rotation);
+  if (i === 7) parts[id + "Pinion"]?.setAttribute("transform", rotation);
   if (!i && (id === "hour" || id === "minute" || id === "chrono"))
     parts[id + "Shadow"].setAttribute("transform", rotation);
 }
@@ -253,22 +255,39 @@ function paintMovement(t, e) {
     const beats = displayTime * hz * 2;
     const swing = reduced ? 0 : Math.sin(beats * Math.PI);
     turn("balance", 150 * swing);
-    turn("fork", 9 * Math.tanh(5 * swing));
+    turn("fork", (i === 7 ? 5 : 9) * Math.tanh(5 * swing));
     // A brief release then a locked interval on each beat.
     const step = Math.min(1, (beats % 1) * 5);
-    turn("escape", -(Math.floor(beats) + step * step * (3 - 2 * step)) * 12);
+    const released = Math.floor(beats) + step * step * (3 - 2 * step);
+    turn("escape", -released * 12);
+    if (parts.hairspring) {
+      for (const [id, degreesPerBeat] of trainRates)
+        turn(id, released * degreesPerBeat);
+      const twist = Math.round(swing * 150);
+      if (angles.twist !== twist) {
+        angles.twist = twist;
+        parts.hairspring.setAttribute("d", springPath(40, 10, twist * Math.PI / 180));
+      }
+      const reserve = Math.round(1000 * s.power / (models[i][3] * 3600));
+      if (angles.reserveLevel !== reserve) {
+        angles.reserveLevel = reserve;
+        parts.spring.setAttribute("d", springPath(62, 10, reserve * .006, (reserve / 500 - 1) * .59));
+      }
+    }
   }
   // A tenth of a degree at the largest wheel rim is about 0.12 SVG units.
-  turn("fourth", secondsAngle(t, hz));
-  turn("third", -t * 1.5, 10);
-  turn("center", t / 10, 10);
-  turn("barrel", s.motion.wind - t / 75, 10);
+  if (i !== 7) {
+    turn("fourth", secondsAngle(t, hz));
+    turn("third", -t * 1.5, 10);
+    turn("center", t / 10, 10);
+    turn("barrel", s.motion.wind - t / 75, 10);
+  }
   // The winding train only moves when the crown or rotor drives it.
   const { wind, angle } = s.motion;
   if (wind !== lastWind) {
     lastWind = wind;
     turn("winder", -2 * wind);
-    turn("spring", wind);
+    if (!parts.hairspring) turn("spring", wind);
     if (i) turn("reduction", wind * 2);
     if (parts.idler) turn("idler", -wind * 2 * 41 / 38);
   }
@@ -358,12 +377,19 @@ function modal(content) {
 }
 createRoot(() => {
   const [selection, select] = createSignal([i, 0]);
-  function spinRotor() {
+  function spinRotor(event) {
     s.power = Math.min(models[i][3] * 3600, s.power + 7200);
     const motion = s.motion;
+    let direction = 1;
+    if (i === 7) {
+      const bounds = parts.rotor.closest("svg").getBoundingClientRect();
+      direction = event.detail ? (event.clientX < bounds.left + bounds.width / 2 ? 1 : -1)
+        : -(motion.direction ?? -1);
+      motion.direction = direction;
+    }
     animate(motion, {
       wind: motion.wind + 45,
-      angle: motion.angle + 450,
+      angle: motion.angle + direction * 450,
       duration: reduced ? 1 : 850,
       ease: "outCubic",
       // Winding still animates with the crown pulled out and the train stopped.
@@ -386,7 +412,7 @@ createRoot(() => {
     const action = event.target.closest("[data-action]")?.dataset.action;
     if (action) {
       tick();
-      actions[action]();
+      actions[action](event);
       paint();
     }
   });

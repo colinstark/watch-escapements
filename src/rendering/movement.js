@@ -1,3 +1,4 @@
+import { barrel, leverEscapement, oscillator, trainWheel } from "./models/mt5400.js";
 import {
   springPlates,
   springRim,
@@ -16,7 +17,7 @@ const steel = "url(#steel)",
   gold = "url(#gold)";
 function gear(id, x, y, r, n, spokes = 6, color = gold) {
   const pitch = (2 * Math.PI * r) / n;
-  const tip = r + Math.min(3, pitch * .45);
+  const tip = r + (id.endsWith("Pinion") ? pitch / Math.PI : Math.min(3, pitch * .45));
   const rim = r - Math.min(4, r * .09);
   const hub = Math.min(11, r * .29);
   const arm = Math.min(2, r * .055);
@@ -129,8 +130,29 @@ function rotorArtwork(model) {
     .replaceAll("url(#", "url(#rotor-");
 }
 
+function standardBarrel() {
+  return `<g transform="translate(80 -100)">${ring(72, "url(#satin)", 'stroke="#554735" stroke-width="4"')}<g id="spring">${spiral(62, 11)}</g></g>
+ ${gear("barrel", 80, -100, 70, 60)}`;
+}
+
+function standardTrain() {
+  return `${gear("center", -29, -69, 41, 36)}${gear("third", -102, -37, 37, 32)}${gear("fourth", -146, 11, 26, 22)}`;
+}
+
+function standardEscapement() {
+  return `${gear("escape", -112, 60, 31, 15, 3)}
+ <g transform="translate(-69 91)"><g id="fork"><path d="M-27 4L-21 -10 0 0 -7 -23 5 -33 M0 0L32 16l11 -2 M32 16l6 10" fill="none" stroke="url(#steel)" stroke-width="8"/>${jewel(0, 0, 7)}</g></g>`;
+}
+
+function standardBalance(model) {
+  return `${ring(62, "#414043")}${ring(56, "url(#rhodium)")}
+ ${plate("M-49 -20Q-32 -54 8 -49L33 -37Q51 -20 45 4L32 2Q19 -19 3 -8L-26 20Q-36 24 -43 13Z")}
+ <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="4.3"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-4 0L-1.6 -63H1.6L4 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>`;
+}
+
 export function movement(model) {
-  const tudor = model === 2 || model === 7;
+  const mt5400 = model === 7;
+  const tudor = model === 2 || mt5400;
   const scale =
     model === 0 ? "scale(.86)" : tudor ? "scale(1)" : "scale(.89)";
   const oris = model === 3;
@@ -165,13 +187,12 @@ export function movement(model) {
           5,
           `<g data-group="winding"><g transform="rotate(${model >= 2 ? 180 - trainAngle : 0})"><path d="M211 0H147" stroke="url(#steel)" stroke-width="17"/>
  ${gear("winder", 159, -30, 32, 28, 5, steel)}</g>
- <g transform="translate(80 -100)">${ring(72, "url(#satin)", 'stroke="#554735" stroke-width="4"')}<g id="spring">${spiral(62, 11)}</g></g>
- ${gear("barrel", 80, -100, 70, 60)}</g>`,
+ ${mt5400 ? barrel(gear) : standardBarrel()}</g>`,
         ) +
         layer(
           "train",
           9,
-          `<g data-group="train">${gear("center", -29, -69, 41, 36)}${gear("third", -102, -37, 37, 32)}${gear("fourth", -146, 11, 26, 22)}</g>`,
+          `<g data-group="train">${mt5400 ? [1, 2, 3].map(j => trainWheel(gear, j)).join("") : standardTrain()}</g>`,
         ) +
         (model === 5
           ? layer(
@@ -184,16 +205,13 @@ export function movement(model) {
           : layer(
               "escape",
               12,
-              `<g data-group="escape" transform="translate(0 ${balanceY - 125})">${gear("escape", -112, 60, 31, 15, 3)}
- <g transform="translate(-69 91)"><g id="fork"><path d="M-27 4L-21 -10 0 0 -7 -23 5 -33 M0 0L32 16l11 -2 M32 16l6 10" fill="none" stroke="url(#steel)" stroke-width="8"/>${jewel(0, 0, 7)}</g></g></g>`,
+              `<g data-group="escape" transform="translate(0 ${balanceY - 125})">${mt5400 ? leverEscapement(gear) : standardEscapement()}</g>`,
             ) +
             layer(
               "balance",
               16,
               `<g data-group="balance" transform="translate(2 ${balanceY})">
- ${ring(62, "#414043")}${ring(56, "url(#rhodium)")}
- ${plate("M-49 -20Q-32 -54 8 -49L33 -37Q51 -20 45 4L32 2Q19 -19 3 -8L-26 20Q-36 24 -43 13Z")}
- <g id="balance">${spiral(39, 11)}${ring(63, "none", `stroke="${model === 1 ? "#252329" : gold}" stroke-width="4.3"`)}${repeat(4, (i) => rotate(90 * i, `<path d="M-4 0L-1.6 -63H1.6L4 0" fill="${model === 1 ? "#302e35" : gold}"/><rect x="-5" y="-62" width="10" height="6" fill="url(#steel)"/>`))}${repeat(12, (i) => rotate(30 * i, '<circle cy="-63" r="3" fill="#735732"/>'))}</g>${shock(0, 0, 14)}</g>`,
+ ${mt5400 ? oscillator() : standardBalance(model)}${shock(0, 0, 14)}</g>`,
             )) +
         layer(
           "automatic-train",
