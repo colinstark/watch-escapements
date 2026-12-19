@@ -99,15 +99,16 @@ function hardwareDefs(crownOnly = false) {
 }
 
 // Radii are in drawing units. The dial light sits below the applied
-// furniture, while the polished annulus ends at the edge of the crystal.
+// furniture, while glass marks where the bezel finish meets the crystal.
+// The bevel and flange underneath it extend farther inward to the dial.
 const fronts = [
-  { finish: "lacquer", dial: 199, glass: 207, rim: 249 },
+  { finish: "lacquer", dial: 199, glass: 214, rim: 249 },
   { finish: "terracotta", dial: 200, glass: 222, rim: 252 },
-  { finish: "matte", dial: 182, glass: 190, rim: 249 },
-  { finish: "silver", dial: 215, glass: 222, rim: 252 },
-  { finish: "sunray", dial: 194, glass: 201, rim: 252 },
-  { finish: "frosted", dial: 204, glass: 211, rim: 251 },
-  { finish: "hydro", dial: 177, glass: 187, rim: 252 },
+  { finish: "matte", dial: 182, glass: 205, rim: 249 },
+  { finish: "silver", dial: 215, glass: 229, rim: 252 },
+  { finish: "sunray", dial: 194, glass: 222, rim: 252 },
+  { finish: "frosted", dial: 204, glass: 222, rim: 251 },
+  { finish: "hydro", dial: 177, glass: 192, rim: 252 },
   { finish: "gilt", dial: 182, glass: 198, rim: 252 },
 ];
 

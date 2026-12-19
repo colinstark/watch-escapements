@@ -148,9 +148,9 @@ function conquestBezel() {
     </linearGradient>
   </defs>` +
     ring(252, "url(#conquestPolish)", 'stroke="#747476" stroke-width=".8"') +
-    ring(222, edge, 'stroke="url(#lip)" stroke-width="2"') +
+    ring(222, edge, 'stroke="#19212b" stroke-width="2" stroke-opacity=".8"') +
     ring(216, "url(#conquestFlange)", 'stroke="#4d4f54"') +
-    ring(210, "none", 'stroke="#121418" stroke-width="2" opacity=".55"')
+    ring(210, "none", 'stroke="#121418" stroke-width="2" opacity=".32"')
   );
 }
 

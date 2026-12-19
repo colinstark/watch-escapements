@@ -453,6 +453,7 @@ main {
 .gilt .rim-polish,
 .hydro .rim-polish { opacity: .11; }
 .matte .rim-polish { opacity: .37; }
+.sunray .rim-polish { opacity: .38; }
 .silver .rim-polish { opacity: .58; }
 .lacquer .rim-polish { opacity: .21; }
 #back:has(#clutch) .crystal {
