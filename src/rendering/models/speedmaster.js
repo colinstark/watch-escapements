@@ -1,3 +1,4 @@
+import { omegaLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import { plane, chamfer } from "../depth.js";
 import { repeat, ring, rotate, swissMade } from "../svg.js";
@@ -207,18 +208,7 @@ export function speedmasterDial() {
           ),
         ) +
         '<g fill="#f8f6e8" stroke="#242421" stroke-width="1.9"><circle cx="-10" cy="-165" r="3.5"/><circle cx="10" cy="-165" r="3.5"/></g>' +
-        text(
-          -111,
-          "Ω",
-          21.5,
-          'font-family="Georgia,serif" font-weight="bold" textLength="22" lengthAdjust="spacingAndGlyphs"',
-        ) +
-        text(
-          -93,
-          "OMEGA",
-          20,
-          'font-weight="500" textLength="78" lengthAdjust="spacingAndGlyphs"',
-        ) +
+        omegaLogo(-111) +
         text(
           -77,
           "Speedmaster",

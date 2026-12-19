@@ -43,10 +43,6 @@ function snowTexture() {
   ${ring(207, "url(#snowGrain)", 'opacity=".135"')}`;
 }
 
-const monogram = `<text font-family="Georgia,serif" font-weight="bold" font-size="32" letter-spacing="-2" stroke="currentColor" stroke-width=".45">GS</text>`;
-const wordmark = `<text y="21" font-family="Georgia,serif" font-weight="bold" font-size="20" letter-spacing="-.6">Grand Seiko</text>`;
-const logoPosition = "translate(0 -88) scale(.85 1)";
-
 function snowIndices(aperture) {
   // The straight batons and the three tapered wedges share a polished
   // upper plane. Cut the side and end facets into each blank separately.
@@ -170,13 +166,13 @@ export function snowDial() {
               )
             : "",
         ) +
-        `<g transform="${logoPosition}" fill="#212126">${wordmark}</g>
+        `<g aria-label="Grand Seiko" transform="translate(0 -83) scale(.71 .71)" fill="#17181a" fill-rule="evenodd">${wordmark}</g>
     <text y="113" fill="${blue}" font-weight="bold" font-size="11" letter-spacing=".4">SPRING DRIVE</text>`,
     ) +
     handPlane("reserve-hand", 10, reserveHand()) +
     plane("applied-markers", 12, snowIndices(aperture)) +
     appliedLogo(
-      `<g transform="${logoPosition}" color="#484c55">${monogram}</g>`,
+      `<g aria-label="GS" transform="translate(0 -116) scale(1.17 1.32)" fill-rule="evenodd" stroke="#525762" stroke-width=".38">${monogram}</g>`,
     ) +
     handPlane("hour-hand", 16, `<g id="hour">${dauphine(129, 13)}</g>`) +
     handPlane("minute-hand", 20, `<g id="minute">${dauphine(190, 8)}</g>`) +
@@ -258,25 +254,31 @@ export function springPlates() {
     </g>`;
 }
 
-// Angular terminals and counters of the blue engraving on the weight.
-function rotorSignature() {
+// The dial and rotor use the same blackletter outlines.
+function lettering(word, offsets) {
   const glyphs = {
-    G: "M16 3L12 7L7 3Q0 14 7 18L12 10H9L12 7H18L16 10V18L12 21V13L7 21C-3 19 -1 4 7 0L13 3L15 1Z",
-    S: "M15 3L12 6L6 2L4 5L16 14L10 21L2 17L0 19L3 14L10 18L12 16L0 7L7 0L13 3L16 1Z",
+    G: "M17 2.5L13 7L17 9V20L12 21V18.5C5 24 -1 18 0 10Q1 2 9 0L14 2.3L16 1ZM5 12L11 5Q5 0 5 12ZM5.8 15.4Q8 20 12 16V9Z",
+    S: "M16 3L14 7L7 3L5 5L15 12Q18 14 15 17L10 21L2 17L0 18L3 14L11 18L12 16L2 9Q-1 6 2 4L8 0Z",
     r: "M0 9L4 6L6 8L10 6L12 9L9 11L6 9V17L8 19L4 21L1 18L2 17V10Z",
-    a: "M0 10L7 6L12 8V17L14 18L11 21L8 19L4 21L0 18ZM4 10V17L8 18V11L5 9Z",
+    a: "M0 10L6 6L12 8V17L14 18L11 21L8 19L4 21Q-6 17 8 11L4 9L1 11ZM8 13Q1 17 8 18Z",
     n: "M0 9L3 6L6 8L10 6L14 9V17L15 18L12 21L10 19V10L6 9V17L7 18L4 21L1 19L2 17V10Z",
-    d: "M2 3L6 0L14 7V17L7 21L0 18V11L8 7ZM4 11V16L10 19V10L8 9Z",
+    d: "M8 1L14 0V17L16 19L12 21L10 19L6 21C-3 19 -1 9 7 6L10 8V3ZM6 9Q1 14 8 18L10 16V12Z",
     e: "M0 10L8 6L13 10L4 16L9 18L12 16L13 17L7 21L0 18ZM4 9V14L9 12Z",
     i: "M1 3L4 0L7 3L4 5ZM0 9L4 6L7 9L6 10V17L8 18L5 21L1 18L2 17V10Z",
     k: "M0 3L6 0V13L12 6L15 9L9 12L15 18L12 21L6 14V18L3 21L0 18L2 17V4ZM6 3L8 0L7 5Z",
     o: "M0 10L7 6L14 10V17L7 21L0 17ZM4 9V16L10 19V11Z",
   };
-  const lettering = (word, offsets) => Array.from(word, (letter, i) =>
+  return Array.from(word, (letter, i) =>
     `<path transform="translate(${offsets[i]} 0)" d="${glyphs[letter]}"/>`).join("");
+}
+
+const monogram = lettering("GS", [-17.5, 1.5]);
+const wordmark = lettering("GrandSeiko", [-78, -60, -47, -32, -16, 6, 24, 39, 48, 64]);
+
+function rotorSignature() {
   return `<g fill="#0b225a" fill-rule="evenodd" stroke="#d7dee8" stroke-width=".55" paint-order="stroke fill" aria-label="GS Grand Seiko">
-    <g transform="translate(0 76) scale(1.36 1.5)">${lettering("GS", [-18, 2])}</g>
-    <g transform="translate(4 117) scale(1.01 .98)">${lettering("GrandSeiko", [-82,-63,-50,-35,-19,4,21,35,44,60])}</g>
+    <g transform="translate(0 76) scale(1.36 1.5)">${monogram}</g>
+    <g transform="translate(0 117) scale(1.01 .98)">${wordmark}</g>
   </g>`;
 }
 

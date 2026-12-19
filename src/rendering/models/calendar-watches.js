@@ -1,3 +1,4 @@
+import { longinesLogo, orisLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import {
   plane,
@@ -37,12 +38,6 @@ export function calendarCase(rear, oris) {
     windingCrown(oris ? "oris" : "conquest") +
     ring(rear ? 242 : 250, steel)
   );
-}
-
-export function wings(fill) {
-  return `<g fill="${fill}" stroke="${fill}">
-    ${repeat(2, (i) => `<path transform="scale(${i ? -1 : 1} 1)" d="M6 -5H41L37 -3H6ZM6 -1H31L27 1H6ZM6 3H21L17 5H6Z"/>`)}
-    <path d="M-6 -6H6L-6 7H6ZM6 -6V7M-6 -6V7" fill="none" stroke-width="1.6"/></g>`;
 }
 
 // Rounded numerals cut specifically for the Bullseye's black chapter ring.
@@ -95,7 +90,7 @@ function bullseyeDial() {
     ${repeat(34, (i) => ring(35 + 2 * i, "none", 'stroke="#544d46" opacity=".075" stroke-width=".65"'))}
     <g fill="none" stroke="#fffdf8" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">${hours}</g>
     <g fill="#141416" font-weight="bold">
-      <text y="-61" font-size="28" letter-spacing=".6" textLength="79" lengthAdjust="spacingAndGlyphs">ORIS</text>
+      ${orisLogo}
       <text y="65" font-size="12">BIG CROWN</text>
       <text y="79" font-size="11" letter-spacing=".5">AUTOMATIC</text>
     </g>
@@ -213,7 +208,8 @@ function conquestDial() {
 }
 
 function conquestMarker(i) {
-  const end = i === 6 ? 157 : 130;
+  // The shorter batons leave room for separate lume plots above the logo.
+  const end = i === 6 ? 157 : i % 3 ? 143 : 130;
   const outer = i % 3 ? 6.5 : 8;
   const body = `M-${outer} -190H${outer}L5 -${end}H-5Z`;
   const art = `<path d="${body}" transform="translate(1 2)" fill="#010915" opacity=".8"/>
@@ -222,7 +218,7 @@ function conquestMarker(i) {
     <path d="M${outer} -190L3 -174V-${end + 3}L5 -${end}Z" fill="#454547"/>
     <path d="M-${outer} -190H${outer}L3 -174H-3Z" fill="${i < 4 || i > 9 ? "#4b4d51" : "#1d1e22"}"/>`;
   const lume = `<path d="M-2.5 -171H2.5V-${end + 6}H-2.5Z" fill="#f6f7f8" stroke="#979899" stroke-width=".6"/>
-    ${i % 3 ? '<rect x="-2.7" y="-121" width="5.4" height="5.4" fill="white"/>' : ""}`;
+    ${i % 3 ? '<rect x="-2.8" y="-136" width="5.6" height="6.4" fill="white"/>' : ""}`;
   return { body, lume, art };
 }
 
@@ -267,10 +263,7 @@ export function calendarDial(oris) {
           ),
           conquestDial(),
         ) +
-        appliedLogo(
-          `<text y="-89" font-family="Georgia,serif" font-size="17" font-weight="500" letter-spacing=".8" textLength="103" lengthAdjust="spacingAndGlyphs">LONGINES</text>
-           <g transform="translate(0 -77) scale(.95 1.15)">${wings("inherit")}</g>`,
-        )) +
+        appliedLogo(longinesLogo(-99, 23))) +
     plane("applied-markers", 11, oris ? "" : polishedIndices(conquestMarker)) +
     (oris
       ? handPlane(

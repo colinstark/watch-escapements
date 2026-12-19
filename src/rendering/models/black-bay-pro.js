@@ -1,3 +1,4 @@
+import { tudorLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import { jewel, plate, polishedScrew as screw, shock, sheen } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
@@ -185,8 +186,7 @@ export function tudorDial() {
           ),
         ) +
         `<g fill="#efeacf">
- <path d="M-7 -95Q0 -92 7 -95V-86Q6 -81 0 -76Q-6 -81 -7 -86Z M-7 -89H7 M0 -95V-89" fill="none" stroke="#eeeacb" stroke-width="1.7"/>
- <text y="-59" font-family="Georgia,serif" font-size="17" font-weight="bold" letter-spacing=".9" textLength="71" lengthAdjust="spacingAndGlyphs">TUDOR</text>
+ ${tudorLogo}
  <text y="-47" font-size="12" letter-spacing=".6" textLength="49" lengthAdjust="spacingAndGlyphs">GENEVE</text>
  <text y="65" font-size="11.6" fill="#f5c13a">200m:660ft</text>
  <text y="78" font-size="10.6" letter-spacing=".4">CHRONOMETER</text>

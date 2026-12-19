@@ -1,3 +1,4 @@
+import { omegaLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import { jewel, plate, screw as steelScrew, shock, sheen } from "../finishing.js";
 import { dateRing } from "../../mechanics/calendar.js";
@@ -194,10 +195,7 @@ export function aquaDial() {
       dateRing("#f8f6f1", 'y="147" font-size="27" fill="#151414" transform="scale(.81 1)"'),
       terracottaDial() + dateFrame(),
     ) +
-    appliedLogo(
-      `<path d="M-12 -88H-9V-87H-6C-16 -96 -10 -108 0 -108S16 -96 6 -87H9V-88H12L11 -84H2V-87C12 -94 8 -105 0 -105S-12 -94 -2 -87V-84H-11Z"/>
-       <text y="-67" font-size="18" letter-spacing="-.8" font-weight="600" textLength="70" lengthAdjust="spacingAndGlyphs">OMEGA</text>`,
-    ) +
+    appliedLogo(omegaLogo(-87, .96)) +
     plane("applied-markers", 11, polishedIndices(marker)) +
     hands()
   );

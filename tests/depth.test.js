@@ -164,3 +164,14 @@ test("Snowflake keeps its grain off the live SVG filter path", () => {
   assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
   assert.match(html, /fill="url\(#snowGrain\)"/);
 });
+
+test("dial brand marks use vector outlines independent of system fonts", () => {
+  const brands = ["OMEGA", "OMEGA", "TUDOR", "ORIS", "LONGINES", "GS", "LONGINES"];
+  for (const [model, brand] of brands.entries()) {
+    const dial = watch(model).split('id="back"')[0];
+    const mark = dial.split(`aria-label="${brand}"`)[1];
+    assert.ok(mark, brand);
+    assert.match(mark.split("</g>")[0], /<path /);
+    if (model === 5) assert.match(dial, /aria-label="Grand Seiko"/);
+  }
+});

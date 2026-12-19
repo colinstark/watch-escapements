@@ -1,8 +1,8 @@
+import { longinesLogo } from "../logos.js";
 import { windingCrown } from "../crown.js";
 import { appliedLogo, chamfer, dateDial, handPlane, plane, polishedIndices } from "../depth.js";
 import { repeat, ring, rotate } from "../svg.js";
 import { dateRing } from "../../mechanics/calendar.js";
-import { wings } from "./calendar-watches.js";
 
 const lume = "#fbfbfb";
 
@@ -162,20 +162,6 @@ function print(label, y, width, height = 5.2) {
     fill="none" stroke="#f8faff" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="square">${paths}</g>`;
 }
 
-function wordmark() {
-  const n = "M0 0H3L11 8V1H9V0H14V1H12.5V11H11L3 3V10H5V11H0V10H1.5V1H0Z";
-  return appliedLogo(`<g aria-label="LONGINES" transform="translate(-51 -84)" fill-rule="evenodd">
-    <path d="M0 0H6V1H4V10H9L10 7H11V11H0V10H1.5V1H0Z"/>
-    <path transform="translate(19 5.5)" d="M-6.5 0A6.5 5.7 0 1 0 6.5 0A6.5 5.7 0 1 0 -6.5 0M-4 0A4 4.5 0 1 0 4 0A4 4.5 0 1 0 -4 0"/>
-    <path transform="translate(27 0)" d="${n}"/>
-    <path transform="translate(42 0)" d="M12 0V4H11C10 0 2.5 0 2.5 5.5Q2.5 11 10 9.5V7H7.5V6H13.5V7H12.5V10C7 12.5 0 11.5 0 5.5C0 1 5 -1 11 .7Z"/>
-    <path transform="translate(57 0)" d="M0 0H6V1H4.2V10H6V11H0V10H1.8V1H0Z"/>
-    <path transform="translate(65 0)" d="${n}"/>
-    <path transform="translate(80 0)" d="M0 0H11V3.5H10L9 1H4V5H7V3.5H8V7.5H7V6H4V10H9L10 7.5H11V11H0V10H1.5V1H0Z"/>
-    <path transform="translate(93 0)" d="M9 0V3.5H8C6 0 1.5 1 1.5 2.5C1.5 4.5 10 3.5 10 7.8Q10 12.5 1 10.5L0 11V7H1C2 10.5 8 10.7 8 8.5C8 6 0 7.5 0 3Q0 -1 8 .6Z"/>
-    </g><g transform="translate(0 -61) scale(.9 1)">${wings("inherit")}</g>`);
-}
-
 function hand(name, height, shape, insert) {
   return handPlane(name + "-hand", height, `<g id="${name}">
     <path d="${shape}" transform="translate(2 4)" fill="#010718" opacity=".8"/>
@@ -210,7 +196,7 @@ export function hydroDial() {
       <rect x="99" y="-14" width="37" height="28" rx="3" fill="url(#edge)"/>`,
     ) +
     plane("applied-markers", 12, polishedIndices(marker)) +
-    wordmark() +
+    appliedLogo(longinesLogo(-84)) +
     hand("hour", 18,
       "M-7 36V-44L-21 -61L-8 -78V-96L0 -105L8 -96V-78L21 -61L7 -44V36L0 43Z",
       "M-15 -61L0 -80L15 -61L0 -43Z") +
