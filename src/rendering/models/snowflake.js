@@ -26,30 +26,21 @@ export function snowCase(rear) {
   );
 }
 
-// Light a fixed, vertically stretched relief beneath the applied details.
+// A seamless render of the original layered SVG frost texture. Keep the
+// falloff vector-based and reuse the grain across zoom levels and flips.
+const grain = new URL("./snow-grain.webp?inline", import.meta.url).href;
+
 function snowTexture() {
-  return (
-    `<defs>
+  return `<defs>
     <radialGradient id="snowWhite" cx=".59" cy=".41" r=".65">
       <stop stop-color="#fff"/><stop offset=".66" stop-color="#fcfcfb"/><stop offset=".81" stop-color="#e4e5e7"/><stop offset="1" stop-color="#9a9ba1"/>
     </radialGradient>
-    <filter id="frost" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".19 .08" numOctaves="3" seed="211" result="grain"/>
-      <feTurbulence type="fractalNoise" baseFrequency=".026 .063" numOctaves="3" seed="65"/>
-      <feComposite in2="grain" operator="arithmetic" k2=".55" k3=".45"/>
-      <feDiffuseLighting surfaceScale="6" diffuseConstant="1.45" lighting-color="#fafbff">
-        <feDistantLight azimuth="215" elevation="42"/>
-      </feDiffuseLighting>
-      <feComposite in2="SourceAlpha" operator="in"/>
-    </filter>
-    </defs>` +
-    ring(207, "url(#snowWhite)") +
-    ring(
-      207,
-      "#fff",
-      'transform="rotate(9)" filter="url(#frost)" opacity=".135"',
-    )
-  );
+    <pattern id="snowGrain" width="240" height="240" patternUnits="userSpaceOnUse" patternTransform="rotate(9)">
+      <image href="${grain}" width="240" height="240"/>
+    </pattern>
+  </defs>
+  ${ring(207, "url(#snowWhite)")}
+  ${ring(207, "url(#snowGrain)", 'opacity=".135"')}`;
 }
 
 const monogram = `<text font-family="Georgia,serif" font-weight="bold" font-size="32" letter-spacing="-2" stroke="currentColor" stroke-width=".45">GS</text>`;
@@ -97,7 +88,6 @@ function snowIndices(aperture) {
     );
   }
   return `<defs>
-    <filter id="gsShadow"><feGaussianBlur stdDeviation="1.7"/></filter>
     <g id="gsBlanks">${blanks}</g>
     <clipPath id="gsFaces">${faces}</clipPath>
     <linearGradient id="gsLight" x2=".15" y2="1">
@@ -115,7 +105,10 @@ function snowIndices(aperture) {
       <stop offset=".73" stop-color="#b3bdca"/><stop offset=".82" stop-color="#414957"/><stop offset="1" stop-color="#171b24"/>
     </linearGradient>
   </defs>
-  <use href="#gsBlanks" x="1.6" y="2.4" fill="#141725" opacity=".34" filter="url(#gsShadow)"/>
+  <g fill="#141725">
+    <use href="#gsBlanks" x="2" y="3" opacity=".08" stroke="#141725" stroke-width="2"/>
+    <use href="#gsBlanks" x="1.3" y="2" opacity=".19"/>
+  </g>
   <use href="#gsBlanks" fill="#8a8e97" stroke="#626773" stroke-width=".55"/>
   ${bevels}
   <rect x="-196" y="-196" width="392" height="392" fill="url(#indexPolish)" clip-path="url(#gsFaces)"/>`;
@@ -253,7 +246,12 @@ export function springPlates() {
     </g>
     ${plate("M-32 84Q49 73 107 49L111 64Q103 130 21 161L-24 154Z","springBands")}
     ${screw(72,101,17,9)}${screw(-11,133,-46,10)}${jewel(34,113,7)}
-    ${jewel(-50, 122)}
+    <g transform="translate(78 54)">
+      ${ring(26, "#353941")}${ring(24, "url(#steel)")}
+      ${ring(20, "#171b21")}${ring(17, "url(#satin)")}
+      ${screw(0,0,37,9)}
+    </g>
+    ${screw(-70,73,28,8)}${jewel(-50, 122)}
     <g transform="rotate(13)" fill="#b7771b" stroke="#784817" stroke-width=".26" font-size="12" font-weight="bold">
     ${inscription("THIRTY JEWELS", 140, 3.15)}
     ${inscription("9R65A  JAPAN", 105, 4.1)}
@@ -276,26 +274,63 @@ function rotorSignature() {
   };
   const lettering = (word, offsets) => Array.from(word, (letter, i) =>
     `<path transform="translate(${offsets[i]} 0)" d="${glyphs[letter]}"/>`).join("");
-  return `<g fill="${blue}" fill-rule="evenodd" stroke="#0a2141" stroke-width=".38" aria-label="GS Grand Seiko">
-    <g transform="translate(0 82) scale(1.34)">${lettering("GS", [-18, 2])}</g>
-    <g transform="translate(0 116) scale(.96)">${lettering("GrandSeiko", [-82,-63,-50,-35,-19,4,21,35,44,60])}</g>
+  return `<g fill="#0b225a" fill-rule="evenodd" stroke="#d7dee8" stroke-width=".55" paint-order="stroke fill" aria-label="GS Grand Seiko">
+    <g transform="translate(0 76) scale(1.36 1.5)">${lettering("GS", [-18, 2])}</g>
+    <g transform="translate(4 117) scale(1.01 .98)">${lettering("GrandSeiko", [-82,-63,-50,-35,-19,4,21,35,44,60])}</g>
   </g>`;
 }
 
+function rotorFinish() {
+  // A narrow bright edge on each brushed band distinguishes the weight
+  // from the softer, oppositely angled striping below the openings.
+  return `<defs>
+    <linearGradient id="rotorStripe">
+      <stop stop-color="#4c5360"/><stop offset=".055" stop-color="#fbfdff"/>
+      <stop offset=".14" stop-color="#ecf1f8"/><stop offset=".26" stop-color="#b3bfce"/>
+      <stop offset=".61" stop-color="#68727e"/><stop offset=".88" stop-color="#434c58"/>
+      <stop offset="1" stop-color="#8d939b"/>
+    </linearGradient>
+    <pattern id="bands" patternTransform="rotate(68)" patternUnits="userSpaceOnUse" width="30" height="30">
+      <rect width="30" height="30" fill="url(#rotorStripe)"/>
+      <path d="M0 0H30" stroke="#fff" opacity=".22" stroke-width="60" stroke-dasharray=".35 1.15"/>
+    </pattern>
+    <linearGradient id="weightRim" x2=".95" y2=".24">
+      <stop stop-color="#4e535b"/><stop offset=".3" stop-color="#999da4"/>
+      <stop offset=".56" stop-color="#cacbd0"/><stop offset=".83" stop-color="#747980"/>
+      <stop offset="1" stop-color="#434952"/>
+    </linearGradient>
+    <linearGradient id="pivot" x2=".7" y2=".8">
+      <stop stop-color="#171a1f"/><stop offset=".34" stop-color="#55585d"/>
+      <stop offset=".48" stop-color="#f0f3f4"/><stop offset=".55" stop-color="#8d9297"/>
+      <stop offset=".79" stop-color="#2b3038"/><stop offset="1" stop-color="#838689"/>
+    </linearGradient>
+  </defs>`;
+}
+
 export function springRotor() {
-  const shape =
-    "M-184 5Q-164 1 -143 20L-22 -24Q0 -32 22 -24L143 20Q164 1 184 5A184 184 0 0 1 -184 5Z";
-  const opening =
-    "M22 44L25 20L115 50Q101 69 57 75Q50 56 22 44Z M-22 44L-25 20L-115 50Q-101 69 -57 75Q-50 56 -22 44Z";
-  return `${springBands(64)}<g id="rotor" fill-rule="evenodd">
-    <path d="M-199 5H-179A179 179 0 0 0 179 5H199A199 199 0 0 1 -199 5Z" fill="url(#satin)" stroke="#585960"/>
-    <path d="${shape + opening}" transform="translate(0 4)" fill="#191a1d" opacity=".8"/>
-    <path class="rotor-outline" d="${shape + opening}" fill="url(#springBands)" stroke="url(#bevel)" stroke-width="3"/>
-    ${sheen(shape + opening)}${rotorSignature()}
-    <circle cy="162" r="6" fill="#54575a" stroke="#fff"/>
-    ${ring(25, "url(#edge)")}${ring(21, "url(#steel)")}${ring(5, "#434549")}
-    ${repeat(3, (i) => rotate(120 * i, '<circle cy="14" r="4" fill="url(#bevel)" stroke="#262832"/>'))}
-    </g>`;
+  const carrier =
+    "M-177 3Q-155 3 -142 19Q-137 25 -129 22L-18 -24Q0 -32 18 -24L129 22Q137 25 142 19Q155 3 177 3A177 177 0 0 1 -177 3Z";
+  const opening = (side) =>
+    `M${side * 20} 49V33Q${side * 20} 15 ${side * 36} 20L${side * 109} 48Q${side * 124} 54 ${side * 108} 65Q${side * 87} 81 ${side * 58} 83Q${side * 51} 84 ${side * 49} 78Q${side * 44} 61 ${side * 24} 55Q${side * 20} 54 ${side * 20} 49Z`;
+  const shape = carrier + opening(-1) + opening(1);
+  return `${rotorFinish()}<g id="rotor" fill-rule="evenodd">
+    <path d="M-199 3H-175A175 175 0 0 0 175 3H199A199 199 0 0 1 -199 3Z" fill="url(#weightRim)" stroke="#333841"/>
+    <path d="M-188 3A188 188 0 0 0 188 3" fill="none" stroke="#fff" stroke-dasharray=".45 1.2" stroke-width="20" opacity=".18"/>
+    <path d="${shape}" transform="translate(0 6)" fill="#131621" stroke="#1b1d22" stroke-width="2" opacity=".83"/>
+    <path d="${shape}" fill="url(#bands)" stroke="#2b3036" stroke-width="4"/>
+    <path class="rotor-outline" d="${shape}" transform="translate(0 -1)" fill="none" stroke="url(#bevel)" stroke-width="2.4"/>
+    ${sheen(shape)}
+    ${rotorSignature()}
+    ${[-1, 0, 1].map((side) => `<g transform="translate(${side * 159} ${side ? 29 : 164})">
+      ${ring(6.7, "url(#bevel)")}${ring(5.3, "#51565b")}
+    </g>`).join("")}
+    ${ring(26, "#242830")}${ring(25, "url(#edge)")}${ring(23, "url(#pivot)")}
+    ${repeat(3, (i) => rotate(120 * i + 21, `<g transform="translate(0 -17)">
+      ${ring(4.6, "#252831")}${ring(4, "url(#bevel)")}${ring(2.4, "url(#steel)")}
+      <path d="M-3 0H3" stroke="#3b3e40" stroke-width="1.3"/>
+    </g>`))}
+    ${ring(5, "url(#bevel)")}${ring(2.7, "#242831")}
+  </g>`;
 }
 
 export function springRim() {

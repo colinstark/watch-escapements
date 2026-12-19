@@ -154,3 +154,13 @@ test("automatic movements have separate bridge and rotor reflections", () => {
     }
   }
 });
+
+test("Snowflake keeps its grain off the live SVG filter path", () => {
+  const html = watch(5);
+  assert.doesNotMatch(html, /feTurbulence|feDiffuseLighting/);
+  const texture = html.match(/<image href="([^"]+snow-grain\.webp[^"]*)"/);
+  assert.ok(texture);
+  const bytes = readFileSync(new URL(texture[1]));
+  assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  assert.match(html, /fill="url\(#snowGrain\)"/);
+});

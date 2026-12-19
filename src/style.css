@@ -240,6 +240,7 @@ main {
   transform: rotateY(180deg);
 }
 .face {
+  backface-visibility: hidden;
   transform-style: preserve-3d;
 }
 .face,
@@ -248,20 +249,24 @@ main {
   position: absolute;
   inset: 0;
 }
-.depth-layer {
+.depth-layer,
+.case-edge,
+.case-shadow,
+.crystal {
   transform: translateZ(calc(var(--z) * var(--unit)));
+  backface-visibility: hidden;
 }
 /* At rest and during hover, project the dial layers onto one rotating face.
-   The full 3D stack is still used for dragging and flipping the case. */
+   Most models switch to the full 3D stack for a case turn. */
 .scene:not(.turning):not(.spinning) #dial.projected {
   transform-style: flat;
 }
 /* Cache the dial texture independently of the sweep and moving reflections. */
-#dial.projected .dial-surface {
+#dial.projected .dial-surface,
+#dial.projected [data-sunburst] {
   will-change: transform;
 }
-#dial.projected .case-edge { --z: -44; }
-#dial.projected .case-shadow { --z: -45; }
+.scene:is(.turning, .spinning) :is(.frosted, .spring-movement) > *,
 .scene:not(.turning):not(.spinning) #dial.projected :is(.depth-layer, .case-shadow, .case-edge, .crystal) {
   z-index: var(--z);
   --height: calc(var(--z) * var(--unit));
@@ -269,10 +274,18 @@ main {
   transform: var(--projection);
 }
 .crystal {
-  transform: translateZ(calc(var(--z, 40) * var(--unit)));
+  --z: 40;
   box-shadow:
     inset 0 0 0 calc(.85 * var(--unit)) #ffffff8c,
     inset 0 0 calc(4 * var(--unit)) #080f1c66;
+}
+/* Keep the projected layer sizes when compositing both faces for a turn. */
+.scene:is(.turning, .spinning) :is(.frosted, .spring-movement) {
+  transform-style: flat;
+  will-change: transform;
+}
+.scene:is(.turning, .spinning) :is(.frosted, .spring-movement) > * {
+  backface-visibility: visible;
 }
 /* The orange hardware rim follows the control's shape on keyboard focus. */
 .face .grip,
@@ -281,19 +294,12 @@ main {
   outline: none;
   -webkit-tap-highlight-color: transparent;
 }
-.face,
-.depth-layer,
-.case-shadow,
-.crystal {
-  backface-visibility: hidden;
-}
 /* The metal edge follows the case in depth, independently of the shadow. */
 .case-edge {
   position: absolute;
   inset: 8.7%;
   border-radius: 50%;
-  transform: translateZ(calc(-44 * var(--unit)));
-  backface-visibility: hidden;
+  --z: -44;
   background:
     repeating-linear-gradient(0deg, #fff2 0 0.5px, transparent 0.5px 1.5px),
     linear-gradient(
@@ -314,17 +320,17 @@ main {
   position: absolute;
   inset: 10.5%;
   border-radius: 50%;
-  transform: translateZ(calc(-45 * var(--unit)));
+  --z: -45;
   background: radial-gradient(
     closest-side,
     #39353140 70%,
     #39353118 90%,
     transparent
   );
-  filter: blur(7px);
+  /* Fold the extra 7px Gaussian blur into the shadow radii. */
   box-shadow:
-    0 21px 34px #3e352725,
-    0 5px 8px #382e201a;
+    0 21px 37px #3e352725,
+    0 5px 16px #382e201a;
 }
 .crystal {
   pointer-events: none;

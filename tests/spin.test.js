@@ -202,16 +202,27 @@ async function setupTilt(t) {
   const plane = { style: {} };
   watch.querySelector = () => ({
     querySelectorAll: () => [plane],
-    style: { setProperty() {}, removeProperty() {} },
     classList: {
       toggle: (name, on) => (on ? projected.add(name) : projected.delete(name)),
     },
   });
+  watch.style.setProperty = (key, value) => (watch.style[key] = value);
   const tilt = watchTilt(watch);
   tilt.mount();
   tilt.update(0, 1, false, false);
   return { watch, scene, tilt, faces, projected, plane };
 }
+
+test("both faces share the same perspective scale through a flip and resize", async (t) => {
+  const { watch, scene, tilt } = await setupTilt(t);
+  const ratio = () => watch.style["--depth-ratio"];
+  assert.equal(ratio(), 440 / 610 / 2800);
+  tilt.update(16, 1, true, true);
+  scene.getBoundingClientRect = () => ({ width: 820, height: 610 });
+  window.dispatchEvent(new Event("resize"));
+  tilt.update(32, 1, false, true);
+  assert.equal(ratio(), 1 / 2800);
+});
 
 test("grip drags keep tilt live and release at the same perspective", async (t) => {
   const { watch, scene, tilt } = await setupTilt(t);

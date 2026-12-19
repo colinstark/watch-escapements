@@ -66,7 +66,7 @@ export function watchTilt(object, wake = () => {}) {
   function measure() {
     const { width, height } = scene.getBoundingClientRect();
     const distance = parseFloat(getComputedStyle(scene).perspective);
-    dial.style.setProperty(
+    object.style.setProperty(
       "--depth-ratio",
       Math.min(width, height) / 610 / distance,
     );
@@ -148,7 +148,7 @@ export function watchTilt(object, wake = () => {}) {
       // At tilt θ, layers separated by z shift by z tan(θ) on the dial.
       const slope = distance ? Math.tan((angle * Math.PI) / 180) / distance : 0;
       // Changing inherited properties on #dial makes WebKit repaint every
-      // SVG filter, including the static Snowflake texture, on every frame.
+      // SVG layer, including static dial textures, on every frame.
       const shift = slope
         ? `translate(calc(var(--height) * ${x * slope}), calc(var(--height) * ${y * slope})) var(--projection)`
         : "";
