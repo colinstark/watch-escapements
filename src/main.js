@@ -31,6 +31,7 @@ function icon(name) {
 }
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const states = watchStates(models);
+const dialTopics = ["date", "gmt", "reserve", "bezel"];
 const watchNames = models.map(([, name]) => name.toLowerCase().replaceAll(" ", "-"));
 
 function selectedWatch() {
@@ -82,7 +83,7 @@ function syncLayers() {
   // overrides that default, independently for each model.
   const plate =
     layers[i].plate ??
-    Boolean(i && topic && !["date", "gmt", "reserve"].includes(topic));
+    Boolean(i && topic && !dialTopics.includes(topic));
   for (const [key, hidden] of [
     ["rotor", layers[i].rotor],
     ["plate", plate],
@@ -232,7 +233,7 @@ function paintDial(t, e) {
   turn("seconds", secondsAngle(t, models[i][4]));
   if (i) {
     if (i === 2) turn("gmt", (handTime - s.home) / 240, 20);
-    turn("dateWheel", dateAngle(t, performance.now()));
+    if (parts.dateWheel) turn("dateWheel", dateAngle(t, performance.now()));
   } else {
     turn("chrono", secondsAngle(e, models[i][4]));
     turn("minutes", 12 * Math.floor(e / 60));
@@ -326,7 +327,7 @@ function showSide(reverse) {
     );
   $("#flip").innerHTML =
     icon("flip") +
-    (back ? "View dial" : i === 2 || i === 6 ? "View cutaway" : "Flip watch");
+    (back ? "View dial" : i === 2 || i === 6 || i === 7 ? "View cutaway" : "Flip watch");
   const focus = topic || (s.running ? "chrono" : "");
   document.querySelectorAll("[data-group]").forEach((g) => {
     const active = g.dataset.group === focus;
@@ -519,7 +520,7 @@ createRoot(() => {
           ? "Start tour"
           : "Next · " + list[next][0];
     $("#next").onclick = () => select([model, next]);
-    showSide(Boolean(key && !["date", "gmt", "reserve"].includes(key)));
+    showSide(Boolean(key && !dialTopics.includes(key)));
   });
   wake();
 });

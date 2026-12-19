@@ -2,7 +2,7 @@
 
 Why does the Speedmaster’s long seconds hand stand still while the watch is running? Where does an automatic watch get its energy? How can the hour hand jump to a new time zone without changing home time?
 
-**Escapement** is an interactive guide to seven watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement or Spring Drive regulator.
+**Escapement** is an interactive guide to eight watches. Operate the controls on the watch itself, then flip it over to see which parts move. Each guided tour follows energy from the mainspring through the gear train to the escapement or Spring Drive regulator.
 
 [Open the live guide](https://colinstark.github.io/watch-escapements/) · [Quick start](#quick-start) · [Watch experiments](#watch-experiments) · [Controls](#controls) · [Project guide](#project-guide)
 
@@ -35,6 +35,7 @@ Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds, an
 | --- | --- | --- | --- | --- |
 | Omega Speedmaster | 3861 | Manual | 3 Hz | 6 steps/s |
 | Omega Aqua Terra Shades 38 mm | 8800 | Automatic | 3.5 Hz | 7 steps/s |
+| [Tudor Black Bay 54](https://www.tudorwatch.com/en/watches/black-bay-54/m79000n-0001) | MT5400 | Automatic | 4 Hz | 8 steps/s |
 | Tudor Black Bay Pro | MT5652 | Automatic | 4 Hz | 8 steps/s |
 | Oris Big Crown Pointer Date Bullseye | 754-1 | Automatic | 4 Hz | 8 steps/s |
 | Longines Conquest | L888.5 | Automatic | 3.5 Hz | 7 steps/s |
@@ -50,6 +51,10 @@ Watch the small seconds hand at nine o’clock. Press the upper pusher to start 
 ### Aqua Terra · Follow the winding gears
 
 Open the **Rotor** step and click the semicircular weight to spin it. Watch the gears near its pivot as the rotor winds the mainspring. Hide the rotor to trace the winding train underneath, then show it and spin it again.
+
+### Black Bay 54 · Time an interval
+
+Open `?watch=black-bay-54` and drag the bezel counterclockwise until its triangle lines up with the minute hand. Read elapsed minutes from the bezel as the hand moves. Each click represents one minute.
 
 ### Black Bay Pro · Change time zones
 
@@ -67,6 +72,7 @@ Watch the blue seconds hand glide, then open **Glide wheel** and slow the moveme
 
 | Action | Mouse or touch |
 | --- | --- |
+| Turn the Black Bay 54 bezel | Drag counterclockwise or tap for one of 60 clicks. With the bezel focused, press Enter or Space. |
 | Turn the HydroConquest bezel | Drag the blue ring counterclockwise or tap for one of 120 clicks. With the bezel focused, press Enter or Space. |
 | Flip the watch | Drag the dial sideways past 10° or use the flip button. |
 | Zoom | Scroll or pinch over the watch, or use the − and + buttons. |
@@ -76,18 +82,18 @@ Watch the blue seconds hand glide, then open **Glide wheel** and slow the moveme
 
 ### Crown positions
 
-| Position | Speedmaster | Black Bay Pro | Aqua Terra, Oris, Longines and Grand Seiko |
-| --- | --- | --- | --- |
-| Locked | — | Tap or pull to unlock | Tap or pull to unlock |
-| Winding | Wind by hand | Wind by hand | Wind by hand |
-| First click out | Set time | Jump local hours and change the date across midnight | Advance the date |
-| Second click out | — | Set home time | Set time |
+| Position | Speedmaster | Black Bay Pro | Aqua Terra, Oris, Longines and Grand Seiko | Black Bay 54 |
+| --- | --- | --- | --- | --- |
+| Locked | — | Tap or pull to unlock | Tap or pull to unlock | Tap or pull to unlock |
+| Winding | Wind by hand | Wind by hand | Wind by hand | Wind by hand |
+| First click out | Set time | Jump local hours and change the date across midnight | Advance the date | Set time |
+| Second click out | — | Set home time | Set time | — |
 
 **Keyboard** · Tab to the crown. Press Enter or Space to cycle positions. Once unlocked, use ← and → to move the crown and ↑ and ↓ to turn it.
 
 **If the seconds hand stops**, check the crown first. Pulling it all the way out pauses the movement for precise setting. Push it back in to resume. If the power reserve is empty, wind the watch.
 
-All seven models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
+All eight models share local time and date, and each keeps its own power reserve. To observe the date disc, set the Aqua Terra to 23:45 and advance the hands minute by minute. The disc reaches the halfway point at midnight and snaps into place at 00:01.
 
 ## Development
 
@@ -118,4 +124,4 @@ When editing the artwork, keep SVG IDs unique across both faces. Moving parts su
 
 ## About the simulation
 
-Escapement is an independent educational project. The movement layouts, winding rates, crown actions, and date change are simplified for exploration. The Black Bay Pro and HydroConquest use illustrative cutaways to show the mechanisms behind their solid casebacks.
+Escapement is an independent educational project. The movement layouts, winding rates, crown actions, and date change are simplified for exploration. The Black Bay Pro, Black Bay 54 and HydroConquest use illustrative cutaways to show the mechanisms behind their solid casebacks.

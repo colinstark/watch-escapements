@@ -62,6 +62,15 @@ export const models = [
     "Drag the blue bezel counterclockwise until its triangle lines up with the minute hand. Read elapsed minutes on the bezel. Tap for a single click, or flip the 39 mm watch for a cutaway view.",
     "L3.779.4.96.6",
   ],
+  [
+    "Tudor",
+    "Black Bay 54",
+    "MT5400",
+    70,
+    4,
+    "The 37 mm Black Bay 54 pairs a gilt minute track with a rotating dive bezel. Tap the crown to unlock it, then pull once to set the time. Watch the lollipop seconds hand stop.",
+    "m79000n-0001",
+  ],
 ];
 export function lessons(i) {
   const omega = i < 2;
@@ -115,7 +124,11 @@ export function lessons(i) {
               ? "Tap the rotor. As it turns, an eccentric pin rocks the two arms of the Magic Lever. One pushes and the other pulls the winding wheel, so either direction winds the mainspring."
               : "As your wrist moves, the weighted rotor swings around its bearing. Reversing gears convert either direction of rotation into winding in one direction. Click the rotor to spin it and wind the mainspring.",
           ],
-          [
+          i === 7 ? [
+            "Dive bezel",
+            "bezel",
+            "Drag the bezel counterclockwise until the triangle meets the minute hand. Tap once to move the triangle back one minute. The hand now reads one minute elapsed. Each silver bar marks five minutes.",
+          ] : [
             i === 3 ? "Pointer date" : "Date",
             "date",
             i === 3

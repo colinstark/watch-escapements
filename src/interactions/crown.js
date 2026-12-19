@@ -5,7 +5,7 @@ export function bindCrown(
 ) {
   function nextPosition() {
     const s = state();
-    const resting = s.outer === 2 ? -1 : 0;
+    const resting = s.screwDown ? -1 : 0;
     move(s.position === s.outer ? resting : s.position + 1);
   }
   // Pointer taps are handled on release. Also support non-pointer activation.
@@ -56,13 +56,13 @@ export function bindCrown(
         // releases the lock and continues along the same stem in one gesture.
         const pull = Math.max(-0.5, drag.start) + dx / 14;
         // Discard overshoot so reversing direction immediately moves the stem.
-        const limit = Math.max(s.outer === 2 ? -0.5 : 0, Math.min(s.outer, pull));
+        const limit = Math.max(s.screwDown ? -0.5 : 0, Math.min(s.outer, pull));
         if (pull !== limit) {
           drag.x = event.clientX;
           drag.start = limit;
         }
         const next = Math.max(0, Math.min(s.outer, Math.round(pull)));
-        drag.pressed = s.outer === 2 && pull <= -0.5;
+        drag.pressed = s.screwDown && pull <= -0.5;
         if (next !== s.position) move(next);
         render(drag.pressed, pull);
       }
@@ -114,7 +114,7 @@ export function bindCrown(
         break;
       case "ArrowLeft":
         if (s.position > 0) move(s.position - 1);
-        else if (s.position === 0 && s.outer === 2) turn(28, true);
+        else if (s.position === 0 && s.screwDown) turn(28, true);
         break;
       case "ArrowUp":
       case "ArrowDown":

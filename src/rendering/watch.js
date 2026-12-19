@@ -1,3 +1,4 @@
+import { blackBay54Dial } from "./models/black-bay-54.js";
 import { hydroCase, hydroDial } from "./models/hydroconquest.js";
 import { snowCase, snowDial } from "./models/snowflake.js";
 import { calendarCase, calendarDial } from "./models/calendar-watches.js";
@@ -107,6 +108,7 @@ const fronts = [
   { finish: "sunray", dial: 194, glass: 201, rim: 252 },
   { finish: "frosted", dial: 204, glass: 211, rim: 251 },
   { finish: "hydro", dial: 177, glass: 187, rim: 252 },
+  { finish: "gilt", dial: 182, glass: 198, rim: 252 },
 ];
 
 function frontLight(model) {
@@ -130,6 +132,7 @@ export function watch(model) {
     [(rear) => calendarCase(rear, false), () => calendarDial(false)],
     [snowCase, snowDial],
     [hydroCase, hydroDial],
+    [tudorCase, blackBay54Dial],
   ][model];
   // A transformed crown can lose cross-SVG clip paths and gradients when
   // the dial is hidden. Keep the rear case and its paint servers together.
@@ -147,6 +150,7 @@ export function watch(model) {
     "conquest-movement",
     "spring-movement",
     "conquest-movement",
+    "bb-movement",
   ][model];
   return `
     <div class="face ${fronts[model].finish}" id="dial" style="--glass:${fronts[model].glass}">${shadow}
@@ -154,7 +158,7 @@ export function watch(model) {
       ${dial()}${frontLight(model)}${crystal}
     </div>
     <div class="face ${rearClass}" id="back">${shadow}
-      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209, 185, 185, 185, 185][model])}
+      ${plane("case-rear", 7, `<g transform="scale(-1 1)">${rearShell}</g>`, [179, 186, 209, 185, 185, 185, 185, 209][model])}
       ${movement(model)}${crystal}
     </div>`;
 }

@@ -86,7 +86,7 @@ export function watchTilt(object, wake = () => {}) {
       rim: face.querySelector(".rim-polish"),
       shade: face.querySelector(".dial-shade"),
       rays: face.querySelector("[data-sunburst]"),
-      ceramic: face.querySelector("#hydroCeramic"),
+      insertFinish: face.querySelector("#hydroCeramic") ?? face.querySelector("#aluminium"),
       metal: face.querySelector("#atBezel, #bbRing, #conquestPolish, #gsMirror, #hydroSteel"),
       // Move specular bands without moving the machining patterns.
       movement: face.querySelectorAll(
@@ -164,7 +164,7 @@ export function watchTilt(object, wake = () => {}) {
         if (layer.rim) layer.rim.style.transform = "";
         if (layer.shade) layer.shade.style.transform = "";
         layer.rays?.removeAttribute("transform");
-        layer.ceramic?.removeAttribute("gradientTransform");
+        layer.insertFinish?.removeAttribute("gradientTransform");
         layer.metal?.removeAttribute("gradientTransform");
         for (const gradient of layer.movement)
           gradient.removeAttribute("gradientTransform");
@@ -173,7 +173,7 @@ export function watchTilt(object, wake = () => {}) {
       }
       return;
     }
-    const { shadow, reflection, polish, movement, rim, shade, rays, metal, ceramic } =
+    const { shadow, reflection, polish, movement, rim, shade, rays, metal, insertFinish } =
       layers[back ? 1 : 0];
     // Keep the bezel glint subtle without damping the dial’s sunburst.
     const sweep = x * 38 + y * 24;
@@ -182,9 +182,9 @@ export function watchTilt(object, wake = () => {}) {
     if (rim) rim.style.transform = `rotate(${rimAngle}deg)`;
     if (shade) shade.style.transform = `rotate(${azimuth}deg)`;
     rays?.setAttribute("transform", `rotate(${azimuth})`);
-    // Sweep the ceramic highlight around the rim and shift it across the
+    // Sweep the bezel highlight around the rim and shift it across the
     // insert on the other axis, keeping the engraved scale stationary.
-    ceramic?.setAttribute(
+    insertFinish?.setAttribute(
       "gradientTransform",
       `rotate(${rimAngle * 2} .5 .5) translate(${x * 0.06} ${y * 0.06})`,
     );

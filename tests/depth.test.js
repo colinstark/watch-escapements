@@ -11,6 +11,7 @@ for (const [model, name] of [
   "Conquest",
   "Snowflake",
   "HydroConquest",
+  "Black Bay 54",
 ].entries()) {
   test(
     name + " rear crown keeps its clipping and finishes on the visible face",
@@ -92,7 +93,7 @@ for (const [model, name] of [
   });
 }
 
-for (const model of [1, 2, 3, 4, 5, 6]) {
+for (const model of [1, 2, 3, 4, 5, 6, 7]) {
   test(
     "rotor for model " + model + " keeps all finishes in its own SVG",
     () => {
@@ -141,7 +142,7 @@ test("Longines watches share the L888.5 bridges and rotor but keep distinct rims
 });
 
 test("automatic movements have separate bridge and rotor reflections", () => {
-  for (const model of [1, 2, 3, 4, 5, 6]) {
+  for (const model of [1, 2, 3, 4, 5, 6, 7]) {
     const html = watch(model);
     const back = html.split('id="back"')[1];
     assert.match(back, /fill="url\(#sheen\)"/);
@@ -173,5 +174,15 @@ test("dial brand marks use vector outlines independent of system fonts", () => {
     assert.ok(mark, brand);
     assert.match(mark.split("</g>")[0], /<path /);
     if (model === 5) assert.match(dial, /aria-label="Grand Seiko"/);
+  }
+});
+
+test("Black Bay 54 keeps moving gilt reflections local to each SVG", () => {
+  const html = watch(7);
+  for (const layer of ["applied-markers", "hour-hand", "minute-hand", "seconds-hand"]) {
+    const svg = html.split('class="depth-layer ' + layer + '"')[1].split("</svg>")[0];
+    const [, id] = svg.match(/<linearGradient id="([^"]+)"[^>]*data-hand-polish/);
+    assert.ok(svg.includes("url(#" + id + ")"), layer);
+    assert.match(svg, /stop-color="#c99058"/);
   }
 });

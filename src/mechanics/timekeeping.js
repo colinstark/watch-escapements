@@ -2,7 +2,8 @@
 export function crownState(model) {
   return {
     position: model ? -1 : 0,
-    outer: model ? 2 : 1,
+    screwDown: Boolean(model),
+    outer: model && model !== 7 ? 2 : 1,
     travel: 0,
     rotation: 0,
     train: 0,

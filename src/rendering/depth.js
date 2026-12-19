@@ -11,20 +11,23 @@ export function plane(name, height, artwork, opening = 0) {
     </svg></div>`;
 }
 
-// Keep the moving finish in the same SVG as its hand so the browser can
-// repaint it independently of the clock's rotation updates.
-export function handPlane(name, height, art) {
-  const id = name + "-polish";
-  const direction =
-    name === "minute-hand" ? 'x1=".72" x2=".28"' : 'x1=".32" x2=".68"';
-  const finish = `<defs><linearGradient id="${id}" data-hand-polish ${direction} y1=".13" y2=".87" spreadMethod="reflect">
+const steelStops = `
       <stop stop-color="#161b25"/><stop offset=".12" stop-color="#4f5966"/>
       <stop offset=".21" stop-color="#c5cfda"/><stop offset=".25" stop-color="#fff"/>
       <stop offset=".38" stop-color="#fff"/><stop offset=".42" stop-color="#a1adbb"/>
       <stop offset=".53" stop-color="#262c37"/><stop offset=".61" stop-color="#0b1019"/>
       <stop offset=".67" stop-color="#606b7a"/><stop offset=".71" stop-color="#edf6ff"/>
       <stop offset=".76" stop-color="#fff"/><stop offset=".82" stop-color="#fff"/>
-      <stop offset=".95" stop-color="#9ca6b1"/><stop offset="1" stop-color="#747e8a"/>
+      <stop offset=".95" stop-color="#9ca6b1"/><stop offset="1" stop-color="#747e8a"/>`;
+
+// Keep the moving finish in the same SVG as its hand so the browser can
+// repaint it independently of the clock's rotation updates.
+export function handPlane(name, height, art, stops = steelStops) {
+  const id = name + "-polish";
+  const direction =
+    name === "minute-hand" ? 'x1=".72" x2=".28"' : 'x1=".32" x2=".68"';
+  const finish = `<defs><linearGradient id="${id}" data-hand-polish ${direction} y1=".13" y2=".87" spreadMethod="reflect">
+      ${stops}
     </linearGradient></defs>`;
   return plane(
     name,

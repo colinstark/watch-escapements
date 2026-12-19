@@ -8,6 +8,7 @@ import { orisRim, orisPlates, orisRotor } from "./models/oris.js";
 import { longinesRim, longinesPlates, longinesRotor } from "./models/longines.js";
 import { finishes, jewel, plate, screw, shock } from "./finishing.js";
 import { plane, chamfer } from "./depth.js";
+import { mt5400Plates, mt5400Rotor } from "./models/black-bay-54.js";
 import { tudorPlates, tudorRotor } from "./models/black-bay-pro.js";
 import { aquaPlates, aquaRotor, aquaRim } from "./models/aqua-terra.js";
 import { metalGradients, repeat, ring, rotate } from "./svg.js";
@@ -113,8 +114,8 @@ function movementRim(model) {
         ring(213, steel)
       : moonwatchRim();
 }
-const rotors = [null, aquaRotor, tudorRotor, orisRotor, longinesRotor, springRotor, longinesRotor];
-const bridges = [null, aquaPlates, tudorPlates, orisPlates, longinesPlates, springPlates, longinesPlates];
+const rotors = [null, aquaRotor, tudorRotor, orisRotor, longinesRotor, springRotor, longinesRotor, mt5400Rotor];
+const bridges = [null, aquaPlates, tudorPlates, orisPlates, longinesPlates, springPlates, longinesPlates, mt5400Plates];
 
 // Keep the rotating SVG independent of layers that disappear during a
 // flip or lesson. Scope its paint references without changing control IDs.
@@ -129,8 +130,9 @@ function rotorArtwork(model) {
 }
 
 export function movement(model) {
+  const tudor = model === 2 || model === 7;
   const scale =
-    model === 0 ? "scale(.86)" : model === 2 ? "scale(1)" : "scale(.89)";
+    model === 0 ? "scale(.86)" : tudor ? "scale(1)" : "scale(.89)";
   const oris = model === 3;
   const longines = model === 4 || model === 6;
   const trainAngle = oris ? 169 : longines ? 176 : 125;
@@ -145,7 +147,7 @@ export function movement(model) {
       height,
       `<g transform="${scale} ${orient ? orientation : ""}">${art}</g>`,
     );
-  const well = model === 0 ? 175 : model === 2 ? 204 : 181;
+  const well = model === 0 ? 175 : tudor ? 204 : 181;
   return (
     layer(
       "movement-base",
@@ -218,7 +220,7 @@ export function movement(model) {
         )
       : moonMovement(layer)) +
     layer("movement-glass", 32, ring(206, "url(#glass)"), false) +
-    chamfer("rear", well, model === 0 ? 234 : model === 2 ? 240 : 238, 38) +
+    chamfer("rear", well, model === 0 ? 234 : tudor ? 240 : 238, 38) +
     plane("caseback-rim", 38, movementRim(model), well + 7)
   );
 }

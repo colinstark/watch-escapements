@@ -285,3 +285,18 @@ test("Spring Drive glides between beats and wraps smoothly", () => {
   assert.equal(secondsAngle(59.75, hz), 358.5);
   assert.equal(secondsAngle(60, hz), 0);
 });
+
+test("Black Bay 54 unlocks, winds and hacks on the only pull, then relocks", () => {
+  const { state, drag, el } = setup(7);
+  el.onclick({ detail: 0 });
+  assert.equal(state.position, 0);
+  drag([0, -40]);
+  assert.equal(state.power, 4600);
+  drag([16, 0]);
+  assert.equal(state.position, 1);
+  advance(state, 5);
+  drag([0, -6]);
+  assert.equal(state.time, 86390 + 120);
+  el.onclick({ detail: 0 });
+  assert.equal(state.position, -1);
+});

@@ -1,10 +1,9 @@
-const clicks = 120;
-const pitch = 360 / clicks;
-
 export function bindBezel(
   { bezelControl: control, bezelScale, bezelGrooves, hydroGrip },
   state,
 ) {
+  const clicks = Number(control.dataset?.clicks ?? 120);
+  const pitch = 360 / clicks;
   let drag;
 
   // Move the engraving and scallops under the tilt-controlled reflections.
@@ -12,7 +11,7 @@ export function bindBezel(
     state.bezel = ((state.bezel ?? 0) + steps) % clicks;
     const rotation = `rotate(${-state.bezel * pitch})`;
     for (const part of [bezelScale, bezelGrooves, hydroGrip])
-      part.setAttribute("transform", rotation);
+      part?.setAttribute("transform", rotation);
   }
   advance(0);
 

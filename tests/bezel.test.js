@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { bindBezel } from "../src/interactions/bezel.js";
 import { watch } from "../src/rendering/watch.js";
 
-function setup(state = {}) {
+function setup(state = {}, clicks) {
   const part = () => ({ setAttribute(key, value) { this[key] = value; } });
   const control = {
+    dataset: { clicks },
     classList: { add() {}, remove() {} },
     getBoundingClientRect: () => ({ left: 20, top: 40, width: 400, height: 400 }),
     setPointerCapture(id) { this.captured = id; },
@@ -61,5 +62,16 @@ test("a tap advances one detent, keyboard activation wraps at 120", () => {
   control.onclick({ detail: 1 });
   assert.equal(state.bezel, 119);
   control.onkeydown({ key: "Enter", preventDefault() {} });
+  assert.equal(state.bezel, 0);
+});
+
+test("Black Bay 54 has a 60-click bezel and no date or GMT mechanism", () => {
+  const html = watch(7);
+  assert.doesNotMatch(html, /id="(dateWheel|gmt|zone)"/);
+  const [, clicks] = html.match(/id="bezelControl"[^>]+data-clicks="(\d+)"/);
+  const { control, state, parts } = setup({}, clicks);
+  control.onclick({ detail: 0 });
+  assert.equal(parts.bezelScale.transform, "rotate(-6)");
+  for (let i = 1; i < 60; i++) control.onclick({ detail: 0 });
   assert.equal(state.bezel, 0);
 });
